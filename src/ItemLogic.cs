@@ -19,14 +19,14 @@ namespace MaterialAutomation
             return total;
         }
 
-        /// <summary>Adds up to quantity items. Returns how many went in. Slots before firstSlot are left alone.</summary>
-        public static int Add(ref IStoragePart storage, uint itemId, int quantity, int maxStack, int firstSlot = 0)
+        /// <summary>Adds up to quantity items. Returns how many went in.</summary>
+        public static int Add(ref IStoragePart storage, uint itemId, int quantity, int maxStack)
         {
             int added = 0;
             // Top up existing stacks before opening a new slot.
             for (int pass = 0; pass < 2 && quantity > 0; pass++)
             {
-                for (int i = firstSlot; i < storage.SlotCount && quantity > 0; i++)
+                for (int i = 0; i < storage.SlotCount && quantity > 0; i++)
                 {
                     InventorySlot slot = storage.GetSlot((byte)i);
                     bool sameItem = slot.HasItem && slot.ItemId == itemId;
@@ -60,9 +60,9 @@ namespace MaterialAutomation
             return removed;
         }
 
-        public static bool HasRoom(IStoragePart storage, uint itemId, int maxStack, int firstSlot = 0)
+        public static bool HasRoom(IStoragePart storage, uint itemId, int maxStack)
         {
-            for (int i = firstSlot; i < storage.SlotCount; i++)
+            for (int i = 0; i < storage.SlotCount; i++)
             {
                 InventorySlot slot = storage.GetSlot((byte)i);
                 if (!slot.HasItem || (slot.ItemId == itemId && slot.Quantity < maxStack)) return true;
@@ -71,11 +71,11 @@ namespace MaterialAutomation
         }
 
         /// <summary>Moves items without ever creating or losing any. Returns how many moved.</summary>
-        public static int Move(ref IStoragePart source, ref IStoragePart dest, uint itemId, int quantity, int maxStack, int firstSlot = 0)
+        public static int Move(ref IStoragePart source, ref IStoragePart dest, uint itemId, int quantity, int maxStack)
         {
             int available = Math.Min(quantity, Count(source, itemId));
             if (available <= 0) return 0;
-            int added = Add(ref dest, itemId, available, maxStack, firstSlot);
+            int added = Add(ref dest, itemId, available, maxStack);
             if (added > 0) Remove(ref source, itemId, added);
             return added;
         }
@@ -98,21 +98,6 @@ namespace MaterialAutomation
             if (stock < low) return true;
             if (stock >= high) return false;
             return wasOn;
-        }
-
-        /// <summary>Picks from item to weight. roll is 0 up to but not including 1.</summary>
-        public static uint Pick(IReadOnlyList<KeyValuePair<uint, int>> weights, double roll)
-        {
-            int total = 0;
-            foreach (KeyValuePair<uint, int> entry in weights) total += Math.Max(0, entry.Value);
-            if (total == 0) return 0;
-            double target = roll * total;
-            foreach (KeyValuePair<uint, int> entry in weights)
-            {
-                target -= Math.Max(0, entry.Value);
-                if (target < 0) return entry.Key;
-            }
-            return weights[weights.Count - 1].Key;
         }
     }
 }

@@ -21,8 +21,8 @@ def part(id, asset, label, desc, beh, menu, bounds, meshes, sockets, cost, after
 def frame(w, h, color, t=.1):
     k = w/2 - t/2
     return [m("cube", [x, h/2, z], [t, h, t], color) for x in (-k, k) for z in (-k, k)]
-drill = frame(1.0, 1.3, WOOD) + [m("cube", [0,1.3,0], [1.04,.12,1.04], WOOD), m("cube", [0,1.48,0], [.5,.3,.5], STEEL),
-    m("cube", [.3,.45,0], [.3,.5,.6], DARK), m("cylinder", [.36,1.55,.36], [.12,.25,.12], DARK), auger([0,-.35,0], [1,1,1], STEEL)]
+drill = [m("cube",[0,.22,-.1],[.7,.44,.6],WOOD), m("cube",[0,.55,-.02],[.56,.56,.64],STEEL), m("cube",[0,.86,-.02],[.4,.08,.44],DARK),
+    m("cube",[0,.55,.34],[.44,.44,.1],DARK), dict(resource="ma_auger.obj",position=[0,.55,1.95],rotation=[-90,0,0],scale=[1.3,1,1.3],color=STEEL)]
 miner = frame(1.2, 1.5, STEEL, .12) + [m("cube", [0,.06,0], [1.24,.12,1.24], DARK), m("cube", [0,1.5,0], [1.24,.16,1.24], ORANGE),
     m("cube", [0,1.75,0], [.7,.36,.7], STEEL), m("cylinder", [0,1.98,0], [.4,.06,.4], ORANGE),
     m("sphere", [0,2.1,0], [.26,.26,.26], BLUE), auger([0,.1,0], [1.15,.85,1.15], ORANGE)]
@@ -31,12 +31,12 @@ saw = [m("cube",[0,.22,-.1],[.7,.44,.6],WOOD), m("cube",[0,.5,-.1],[.5,.2,.4],ST
     m("cube",[0,.45,1.22],[.42,.08,.16],DARK), dict(resource="ma_sawblade.obj",position=[0,.55,1.35],scale=[1,1,1],color=[.75,.77,.8])]
 def box(color, h=.4): return [m("cube", [0,h/2,0], [.7,h,.7], STEEL), m("cube", [0,h+.02,0], [.74,.05,.74], DARK), m("cube", [0,h+.06,0], [.4,.05,.4], color)]
 def label(text, pos, rot): return dict(shape="text", text=text, position=pos, rotation=rot, scale=[.1,.1,.1], textColor=[1,1,1])
-pack = dict(id="stellardrive.materialautomation", name="Material Automation", version="0.2.0",
+pack = dict(id="stellardrive.materialautomation", name="Material Automation", version="0.3.0",
  attach=[dict(id="ma_pipe_sockets", menu="auto", socket=dict(type="item", face="front"),
      exclude=["MAWoodDrill","MAAutoMiner","MAFeeder","MASorter","MAStockMonitor","MAShipSaw"])],
  parts=[
-  part(27100, "MAWoodDrill", "Wood Drill", "Digs up materials found nearby. Burns wood and must be close to the ground. Slow, but never runs out.", "ma_drill", "config",
-     [1.0,1.6,1.0], drill, [sock(0,"item",[0,.9,-.55])], {"110":20,"101":5}, 0, 40),
+  part(27100, "MAWoodDrill", "Ship Drill", "Place on the floor at the front of your ship with the drill facing out. Breaks rocks in its path and sends the materials through its pipes.", "ma_drill", "config",
+     [.8,.9,.8], drill, [sock(0,"item",[.45,.25,-.1],None,True), sock(1,"item",[-.45,.25,-.1],None,True)], {"110":20,"101":5}, 0, 40),
   part(27101, "MAAutoMiner", "Auto Miner", "Uses power to break the rocks around your ship. Pick which materials it mines.", "ma_miner", "config",
      [1.2,2.0,1.2], miner, [sock(0,"item",[0,.5,-.66]), sock(1,"power",[.66,.5,0]), sock(2,"signal",[-.66,.5,0])], {"101":40,"112":20,"102":10}, 0, 80),
   part(27102, "MAPipeJunction", "Pipe Junction", "Joins up to four item pipes into one.", None, "auto",

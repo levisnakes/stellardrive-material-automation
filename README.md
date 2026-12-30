@@ -13,7 +13,7 @@ Put `MaterialAutomation.dll` and `SDModKit.dll` in the game's `Mods` folder.
 
 | Part | Unlock | What it does |
 |---|---|---|
-| Wood Drill | From the start | Digs materials found within 40 m. One item every 12 s, one wood a minute. Goes on a floor panel within 3 m of the ground. Never gives wood or Stellar Shards. |
+| Ship Drill | From the start | Goes on the floor at the front of a ship, drill facing out. Breaks rocks within 3 m and in its path, fills machines on its pipes, then chests. Skips Stellar Shards. Stops when full. |
 | Ship Saw | From the start | Goes on the floor at the front of a ship, blade facing out. Cuts trees within 2.5 m and in its path, fills wood-burning machines on its pipes, then chests. Stops when full. |
 | Pipe Junction | Item Pipes | Joins up to four pipes. |
 | Auto-Feeder | Item Pipes | Keeps wood and ice in machines, taken from chests on the same pipes. |

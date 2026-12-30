@@ -20,7 +20,7 @@ namespace MaterialAutomation
     {
         public float Timer;
         public float Progress;
-        public float Fuel;
+        public bool Full;
         public bool Working;
         public bool On;
         public bool Loaded;
@@ -100,7 +100,7 @@ namespace MaterialAutomation
         protected static void PushOut(ContentPart part, string asset, int perItem)
         {
             var group = Network.Group(part.ShipId, part.PartId, 0);
-            if (group == null && asset == ShipSaw.Asset) group = Network.Group(part.ShipId, part.PartId, 1);
+            if (group == null) group = Network.Group(part.ShipId, part.PartId, 1);
             IStoragePart inventory = Inventory(part);
             if (group == null || inventory == null) return;
             List<uint> kinds = ItemLogic.Kinds(inventory);
@@ -110,116 +110,7 @@ namespace MaterialAutomation
             if (ship == null || stores.Count == 0) return;
             var self = new Store { Ship = ship, PartId = part.PartId, State = inventory, Asset = asset };
             foreach (uint item in kinds)
-                if (self.MayTake(item)) Network.SendToChests(self, stores, item, perItem);
-        }
-    }
-
-    /// <summary>Early machine: burns wood and slowly digs up whatever materials lie nearby. Never runs out.</summary>
-    public sealed class WoodDrill : Machine
-    {
-        public const float SecondsPerItem = 12f;
-        public const float SecondsPerWood = 60f;
-        public const float Reach = 3f;
-        public const float SurveyRange = 40f;
-        private const float SiteSize = 30f;
-
-        public override void ServerTick(ContentPart part, float deltaTime)
-        {
-            Memory memory = Machines.Of(part);
-            if (!memory.Loaded)
-            {
-                memory.Loaded = true;
-                memory.Fuel = part.Config.GetFloat("fuel", 0f);
-            }
-            if (memory.Working)
-            {
-                float used = Mathf.Min(memory.Fuel, deltaTime);
-                memory.Fuel -= used;
-                memory.Progress += used;
-            }
-            if (!Every(memory, deltaTime, 1f)) return;
-            memory.Status = Step(part, memory);
-            if (Math.Abs(part.Config.GetFloat("fuel", 0f) - memory.Fuel) >= 5f) part.Config.Set("fuel", memory.Fuel);
-            PushOut(part, "MAWoodDrill", 5);
-        }
-
-        private static string Step(ContentPart part, Memory memory)
-        {
-            memory.Working = false;
-            if (!Ground.TryHeight(part, out float height, out ulong planet, out Vector3 position)) return "Needs to be on a planet";
-            if (height > Reach) return "Not touching the ground (" + height.ToString("0.0") + " m up)";
-            List<KeyValuePair<uint, int>> found = Survey(part, planet, position);
-            if (found.Count == 0) return "No materials nearby";
-            IStoragePart inventory = Inventory(part);
-            if (inventory == null) return "";
-            // Only dig for things that still fit, so no work is wasted.
-            found = found.Where(f => ItemLogic.HasRoom(inventory, f.Key, ItemMove.MaxStack(f.Key), 1)).ToList();
-            if (found.Count == 0) return "Full";
-            if (memory.Progress >= SecondsPerItem)
-            {
-                uint item = ItemLogic.Pick(found, UnityEngine.Random.value * 0.999999);
-                if (ItemLogic.Add(ref inventory, item, 1, ItemMove.MaxStack(item), 1) > 0) part.Ship.UpdatePartState(part.PartId, inventory);
-                memory.Progress -= SecondsPerItem;
-            }
-            if (memory.Fuel <= 0.01f)
-            {
-                if (ItemLogic.Remove(ref inventory, Materials.Wood, 1) == 0) return "Out of wood";
-                part.Ship.UpdatePartState(part.PartId, inventory);
-                memory.Fuel += SecondsPerWood;
-                part.Config.Set("fuel", memory.Fuel);
-            }
-            memory.Working = true;
-            return "Digging";
-        }
-
-        /// <summary>
-        /// Rocks around the drill decide what it digs. The list is saved, so the drill keeps
-        /// working after those rocks have been mined, until it moves to another place.
-        /// </summary>
-        private static List<KeyValuePair<uint, int>> Survey(ContentPart part, ulong planet, Vector3 position)
-        {
-            var saved = new Dictionary<uint, int>();
-            Vector3 savedAt = new Vector3(part.Config.GetFloat("siteX", 0f), part.Config.GetFloat("siteY", 0f), part.Config.GetFloat("siteZ", 0f));
-            bool sameSite = part.Config.GetString("sitePlanet", "") == planet.ToString() && Vector3.Distance(savedAt, position) < SiteSize;
-            if (sameSite)
-            {
-                foreach (string entry in part.Config.GetString("site", "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
-                {
-                    string[] pair = entry.Split(':');
-                    if (pair.Length == 2 && uint.TryParse(pair[0], out uint id) && int.TryParse(pair[1], out int weight)) saved[id] = weight;
-                }
-            }
-            bool changed = !sameSite;
-            foreach (IGrouping<uint, Rock> kind in Ground.Rocks(part, SurveyRange).GroupBy(r => r.ItemId))
-            {
-                // Wood is its fuel and shards are the rare find, so the drill gives neither.
-                if (kind.Key == Materials.Wood || kind.Key == Materials.Shard) continue;
-                int count = kind.Count();
-                if (saved.TryGetValue(kind.Key, out int before) && before >= count) continue;
-                saved[kind.Key] = count;
-                changed = true;
-            }
-            if (changed && saved.Count > 0)
-            {
-                part.Config.Set("sitePlanet", planet.ToString());
-                if (!sameSite)
-                {
-                    part.Config.Set("siteX", position.x);
-                    part.Config.Set("siteY", position.y);
-                    part.Config.Set("siteZ", position.z);
-                }
-                part.Config.Set("site", string.Join(",", saved.Select(s => s.Key + ":" + s.Value)));
-            }
-            return saved.OrderBy(s => s.Key).ToList();
-        }
-
-        public override void DescribeConfig(ContentPart part, List<ConfigRow> rows)
-        {
-            AddStatus(part, rows);
-            rows.Add(new ConfigRow { Label = "Fuel", Value = "Wood" });
-            var names = part.Config.GetString("site", "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
-                .Select(e => uint.TryParse(e.Split(':')[0], out uint id) ? Materials.Name(id) : null).Where(n => n != null).ToList();
-            rows.Add(new ConfigRow { Label = "Finds here", Value = names.Count == 0 ? "Nothing yet" : string.Join(", ", names) });
+                Network.SendToChests(self, stores, item, perItem);
         }
     }
 
@@ -312,41 +203,21 @@ namespace MaterialAutomation
             bool anyMachine = false, short_ = false;
             foreach (Store machine in stores)
             {
-                if (!machine.IsMachine && !machine.IsDrill) continue;
+                if (!machine.IsMachine) continue;
                 anyMachine = true;
                 uint fuel = machine.State is ElectrolyzerState ? Materials.Ice : Materials.Wood;
                 int need = keep - ItemLogic.Count(machine.State, fuel);
                 foreach (Store source in stores)
                 {
                     if (need <= 0) break;
-                    if (!source.MayTake(fuel)) continue;
-                    // A drill's first slot is the only one kept for wood.
-                    int moved = machine.IsDrill ? FeedDrill(source, machine, need) : Network.Move(source, machine, fuel, need);
+                    if (!source.IsSource) continue;
+                    int moved = Network.Move(source, machine, fuel, need);
                     need -= moved;
                     memory.Working |= moved > 0;
                 }
                 short_ |= need > 0;
             }
             memory.Status = !anyMachine ? "No machines connected" : short_ ? "Needs more wood or ice" : "All machines stocked";
-        }
-
-        internal static int FeedDrill(Store source, Store drill, int need)
-        {
-            InventorySlot slot = drill.State.GetSlot(0);
-            if (slot.HasItem && slot.ItemId != Materials.Wood) return 0;
-            int room = ItemMove.MaxStack(Materials.Wood) - (slot.HasItem ? slot.Quantity : 0);
-            int amount = Math.Min(Math.Min(need, room), ItemLogic.Count(source.State, Materials.Wood));
-            if (amount <= 0) return 0;
-            IStoragePart from = source.State;
-            ItemLogic.Remove(ref from, Materials.Wood, amount);
-            source.State = from;
-            drill.State = drill.State.WithUpdatedSlot(0, new InventorySlot
-            {
-                HasItem = true, ItemId = Materials.Wood, Quantity = (byte)((slot.HasItem ? slot.Quantity : 0) + amount)
-            });
-            source.Save();
-            drill.Save();
-            return amount;
         }
 
         public override void DescribeConfig(ContentPart part, List<ConfigRow> rows)
@@ -388,7 +259,7 @@ namespace MaterialAutomation
                 foreach (uint item in ItemLogic.Kinds(source.State))
                 {
                     if (left <= 0) break;
-                    if (!source.MayTake(item)) continue;
+                    if (!source.IsSource) continue;
                     int moved = Network.SendToChests(source, filter.Contains(item) ? matchStores : restStores, item, left);
                     left -= moved;
                     stuck |= moved == 0;

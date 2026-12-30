@@ -21,17 +21,12 @@ namespace MaterialAutomation
         public IStoragePart State;
         public string Asset;
 
-        public bool IsDrill => Asset == "MAWoodDrill";
-        public bool IsMiner => Asset == "MAAutoMiner";
-        public bool IsSaw => Asset == ShipSaw.Asset;
+        public bool IsProducer => Asset == ShipDrill.PartAsset || Asset == ShipSaw.PartAsset || Asset == "MAAutoMiner";
         public bool IsMachine => ItemMove.IsMachine(State);
         /// <summary>Items may be put here for keeping.</summary>
-        public bool IsChest => State is StorageState && !IsDrill && !IsMiner && !IsSaw;
+        public bool IsChest => State is StorageState && !IsProducer;
         /// <summary>Items may be taken from here.</summary>
         public bool IsSource => State is StorageState;
-
-        /// <summary>Wood inside a drill is its fuel, so nothing may take it out.</summary>
-        public bool MayTake(uint itemId) => IsSource && !(IsDrill && itemId == Materials.Wood);
 
         public void Save() => Ship.UpdatePartState(PartId, State);
     }
@@ -71,10 +66,10 @@ namespace MaterialAutomation
             return stores;
         }
 
-        public static int Move(Store source, Store dest, uint itemId, int quantity, int firstSlot = 0)
+        public static int Move(Store source, Store dest, uint itemId, int quantity)
         {
             IStoragePart from = source.State, to = dest.State;
-            int moved = ItemLogic.Move(ref from, ref to, itemId, quantity, ItemMove.MaxStack(itemId), firstSlot);
+            int moved = ItemLogic.Move(ref from, ref to, itemId, quantity, ItemMove.MaxStack(itemId));
             if (moved == 0) return 0;
             source.State = from;
             dest.State = to;

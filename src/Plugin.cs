@@ -10,7 +10,7 @@ using Ships.Interface.Settings;
 using SDModKit.Configuration;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(MaterialAutomation.Plugin), "Material Automation", "0.2.0", "levisnakes", "https://github.com/levisnakes/stellardrive-material-automation")]
+[assembly: MelonInfo(typeof(MaterialAutomation.Plugin), "Material Automation", "0.3.0", "levisnakes", "https://github.com/levisnakes/stellardrive-material-automation")]
 [assembly: MelonGame("CuriousOwlGames", "StellarDrive")]
 [assembly: MelonAdditionalDependencies("SDModKit")]
 
@@ -25,7 +25,7 @@ namespace MaterialAutomation
         public override void OnInitializeMelon()
         {
             Log = LoggerInstance;
-            ContentRegistry.Behaviour("ma_drill", () => new WoodDrill());
+            ContentRegistry.Behaviour("ma_drill", () => new ShipDrill());
             ContentRegistry.Behaviour("ma_miner", () => new AutoMiner());
             ContentRegistry.Behaviour("ma_feeder", () => new Feeder());
             ContentRegistry.Behaviour("ma_sorter", () => new Sorter());
@@ -57,13 +57,11 @@ namespace MaterialAutomation
 
     internal static class PartSetup
     {
-        private const string DrillAsset = "MAWoodDrill";
-
-        /// <summary>The wood drill and saw come with the game's own Starting Parts, so they need no research.</summary>
+        /// <summary>The drill and saw come with the game's own Starting Parts, so they need no research.</summary>
         public static void UnlockStartingParts()
         {
-            Unlock(DrillAsset);
-            Unlock(ShipSaw.Asset);
+            Unlock(ShipDrill.PartAsset);
+            Unlock(ShipSaw.PartAsset);
         }
 
         private static void Unlock(string asset)
@@ -81,7 +79,7 @@ namespace MaterialAutomation
 
         public static void AddSpinners()
         {
-            foreach (string asset in new[] { DrillAsset, "MAAutoMiner", ShipSaw.Asset })
+            foreach (string asset in new[] { ShipDrill.PartAsset, "MAAutoMiner", ShipSaw.PartAsset })
             {
                 PartSettings settings = ContentRegistry.PartByAsset(asset);
                 if (settings == null || settings.part == null) continue;

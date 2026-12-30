@@ -35,18 +35,15 @@ namespace MaterialAutomation
         public static Vector3 PartPosition(ContentPart part)
             => part.Ship.PhysicsState.Position + part.Ship.PhysicsState.Rotation * part.LocalPosition;
 
-        /// <summary>Height above the terrain and position measured from the planet's centre. False when not on a planet.</summary>
-        public static bool TryHeight(ContentPart part, out float height, out ulong planetId, out Vector3 fromCentre)
+        /// <summary>Which way is up here. False when the ship is not at a planet's surface.</summary>
+        public static bool TryUp(ContentPart part, out Vector3 up)
         {
-            height = 0f; planetId = 0; fromCentre = Vector3.zero;
+            up = Vector3.up;
             ISpacesServerProvider spaces = GameRefs.Service<ISpacesServerProvider>();
-            PlanetsServerTracker planets = GameRefs.Service<PlanetsServerTracker>();
-            if (spaces == null || planets == null || !spaces.TryGetSpace(part.Ship.PhysicsState.SpaceId, out ISpace space)) return false;
-            if (!(space is PlanetSurfaceSpace surface)) return false;
-            planetId = surface.PlanetId;
-            fromCentre = new Vector3((float)surface.Center.x, (float)surface.Center.y, (float)surface.Center.z) + PartPosition(part);
+            if (spaces == null || !spaces.TryGetSpace(part.Ship.PhysicsState.SpaceId, out ISpace space) || !(space is PlanetSurfaceSpace surface)) return false;
+            Vector3 fromCentre = new Vector3((float)surface.Center.x, (float)surface.Center.y, (float)surface.Center.z) + PartPosition(part);
             if (fromCentre.sqrMagnitude < 1f) return false;
-            height = fromCentre.magnitude - planets.GetPlanetTerrainElevationAtPosition(planetId, fromCentre.normalized);
+            up = fromCentre.normalized;
             return true;
         }
 

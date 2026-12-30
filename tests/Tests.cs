@@ -6,8 +6,6 @@ IStoragePart Box(params (int slot, uint id, int n)[] items) { IStoragePart b = n
 var box = Box(); Check("adds across stacks", ItemLogic.Add(ref box, 101, 45, 20) == 45 && box.GetSlot(2).Quantity == 5);
 Check("a full box refuses", ItemLogic.Add(ref box, 101, 1000, 20) == 155 && ItemLogic.Count(box, 101) == 200 && !ItemLogic.HasRoom(box, 101, 20));
 Check("remove empties slots", ItemLogic.Remove(ref box, 101, 190) == 190 && ItemLogic.Count(box, 101) == 10 && !box.GetSlot(9).HasItem);
-var drill = Box(); ItemLogic.Add(ref drill, 101, 999, 20, 1);
-Check("drill keeps slot 0 for wood", !drill.GetSlot(0).HasItem && ItemLogic.Count(drill, 101) == 180 && !ItemLogic.HasRoom(drill, 101, 20, 1));
 var rng = new Random(1); bool kept = true, noOver = true;
 for (int run = 0; run < 20000; run++) {
   uint[] ids = { 101, 110, 112 }; IStoragePart a = Box(), b = Box();
@@ -21,14 +19,14 @@ Check("20,000 random moves never create or lose items", kept); Check("moves neve
 bool on = false; var seen = new List<bool>(); foreach (int n in new[] { 50, 19, 20, 99, 100, 60, 19 }) seen.Add(on = ItemLogic.Refill(on, n, 20, 100));
 Check("monitor turns on when low and off when full", seen.SequenceEqual(new[] { false, true, true, true, false, false, true }));
 Check("low above high still turns off", !ItemLogic.Refill(true, 50, 50, 10));
-var w = new List<KeyValuePair<uint, int>> { new(101, 3), new(112, 1) }; int iron = 0; for (int i = 0; i < 4000; i++) if (ItemLogic.Pick(w, i / 4000.0) == 101) iron++;
-Check("drill picks follow the rocks around it", iron == 3000);
 
 var up = new UnityEngine.Vector3(0, 1, 0); UnityEngine.Vector3 V(float x, float y, float z) => new(x, y, z);
-Check("saw reaches a tree beside the blade, not one 3 m away", SawLogic.Touches(V(0, 1, 0), V(0, 0, 0), up, V(2, 0, 0)) && !SawLogic.Touches(V(0, 1, 0), V(0, 0, 0), up, V(3, 0, 0)));
-Check("saw flies over trees below it", !SawLogic.Touches(V(0, 20, 0), V(0, 0, 0), up, V(0, 0, 0)));
-Check("saw looks ahead when moving, never behind", SawLogic.Touches(V(0, 1, 0), V(0, 0, 20), up, V(0, 0, 8)) && !SawLogic.Touches(V(0, 1, 0), V(0, 0, 20), up, V(0, 0, -8)));
-bool hit = true; for (int speed = 1; speed <= 60; speed++) { bool cut = false; for (float z = 0; z < 99 && !cut; z += speed * 0.02f) cut = SawLogic.Touches(V(0, 1, z), V(0, 0, speed), up, V(1.5f, 0, 100)); hit &= cut; }
+bool Cut(UnityEngine.Vector3 tip, UnityEngine.Vector3 v, UnityEngine.Vector3 u, UnityEngine.Vector3 foot, float reach = 2.5f, float height = 15f) => CutLogic.Touches(tip, v, u, foot, reach, height);
+Check("drill reaches a rock beside it, not one far below", Cut(V(0, 1, 0), V(0, 0, 0), up, V(2.8f, 0, 0), 3f, 5f) && !Cut(V(0, 6, 0), V(0, 0, 0), up, V(0, 0, 0), 3f, 5f));
+Check("saw reaches a tree beside the blade, not one 3 m away", Cut(V(0, 1, 0), V(0, 0, 0), up, V(2, 0, 0)) && !Cut(V(0, 1, 0), V(0, 0, 0), up, V(3, 0, 0)));
+Check("saw flies over trees below it", !Cut(V(0, 20, 0), V(0, 0, 0), up, V(0, 0, 0)));
+Check("saw looks ahead when moving, never behind", Cut(V(0, 1, 0), V(0, 0, 20), up, V(0, 0, 8)) && !Cut(V(0, 1, 0), V(0, 0, 20), up, V(0, 0, -8)));
+bool hit = true; for (int speed = 1; speed <= 60; speed++) { bool cut = false; for (float z = 0; z < 99 && !cut; z += speed * 0.02f) cut = Cut(V(0, 1, z), V(0, 0, speed), up, V(1.5f, 0, 100)); hit &= cut; }
 Check("saw catches a tree at 1 to 60 m/s before reaching it", hit);
 string game = @"C:\Program Files (x86)\Steam\steamapps\common\StellarDrive Demo\"; string managed = game + @"StellarDrive_Data\Managed\";
 string dll = args[0]; var resolver = new DefaultAssemblyResolver(); resolver.AddSearchDirectory(managed); resolver.AddSearchDirectory(game + @"MelonLoader\net35"); resolver.AddSearchDirectory(game + "Mods");
@@ -47,5 +45,5 @@ using var pack = JsonDocument.Parse(new StreamReader(((EmbeddedResource)mod.Reso
 Check("model files are packed in", new[] { "ma_auger", "ma_sawblade" }.All(n => mod.Resources.Any(r => r.Name == "MaterialAutomation." + n + ".obj")));
 var code = mod.GetType("MaterialAutomation.Plugin").NestedTypes.Count; var parts = pack.RootElement.GetProperty("parts").EnumerateArray().ToList();
 Check("socket numbers run 0,1,2", parts.All(p => p.GetProperty("sockets").EnumerateArray().Select((s, i) => s.GetProperty("id").GetInt32() == i).All(x => x)));
-string registry = "\n" +  string.Join("\n", File.ReadAllLines(game + @"UserData\DemoUnlockAll_registry.txt").Where(l => !parts.Concat(pack.RootElement.GetProperty("research").EnumerateArray()).Any(p => l.Contains(" : " + (p.TryGetProperty("label", out var q) ? q : p.GetProperty("name")).GetString() + " :")))); Check("part and research numbers are free", parts.Concat(pack.RootElement.GetProperty("research").EnumerateArray()).All(p => !registry.Contains("\n  " + p.GetProperty("id").GetInt32() + " :")));
+string registry = "\n" +  string.Join("\n", File.ReadAllLines(game + @"UserData\DemoUnlockAll_registry.txt").Where(l => !l.Contains("27100 : Wood Drill :") && !parts.Concat(pack.RootElement.GetProperty("research").EnumerateArray()).Any(p => l.Contains(" : " + (p.TryGetProperty("label", out var q) ? q : p.GetProperty("name")).GetString() + " :")))); Check("part and research numbers are free", parts.Concat(pack.RootElement.GetProperty("research").EnumerateArray()).All(p => !registry.Contains("\n  " + p.GetProperty("id").GetInt32() + " :")));
 Console.WriteLine(bad == 0 ? "ALL PASS" : bad + " FAILED"); return bad;
