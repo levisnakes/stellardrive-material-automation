@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><LangVersion>latest</LangVersion><EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  <M>C:\Program Files (x86)\Steam\steamapps\common\StellarDrive Demo\StellarDrive_Data\Managed</M></PropertyGroup>
+  <ItemGroup><Compile Include="Tests.cs;..\src\ItemLogic.cs" />
+  <Reference Include="$(M)\Items.Model.dll" /><Reference Include="$(M)\Ships.Interface.dll" /><Reference Include="$(M)\UnityEngine.CoreModule.dll" />
+  <Reference Include="C:\Program Files (x86)\Steam\steamapps\common\StellarDrive Demo\MelonLoader\net35\Mono.Cecil.dll" /></ItemGroup>
+</Project>

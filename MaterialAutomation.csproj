@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>MaterialAutomation</AssemblyName>
+    <RootNamespace>MaterialAutomation</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <Version>0.1.0</Version>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>none</DebugType>
+    <GamePath Condition="'$(GamePath)'==''">C:\Program Files (x86)\Steam\steamapps\common\StellarDrive Demo</GamePath>
+    <Managed>$(GamePath)\StellarDrive_Data\Managed</Managed>
+    <NoWarn>$(NoWarn);MSB3277;MSB3243</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src\**\*.cs" />
+    <EmbeddedResource Include="content\**\*" LogicalName="MaterialAutomation.%(Filename)%(Extension)" />
+    <Reference Include="$(Managed)\*.dll" Exclude="$(Managed)\System*.dll;$(Managed)\mscorlib.dll;$(Managed)\netstandard.dll;$(Managed)\Microsoft*.dll;$(Managed)\Mono.*.dll" Private="false" />
+    <Reference Include="$(GamePath)\MelonLoader\net35\MelonLoader.dll" Private="false" />
+    <Reference Include="$(GamePath)\MelonLoader\net35\0Harmony.dll" Private="false" />
+    <Reference Include="$(GamePath)\Mods\SDModKit.dll" Private="false" />
+  </ItemGroup>
+</Project>

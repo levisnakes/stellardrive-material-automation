@@ -1,0 +1,1076 @@
+{
+ "id": "stellardrive.materialautomation",
+ "name": "Material Automation",
+ "version": "0.1.0",
+ "attach": [
+  {
+   "id": "ma_pipe_sockets",
+   "menu": "auto",
+   "socket": {
+    "type": "item",
+    "face": "front"
+   },
+   "exclude": [
+    "MAWoodDrill",
+    "MAAutoMiner",
+    "MAFeeder",
+    "MASorter",
+    "MAStockMonitor"
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "id": 27100,
+   "asset": "MAWoodDrill",
+   "label": "Wood Drill",
+   "description": "Digs up materials found nearby. Burns wood and must be close to the ground. Slow, but never runs out.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "config",
+   "buildTab": "Automation",
+   "buildRow": 0,
+   "mass": 40,
+   "snapping": "PreciseOnFloor",
+   "bounds": {
+    "center": [
+     0,
+     0.8,
+     0
+    ],
+    "size": [
+     1.0,
+     1.6,
+     1.0
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "shape": "cube",
+      "position": [
+       -0.45,
+       0.65,
+       -0.45
+      ],
+      "scale": [
+       0.1,
+       1.3,
+       0.1
+      ],
+      "color": [
+       0.45,
+       0.29,
+       0.16
+      ]
+     },
+     {
+      "shape": "cube",
+      "position": [
+       -0.45,
+       0.65,
+       0.45
+      ],
+      "scale": [
+       0.1,
+       1.3,
+       0.1
+      ],
+      "color": [
+       0.45,
+       0.29,
+       0.16
+      ]
+     },
+     {
+      "shape": "cube",
+      "position": [
+       0.45,
+       0.65,
+       -0.45
+      ],
+      "scale": [
+       0.1,
+       1.3,
+       0.1
+      ],
+      "color": [
+       0.45,
+       0.29,
+       0.16
+      ]
+     },
+     {
+      "shape": "cube",
+      "position": [
+       0.45,
+       0.65,
+       0.45
+      ],
+      "scale": [
+       0.1,
+       1.3,
+       0.1
+      ],
+      "color": [
+       0.45,
+       0.29,
+       0.16
+      ]
+     },
+     {
+      "shape": "cube",
+      "position": [
+       0,
+       1.3,
+       0
+      ],
+      "scale": [
+       1.04,
+       0.12,
+       1.04
+      ],
+      "color": [
+       0.45,
+       0.29,
+       0.16
+      ]
+     },
+     {
+      "shape": "cube",
+      "position": [
+       0,
+       1.48,
+       0
+      ],
+      "scale": [
+       0.5,
+       0.3,
+       0.5
+      ],
+      "color": [
+       0.55,
+       0.57,
+       0.6
+      ]
+     },
+     {
+      "shape": "cube",
+      "position": [
+       0.3,
+       0.45,
+       0
+      ],
+      "scale": [
+       0.3,
+       0.5,
+       0.6
+      ],
+      "color": [
+       0.16,
+       0.17,
+       0.19
+      ]
+     },
+     {
+      "shape": "cylinder",
+      "position": [
+       0.36,
+       1.55,
+       0.36
+      ],
+      "scale": [
+       0.12,
+       0.25,
+       0.12
+      ],
+      "color": [
+       0.16,
+       0.17,
+       0.19
+      ]
+     },
+     {
+      "resource": "ma_auger.obj",
+      "position": [
+       0,
+       -0.35,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.55,
+       0.57,
+       0.6
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0,
+      0.9,
+      -0.55
+     ]
+    }
+   ],
+   "cost": {
+    "110": 20,
+    "101": 5
+   },
+   "behaviour": "ma_drill"
+  },
+  {
+   "id": 27101,
+   "asset": "MAAutoMiner",
+   "label": "Auto Miner",
+   "description": "Uses power to break the rocks around your ship. Pick which materials it mines.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "config",
+   "buildTab": "Automation",
+   "buildRow": 0,
+   "mass": 80,
+   "snapping": "PreciseOnFloor",
+   "bounds": {
+    "center": [
+     0,
+     1.0,
+     0
+    ],
+    "size": [
+     1.2,
+     2.0,
+     1.2
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "shape": "cube",
+      "position": [
+       -0.54,
+       0.75,
+       -0.54
+      ],
+      "scale": [
+       0.12,
+       1.5,
+       0.12
+      ],
+      "color": [
+       0.55,
+       0.57,
+       0.6
+      ]
+     },
+     {
+      "shape": "cube",
+      "position": [
+       -0.54,
+       0.75,
+       0.54
+      ],
+      "scale": [
+       0.12,
+       1.5,
+       0.12
+      ],
+      "color": [
+       0.55,
+       0.57,
+       0.6
+      ]
+     },
+     {
+      "shape": "cube",
+      "position": [
+       0.54,
+       0.75,
+       -0.54
+      ],
+      "scale": [
+       0.12,
+       1.5,
+       0.12
+      ],
+      "color": [
+       0.55,
+       0.57,
+       0.6
+      ]
+     },
+     {
+      "shape": "cube",
+      "position": [
+       0.54,
+       0.75,
+       0.54
+      ],
+      "scale": [
+       0.12,
+       1.5,
+       0.12
+      ],
+      "color": [
+       0.55,
+       0.57,
+       0.6
+      ]
+     },
+     {
+      "shape": "cube",
+      "position": [
+       0,
+       0.06,
+       0
+      ],
+      "scale": [
+       1.24,
+       0.12,
+       1.24
+      ],
+      "color": [
+       0.16,
+       0.17,
+       0.19
+      ]
+     },
+     {
+      "shape": "cube",
+      "position": [
+       0,
+       1.5,
+       0
+      ],
+      "scale": [
+       1.24,
+       0.16,
+       1.24
+      ],
+      "color": [
+       0.92,
+       0.48,
+       0.12
+      ]
+     },
+     {
+      "shape": "cube",
+      "position": [
+       0,
+       1.75,
+       0
+      ],
+      "scale": [
+       0.7,
+       0.36,
+       0.7
+      ],
+      "color": [
+       0.55,
+       0.57,
+       0.6
+      ]
+     },
+     {
+      "shape": "cylinder",
+      "position": [
+       0,
+       1.98,
+       0
+      ],
+      "scale": [
+       0.4,
+       0.06,
+       0.4
+      ],
+      "color": [
+       0.92,
+       0.48,
+       0.12
+      ]
+     },
+     {
+      "shape": "sphere",
+      "position": [
+       0,
+       2.1,
+       0
+      ],
+      "scale": [
+       0.26,
+       0.26,
+       0.26
+      ],
+      "color": [
+       0.22,
+       0.5,
+       0.85
+      ]
+     },
+     {
+      "resource": "ma_auger.obj",
+      "position": [
+       0,
+       0.1,
+       0
+      ],
+      "scale": [
+       1.15,
+       0.85,
+       1.15
+      ],
+      "color": [
+       0.92,
+       0.48,
+       0.12
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0,
+      0.5,
+      -0.66
+     ]
+    },
+    {
+     "id": 1,
+     "type": "power",
+     "position": [
+      0.66,
+      0.5,
+      0
+     ]
+    },
+    {
+     "id": 2,
+     "type": "signal",
+     "position": [
+      -0.66,
+      0.5,
+      0
+     ]
+    }
+   ],
+   "cost": {
+    "101": 40,
+    "112": 20,
+    "102": 10
+   },
+   "behaviour": "ma_miner"
+  },
+  {
+   "id": 27102,
+   "asset": "MAPipeJunction",
+   "label": "Pipe Junction",
+   "description": "Joins up to four item pipes into one.",
+   "donor": "SignalSplitter",
+   "state": "SignalSplitterState",
+   "menu": "auto",
+   "buildTab": "Automation",
+   "buildRow": 1,
+   "mass": 5,
+   "snapping": "PreciseOnFloor",
+   "bounds": {
+    "center": [
+     0,
+     0.2,
+     0
+    ],
+    "size": [
+     0.5,
+     0.4,
+     0.5
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "shape": "cube",
+      "position": [
+       0,
+       0.18,
+       0
+      ],
+      "scale": [
+       0.4,
+       0.36,
+       0.4
+      ],
+      "color": [
+       0.55,
+       0.57,
+       0.6
+      ]
+     },
+     {
+      "shape": "cube",
+      "position": [
+       0,
+       0.38,
+       0
+      ],
+      "scale": [
+       0.3,
+       0.05,
+       0.3
+      ],
+      "color": [
+       0.92,
+       0.48,
+       0.12
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0,
+      0.18,
+      0.25
+     ],
+     "relayed": true
+    },
+    {
+     "id": 1,
+     "type": "item",
+     "position": [
+      0.25,
+      0.18,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 2,
+     "type": "item",
+     "position": [
+      0,
+      0.18,
+      -0.25
+     ],
+     "relayed": true
+    },
+    {
+     "id": 3,
+     "type": "item",
+     "position": [
+      -0.25,
+      0.18,
+      0
+     ],
+     "relayed": true
+    }
+   ],
+   "cost": {
+    "101": 2
+   }
+  },
+  {
+   "id": 27103,
+   "asset": "MAFeeder",
+   "label": "Auto-Feeder",
+   "description": "Keeps wood and ice in the machines on its pipes, taken from the chests on its pipes.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "panel",
+   "buildTab": "Automation",
+   "buildRow": 1,
+   "mass": 20,
+   "snapping": "PreciseOnFloor",
+   "bounds": {
+    "center": [
+     0,
+     0.25,
+     0
+    ],
+    "size": [
+     0.7,
+     0.5,
+     0.7
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "shape": "cube",
+      "position": [
+       0,
+       0.2,
+       0
+      ],
+      "scale": [
+       0.7,
+       0.4,
+       0.7
+      ],
+      "color": [
+       0.55,
+       0.57,
+       0.6
+      ]
+     },
+     {
+      "shape": "cube",
+      "position": [
+       0,
+       0.42000000000000004,
+       0
+      ],
+      "scale": [
+       0.74,
+       0.05,
+       0.74
+      ],
+      "color": [
+       0.16,
+       0.17,
+       0.19
+      ]
+     },
+     {
+      "shape": "cube",
+      "position": [
+       0,
+       0.46,
+       0
+      ],
+      "scale": [
+       0.4,
+       0.05,
+       0.4
+      ],
+      "color": [
+       0.25,
+       0.7,
+       0.35
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0,
+      0.2,
+      -0.4
+     ],
+     "relayed": true
+    },
+    {
+     "id": 1,
+     "type": "item",
+     "position": [
+      0,
+      0.2,
+      0.4
+     ],
+     "relayed": true
+    }
+   ],
+   "cost": {
+    "101": 8,
+    "112": 4
+   },
+   "behaviour": "ma_feeder"
+  },
+  {
+   "id": 27104,
+   "asset": "MASorter",
+   "label": "Sorter",
+   "description": "Takes items from IN. Materials you pick go to MATCH and everything else goes to REST.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "panel",
+   "buildTab": "Automation",
+   "buildRow": 1,
+   "mass": 20,
+   "snapping": "PreciseOnFloor",
+   "bounds": {
+    "center": [
+     0,
+     0.25,
+     0
+    ],
+    "size": [
+     0.7,
+     0.5,
+     0.7
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "shape": "cube",
+      "position": [
+       0,
+       0.2,
+       0
+      ],
+      "scale": [
+       0.7,
+       0.4,
+       0.7
+      ],
+      "color": [
+       0.55,
+       0.57,
+       0.6
+      ]
+     },
+     {
+      "shape": "cube",
+      "position": [
+       0,
+       0.42000000000000004,
+       0
+      ],
+      "scale": [
+       0.74,
+       0.05,
+       0.74
+      ],
+      "color": [
+       0.16,
+       0.17,
+       0.19
+      ]
+     },
+     {
+      "shape": "cube",
+      "position": [
+       0,
+       0.46,
+       0
+      ],
+      "scale": [
+       0.4,
+       0.05,
+       0.4
+      ],
+      "color": [
+       0.22,
+       0.5,
+       0.85
+      ]
+     },
+     {
+      "shape": "text",
+      "text": "IN",
+      "position": [
+       0,
+       0.42,
+       -0.3
+      ],
+      "rotation": [
+       90,
+       180,
+       0
+      ],
+      "scale": [
+       0.1,
+       0.1,
+       0.1
+      ],
+      "textColor": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "shape": "text",
+      "text": "MATCH",
+      "position": [
+       0.28,
+       0.48,
+       0
+      ],
+      "rotation": [
+       90,
+       90,
+       0
+      ],
+      "scale": [
+       0.1,
+       0.1,
+       0.1
+      ],
+      "textColor": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "shape": "text",
+      "text": "REST",
+      "position": [
+       -0.28,
+       0.48,
+       0
+      ],
+      "rotation": [
+       90,
+       270,
+       0
+      ],
+      "scale": [
+       0.1,
+       0.1,
+       0.1
+      ],
+      "textColor": [
+       1,
+       1,
+       1
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0,
+      0.2,
+      -0.4
+     ]
+    },
+    {
+     "id": 1,
+     "type": "item",
+     "position": [
+      0.4,
+      0.2,
+      0
+     ]
+    },
+    {
+     "id": 2,
+     "type": "item",
+     "position": [
+      -0.4,
+      0.2,
+      0
+     ]
+    }
+   ],
+   "cost": {
+    "101": 8,
+    "112": 4
+   },
+   "behaviour": "ma_sorter"
+  },
+  {
+   "id": 27105,
+   "asset": "MAStockMonitor",
+   "label": "Stock Monitor",
+   "description": "Counts a material in the connected chests. Its signal turns on when you run low and off when you are full.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "panel",
+   "buildTab": "Automation",
+   "buildRow": 1,
+   "mass": 20,
+   "snapping": "PreciseOnFloor",
+   "bounds": {
+    "center": [
+     0,
+     0.25,
+     0
+    ],
+    "size": [
+     0.7,
+     0.5,
+     0.7
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "shape": "cube",
+      "position": [
+       0,
+       0.2,
+       0
+      ],
+      "scale": [
+       0.7,
+       0.4,
+       0.7
+      ],
+      "color": [
+       0.55,
+       0.57,
+       0.6
+      ]
+     },
+     {
+      "shape": "cube",
+      "position": [
+       0,
+       0.42000000000000004,
+       0
+      ],
+      "scale": [
+       0.74,
+       0.05,
+       0.74
+      ],
+      "color": [
+       0.16,
+       0.17,
+       0.19
+      ]
+     },
+     {
+      "shape": "cube",
+      "position": [
+       0,
+       0.46,
+       0
+      ],
+      "scale": [
+       0.4,
+       0.05,
+       0.4
+      ],
+      "color": [
+       0.9,
+       0.75,
+       0.2
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0,
+      0.2,
+      -0.4
+     ],
+     "relayed": true
+    },
+    {
+     "id": 1,
+     "type": "item",
+     "position": [
+      0,
+      0.2,
+      0.4
+     ],
+     "relayed": true
+    },
+    {
+     "id": 2,
+     "type": "signal",
+     "position": [
+      0.4,
+      0.2,
+      0
+     ]
+    }
+   ],
+   "cost": {
+    "101": 6,
+    "112": 6,
+    "102": 2
+   },
+   "behaviour": "ma_monitor"
+  }
+ ],
+ "research": [
+  {
+   "id": 27100,
+   "name": "Item Pipes",
+   "position": [
+    3,
+    5
+   ],
+   "requires": [
+    17
+   ],
+   "parts": [
+    "MAPipeJunction",
+    "MAFeeder",
+    "MASorter"
+   ],
+   "cost": {
+    "101": 20,
+    "112": 10
+   }
+  },
+  {
+   "id": 27101,
+   "name": "Auto Mining",
+   "position": [
+    3,
+    6
+   ],
+   "requires": [
+    2
+   ],
+   "parts": [
+    "MAAutoMiner"
+   ],
+   "cost": {
+    "101": 40,
+    "112": 20,
+    "102": 10
+   }
+  },
+  {
+   "id": 27102,
+   "name": "Stock Control",
+   "position": [
+    4,
+    5
+   ],
+   "requires": [
+    1,
+    27100
+   ],
+   "parts": [
+    "MAStockMonitor"
+   ],
+   "cost": {
+    "101": 15,
+    "112": 15
+   }
+  }
+ ]
+}

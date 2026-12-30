@@ -1,0 +1,34 @@
+# Material Automation for StellarDrive
+
+Mines, moves, sorts and restocks materials using the game's own power and signal cables.
+Needs [SDModKit](https://github.com/Krunk-theduck/SDModKit) 1.3.3 or newer and MelonLoader. **Everyone in a multiplayer game needs the mod.** If the host does not have it, its parts stay locked.
+
+> **Early version.** The item logic is tested outside the game, but the parts have not been tested in the game yet. Use a new world or a copy of your world.
+> Removing the mod later may break a world that uses its parts.
+
+## Install
+Put `MaterialAutomation.dll` and `SDModKit.dll` in the game's `Mods` folder.
+
+## Parts
+
+| Part | Unlock | What it does |
+|---|---|---|
+| Wood Drill | From the start | Digs materials found within 40 m. One item every 12 s, one wood a minute. Must be within 3 m of the ground. Never gives wood or Stellar Shards. |
+| Pipe Junction | Item Pipes | Joins up to four pipes. |
+| Auto-Feeder | Item Pipes | Keeps wood and ice in machines, taken from chests on the same pipes. |
+| Sorter | Item Pipes | IN to MATCH for the materials you pick, REST for everything else. |
+| Auto Miner | Auto Mining | Breaks whole rocks within 30 m, one every 6 s at full power. Uses 1500 W. Skips Stellar Shards unless you pick them. |
+| Stock Monitor | Stock Control | Signal is 1 when a material runs low and 0 once it is full again. |
+
+Chests, generators, wood thrusters, distillers and electrolyzers each get two pipe sockets.
+Pipes do not pass through a chest. Use a Pipe Junction to branch.
+If the Auto Miner's signal socket is connected, it only runs while the signal is not 0.
+
+## Build
+    python tools/make_auger.py
+    python tools/make_pack.py
+    dotnet build MaterialAutomation.csproj -c Release
+    dotnet run --project tests -- <full path to MaterialAutomation.dll>
+
+## License
+MIT. See [LICENSE](LICENSE).
