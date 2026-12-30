@@ -1,5 +1,5 @@
 """Renders the mod page pictures in media/ from the same shapes the game loads (content/pack.json)."""
-import json, pathlib
+import sys, json, pathlib
 import numpy as np
 import models as M
 from PIL import Image, ImageDraw, ImageFont
@@ -89,18 +89,30 @@ def render(scene, size, yaw, pitch, box=None, ss=2, margin=.08):
         else: e[:,1:] |= jump; e[:,:-1] |= jump
     img[e] = np.array(INK)/255
     return Image.fromarray((img*255).astype(np.uint8)).resize(size, Image.LANCZOS), (lambda p: ((W*(bx[0]+bx[2])/2+(np.dot(p,r)-mid[0])*k)/ss, (H*(bx[1]+bx[3])/2-(np.dot(p,u)-mid[1])*k)/ss))
+def shrink(shape, k):
+    """One tris() result made smaller round its own middle."""
+    t = shape[0]; c = (t.reshape(-1,3).min(0)+t.reshape(-1,3).max(0))/2; return (c+(t-c)*k, *shape[1:])
 def font(s, bold=True): return ImageFont.truetype("C:/Windows/Fonts/"+("segoeuib.ttf" if bold else "segoeui.ttf"), s)
 def save(im, name): im.save(ROOT/"media"/name, optimize=True); print(name, im.size)
-if __name__ == "__main__":
-    D, S = "MAWoodDrill", "MAShipSaw"
+D, S = "MAWoodDrill", "MAShipSaw"
+T = "MAAutoMiner"; hinge = np.array([0,M.HINGE,0]); lit = lambda t, c, u=0: (t, np.tile(c, (len(t),1)), flat(t), np.stack([t[...,0], t[...,1]], -1)*u+.5*(u==0))
+def shot(at, aim, colour, far=2.75):
+    way = euler([-aim[1],aim[0],0]); at = np.array(at)+hinge
+    return lit(M.tube([at+way@[0,0,.95], at+way@[0,0,far]], .022), colour)
+ORANGE, BLUE, WHITE = [3,1.5,.8], [.5,1.5,3], [3,3,3]
+def icon():
     save(render([tris(D, wall=True)], (512,512), 215, 20)[0], "icon.png")
-    pair = [tris(D,(-.8,0,0), wall=True), tris(S,(.8,0,0), wall=True), wall(3,1.25)]
-    im, _ = render(pair, (1280,720), 212, 20, (.42,0,1,1)); d = ImageDraw.Draw(im)
+def thumbnail():
+    # The drill on its wall and the turret beside it, with a Laser Core's blue beam.
+    pair = [tris(D,(.62,0,0), wall=True), tris(T,(-.62,0,.62),aim=(-28,12)), shot((-.62,0,.62),(-28,12),BLUE,1.75), wall(2.5,1.25)]
+    im, _ = render(pair, (1280,720), 205, 18, (.45,.02,1,.98)); d = ImageDraw.Draw(im)
     d.text((70,235), "Material\nAutomation", font=font(84), fill=(245,245,245), spacing=0)
-    d.text((74,460), "Mine, move and sort\nmaterials on your ship", font=font(32,False), fill=(190,198,214)); save(im, "thumbnail.png")
+    d.text((74,460), "Mine, move and process\nmaterials on your ship", font=font(32,False), fill=(190,198,214)); save(im, "thumbnail.png")
+def drill_and_saw():
     for a, name in ((D,"ship-drill"),(S,"ship-saw")):
         im, _ = render([tris(a, wall=True), wall(1.5,1.5)], (1280,720), 215, 20, (0,.0,1,.88)); d = ImageDraw.Draw(im)
         d.text((640,664), PARTS[a]["label"], font=font(40), fill=(245,245,245), anchor="mm"); save(im, name+".png")
+def laser_turret():
     # The turret at work: a rock ahead of it and the beam between them.
     T, aim = "MAAutoMiner", (28,4); hinge = np.array([0,M.HINGE,0]); way = euler([-aim[1],aim[0],0])
     beam = M.tube([hinge+way@[0,0,.95], hinge+way@[0,0,2.75]], .022); rng = np.random.default_rng(4)
@@ -108,14 +120,37 @@ if __name__ == "__main__":
     lit = lambda t, c, u=0: (t, np.tile(c, (len(t),1)), flat(t), np.stack([t[...,0], t[...,1]], -1)*u+.5*(u==0))
     im, _ = render([tris(T, aim=aim), lit(rock, [.62,.55,.50], 1), lit(beam, [3,1.5,.8])], (1280,720), 238, 16, (0,0,1,.88)); d = ImageDraw.Draw(im)
     d.text((640,664), PARTS[T]["label"], font=font(40), fill=(245,245,245), anchor="mm"); save(im, "laser-turret.png")
+def machines():
     row = ["MAPipeJunction","MAFeeder","MASorter","MAStockMonitor"]; xs = [1.55,.6,-.45,-1.5]
     im, at = render([tris(a,(x,0,0),35) for a, x in zip(row, xs)], (1280,720), 180, 20, (0,.0,1,.9)); d = ImageDraw.Draw(im)
     for a, x in zip(row, xs): px, py = at(np.array([x,0,0])); d.text((px,at(np.array([0,0,0]))[1]+95), PARTS[a]["label"], font=font(24), fill=(245,245,245), anchor="mm")
     save(im, "machines.png")
+def factory():
     # The factory: three machines, with what each one makes standing in front of it.
     row = [("MAKiln","Charcoal"),("MAFuelPress","Star Fuel"),("MASmelter","Steel")]; xs = [1.45,0,-1.45]
     im, at = render([s for (a, i), x in zip(row, xs) for s in (tris(a,(x,0,0),25), tris(i,(x-.28,0,1.0),25))], (1280,720), 180, 22, (0,.0,1,.88)); d = ImageDraw.Draw(im)
     for (a, i), x in zip(row, xs): px = at(np.array([x,0,0]))[0]; d.text((px,640), PARTS[a]["label"], font=font(28), fill=(245,245,245), anchor="mm"); d.text((px,676), "makes "+i, font=font(22,False), fill=(190,198,214), anchor="mm")
     save(im, "factory.png")
+def blast_thruster():
     im, _ = render([tris("MABlastThruster", wall=True), wall(1.5,1.5)], (1280,720), 215, 20, (0,.0,1,.88)); d = ImageDraw.Draw(im)
     d.text((640,664), PARTS["MABlastThruster"]["label"], font=font(40), fill=(245,245,245), anchor="mm"); save(im, "blast-thruster.png")
+def laser_cores():
+    # The three ranges: the core in front of each turret, and the beam it gives.
+    row = [(None,"No core","50 m",ORANGE),("Laser Core","Laser Core","75 m",BLUE),("Star Core","Star Core","100 m",WHITE)]; xs = [1.45,0,-1.45]; scene = []
+    for (i, _, _, c), x in zip(row, xs):
+        scene += [tris(T,(x,0,0),aim=(38,14)), shot((x,0,0),(38,14),c,1.7)]+([tris(i,(x+.30,0,.78))] if i else [])
+    im, at = render(scene, (1280,720), 180, 16, (0,.16,1,.86)); d = ImageDraw.Draw(im)
+    for (_, a, r, _), x in zip(row, xs):
+        px = at(np.array([x,0,0]))[0]; d.text((px,632), a, font=font(30), fill=(245,245,245), anchor="mm"); d.text((px,672), "reaches "+r, font=font(24,False), fill=(190,198,214), anchor="mm")
+    save(im, "laser-cores.png")
+def trash_chute():
+    # The Trash Chute with materials on their way in.
+    fall = [tris(i,(x,y,z),t) for i, x, y, z, t in (("Steel",.03,.70,.05,20),("Star Fuel",-.09,.92,.05,10),("Steel",.10,1.08,.0,60))]
+    im, _ = render([tris("MATrashChute")]+[shrink(f, .5) for f in fall], (1280,720), 208, 24, (0,.02,1,.86)); d = ImageDraw.Draw(im)
+    d.text((640,640), PARTS["MATrashChute"]["label"], font=font(40), fill=(245,245,245), anchor="mm"); d.text((640,684), "keeps what you need, destroys the extra", font=font(24,False), fill=(190,198,214), anchor="mm"); save(im, "trash-chute.png")
+PICTURES = dict(icon=icon, thumbnail=thumbnail, drill_and_saw=drill_and_saw, laser_turret=laser_turret, machines=machines, factory=factory, blast_thruster=blast_thruster, laser_cores=laser_cores, trash_chute=trash_chute)
+def draw(name): PICTURES[name]()
+if __name__ == "__main__":
+    # Give names, such as thumbnail trash_chute, to draw only those. Four at a time.
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(4) as pool: list(pool.map(draw, sys.argv[1:] or PICTURES))
