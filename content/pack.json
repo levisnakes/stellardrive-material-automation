@@ -782,7 +782,7 @@
    "buildTab": "Automation",
    "buildRow": 1,
    "mass": 20,
-   "snapping": "PreciseOnFloor",
+   "snapping": "PreciseOnAny",
    "bounds": {
     "center": [
      0,
@@ -894,7 +894,7 @@
    "buildTab": "Automation",
    "buildRow": 1,
    "mass": 20,
-   "snapping": "PreciseOnFloor",
+   "snapping": "PreciseOnAny",
    "bounds": {
     "center": [
      0,
@@ -1121,7 +1121,7 @@
    "buildTab": "Automation",
    "buildRow": 1,
    "mass": 20,
-   "snapping": "PreciseOnFloor",
+   "snapping": "PreciseOnAny",
    "bounds": {
     "center": [
      0,
@@ -1455,7 +1455,7 @@
    "buildTab": "Automation",
    "buildRow": 1,
    "mass": 60,
-   "snapping": "PreciseOnFloor",
+   "snapping": "PreciseOnAny",
    "bounds": {
     "center": [
      0,
@@ -1630,7 +1630,7 @@
    "buildTab": "Automation",
    "buildRow": 1,
    "mass": 80,
-   "snapping": "PreciseOnFloor",
+   "snapping": "PreciseOnAny",
    "bounds": {
     "center": [
      0,
@@ -1851,7 +1851,7 @@
    "buildTab": "Automation",
    "buildRow": 1,
    "mass": 100,
-   "snapping": "PreciseOnFloor",
+   "snapping": "PreciseOnAny",
    "bounds": {
     "center": [
      0,

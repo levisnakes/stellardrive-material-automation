@@ -6,7 +6,7 @@ def sock(i, t, pos, facing=None, relayed=False):
     if facing: d["facing"] = facing
     if relayed: d["relayed"] = True
     return d
-def part(id, asset, label, desc, beh, menu, bounds, meshes, sockets, cost, after, mass=20, state="StorageState", donor="StorageChest", snap="PreciseOnFloor"):
+def part(id, asset, label, desc, beh, menu, bounds, meshes, sockets, cost, after, mass=20, state="StorageState", donor="StorageChest", snap="PreciseOnAny"):
     p = dict(id=id, asset=asset, label=label, description=desc, donor=donor, state=state, menu=menu, buildTab="Automation",
              buildRow=after, mass=mass, snapping=snap, bounds=dict(center=[0, bounds[1]/2, 0], size=bounds),
              visual=dict(clearDonor=True, fitInteraction=True, meshes=meshes), sockets=sockets, cost=cost)
@@ -28,7 +28,7 @@ smelter = M.meshes("smelter", M.smelter)+M.meshes("fire_smelter", M.smelter_fire
 blast = part(27110, "MABlastThruster", "Blast Thruster", "Attach to any surface. Up to four times the push of a Wood-Powered Thruster. Burns only charcoal or Star Fuel.", None, "auto",
      [.94,1.15,.94], M.meshes("blast", M.blast),
      [sock(0,"signal",[.48,.12,.12]), sock(1,"signal",[-.48,.12,.12]), sock(2,"item",[.48,.12,-.12],None,True), sock(3,"item",[-.48,.12,-.12],None,True)],
-     {"27112":20,"112":10}, 0, 120, "WoodThrusterState", "WoodThruster", "PreciseOnAny")
+     {"27112":20,"112":10}, 0, 120, "WoodThrusterState", "WoodThruster")
 blast["visual"]["clearDonor"] = False
 pack = dict(id="stellardrive.materialautomation", name="Material Automation", version="0.7.2",
  attach=[dict(id="ma_pipe_sockets", menu="auto", socket=dict(type="item", face="front"),
@@ -38,15 +38,15 @@ pack = dict(id="stellardrive.materialautomation", name="Material Automation", ve
   part(27100, "MAWoodDrill", "Ship Drill", "Attach to a wall at the front of your ship. The drill points straight out from the wall. Breaks rocks in its path and sends the materials through its pipes.", "ma_drill", "config",
      [.94,.82,.92], drill,
      [sock(0,"item",[.48,.14,0],None,True), sock(1,"item",[-.48,.14,0],None,True)],
-     {"110":20,"101":5}, 0, 40, snap="PreciseOnAny"),
+     {"110":20,"101":5}, 0, 40),
   part(27101, "MAAutoMiner", "Laser Turret", "Attach to any surface. Uses power to aim at rocks it can see and burn them away in a moment. Pick which materials it shoots.", "ma_miner", "config",
      [.94,.95,.94], turret,
      [sock(0,"item",[0,.13,-.48]), sock(1,"power",[.48,.13,0]), sock(2,"signal",[-.48,.13,0])],
-     {"101":40,"112":30,"102":20}, 0, 80, snap="PreciseOnAny"),
+     {"101":40,"112":30,"102":20}, 0, 80),
   part(27102, "MAPipeJunction", "Pipe Junction", "Attach to any surface. Joins up to four item pipes into one.", None, "auto",
      [.27,.18,.27], M.meshes("junction", M.junction),
      [sock(0,"item",[0,.08,.13],None,True), sock(1,"item",[.13,.08,0],None,True), sock(2,"item",[0,.08,-.13],None,True), sock(3,"item",[-.13,.08,0],None,True)],
-     {"101":2}, 1, 5, "SignalSplitterState", "SignalSplitter", "PreciseOnAny"),
+     {"101":2}, 1, 5, "SignalSplitterState", "SignalSplitter"),
   part(27103, "MAFeeder", "Auto-Feeder", "Keeps fuel and ice in the machines on its pipes, taken from the chests on its pipes. Pick which fuels to use.", "ma_feeder", "panel",
      [.56,.64,.5], M.meshes("feeder", M.feeder),
      [sock(0,"item",[0,.14,-.28],None,True), sock(1,"item",[0,.14,.28],None,True)],
@@ -62,7 +62,7 @@ pack = dict(id="stellardrive.materialautomation", name="Material Automation", ve
   part(27106, "MAShipSaw", "Ship Saw", "Attach to a wall at the front of your ship. The blade points straight out from the wall. Cuts trees in its path and sends the wood through its pipes.", "ma_saw", "config",
      [.94,.62,.66], saw,
      [sock(0,"item",[.48,.30,-.15],None,True), sock(1,"item",[-.48,.30,-.15],None,True)],
-     {"110":15,"101":10}, 0, 30, snap="PreciseOnAny"),
+     {"110":15,"101":10}, 0, 30),
   part(27107, "MAKiln", "Kiln", "Bakes wood into charcoal, a better fuel for thrusters and generators. Needs no power.", "ma_kiln", "config",
      [.94,1.07,.90], kiln, [s for s in works(.48,.46,False) if s], {"101":15,"102":5}, 1, 60),
   part(27108, "MAFuelPress", "Fuel Press", "Uses power to press charcoal and a Stellar Shard into Star Fuel, the strongest fuel.", "ma_press", "config",

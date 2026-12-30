@@ -15,7 +15,7 @@ Put `MaterialAutomation.dll` and `SDModKit.dll` in the game's `Mods` folder.
 |---|---|---|
 | Ship Drill | From the start | Attaches to a wall at the front of a ship and points straight out. Breaks rocks within 3 m and in its path, fills machines on its pipes, then chests. Skips Stellar Shards. Stops when full. |
 | Ship Saw | From the start | Attaches to a wall at the front of a ship and points straight out. Cuts trees within 2.75 m and in its path, fills wood-burning machines on its pipes, then chests. Stops when full. |
-| Pipe Junction | Item Pipes | Attaches to any surface. Joins up to four pipes. |
+| Pipe Junction | Item Pipes | Joins up to four pipes. |
 | Auto-Feeder | Item Pipes | Keeps fuel and ice in machines, taken from chests on the same pipes. Pick which fuels thrusters and generators get. The best one available is used first. |
 | Sorter | Item Pipes | IN to MATCH for the materials you pick, REST for everything else. |
 | Laser Turret | Laser Mining | Attaches to any surface. Aims at rocks within 35 m that it can see and burns each one away in about a third of a second. Needs up to 3000 W and slows down with less. Pick which materials it shoots. It skips trees and Stellar Shards unless you pick them. |
@@ -24,6 +24,8 @@ Put `MaterialAutomation.dll` and `SDModKit.dll` in the game's `Mods` folder.
 | Fuel Press | Star Fuel | 4 charcoal and 1 Stellar Shard make 4 Star Fuel in 12 s. Needs 800 W. |
 | Smelter | Steelmaking | 2 iron and 1 charcoal make 1 steel in 6 s. Needs 2000 W. |
 | Blast Thruster | Blast Propulsion | Attaches to any surface. Built from steel. Burns only charcoal or Star Fuel. |
+
+Every part attaches to any surface: floors, walls, slopes and ceilings.
 
 ## Fuels
 
