@@ -132,17 +132,24 @@ namespace MaterialAutomation
             }
         }
 
+        /// <summary>The machine's menu, without the buttons that hand items to whoever stands next to it.</summary>
+        private static void Describe(Machine machine, ContentPart part, List<ConfigRow> rows, Ask ask)
+        {
+            machine.DescribeConfig(part, rows);
+            if (ask.Ship != part.ShipId || ask.Part != part.PartId) rows.RemoveAll(r => r.Label == StorageSilo.ByHand);
+        }
+
         private static byte[] Settings(ContentPart part, Machine machine, Ask ask)
         {
             var rows = new List<ConfigRow>();
-            machine.DescribeConfig(part, rows);
+            Describe(machine, part, rows, ask);
             if (ask.Row >= 0 && ask.Row < rows.Count)
             {
                 ConfigRow row = rows[ask.Row];
                 if (row.Choices != null && ask.Choice < row.Choices.Length && row.Label + "|" + row.Choices[ask.Choice] == ask.Said) row.OnChoose?.Invoke(ask.Choice);
                 else if (row.Icons != null && ask.Choice < row.Icons.Count && "icon|" + row.Icons[ask.Choice].Name == ask.Said) row.Icons[ask.Choice].OnClick?.Invoke();
                 rows.Clear();
-                machine.DescribeConfig(part, rows);
+                Describe(machine, part, rows, ask);
             }
             var page = new SettingsPage { Ship = part.ShipId, Part = part.PartId, Title = part.Part.Settings.fullLabel };
             if (Machines.TryGet(part.ShipId, part.PartId, out Memory memory)) page.Lamp = (byte)memory.Lamp;

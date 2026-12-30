@@ -147,6 +147,7 @@ namespace MaterialAutomation
         public const string PartAsset = "MAStorageSilo";
         /// <summary>The game saves a slot's number in one byte, so ten slots of 200 fit as they are.</summary>
         public const int PerSlot = 200, Capacity = 2000;
+        internal const string ByHand = "By hand";
 
         public static bool Accepts(PartConfig config, IStoragePart state, uint item)
         {
@@ -218,7 +219,7 @@ namespace MaterialAutomation
         public override void DescribeConfig(ContentPart part, List<ConfigRow> rows)
         {
             AddStatus(part, rows);
-            rows.Add(new ConfigRow { Label = "By hand", Choices = new[] { "Take a stack", "Take all", "Put in" }, OnChoose = i => ContentActions.Send(part, i == 0 ? "take" : i == 1 ? "takeall" : "put") });
+            rows.Add(new ConfigRow { Label = ByHand, Choices = new[] { "Take a stack", "Take all", "Put in" }, OnChoose = i => ContentActions.Send(part, i == 0 ? "take" : i == 1 ? "takeall" : "put") });
             rows.Add(new ConfigRow { Section = "Store only" });
             uint set = (uint)part.Config.GetInt("item", 0);
             rows.Add(Picker(Materials.Known, id => id == set, id => part.Config.Set("item", (int)(id == set ? 0 : id)), set == 0 ? "First that arrives" : Materials.Name(set)));
