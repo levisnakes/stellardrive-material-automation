@@ -18,9 +18,22 @@ drill = M.meshes("drill", M.drill)+M.meshes("spin_bit", M.drill_bit, (0,2.09,0),
 saw = M.meshes("saw", M.saw)+M.meshes("spin_saw", M.saw_blade, (0,1.52,0), [90,0,0])
 turret = M.meshes("turret", M.turret)+M.meshes("yaw", M.turret_yaw)+M.meshes("aim", M.turret_gun, (0,M.HINGE,0))
 def label(text, pos, rot, w=.11): return dict(shape="text", text=text, position=pos, rotation=rot, scale=[w,.04,1], textColor=[.1,.1,.1])
-pack = dict(id="stellardrive.materialautomation", name="Material Automation", version="0.6.0",
+def item(id, name, make): return dict(id=id, name=name, mass=1, maxStack=20, model=dict(meshes=M.meshes(name.lower().replace(" ", "_"), make)))
+def works(x, z, power=True):
+    """Item pipes left and right, then power and signal at the back."""
+    return [sock(0,"item",[x,.16,0],None,True), sock(1,"item",[-x,.16,0],None,True), sock(2,"power",[.16,.16,-z]) if power else None, sock(3 if power else 2,"signal",[-.16,.16,-z])]
+kiln = M.meshes("kiln", M.kiln)+M.meshes("fire_kiln", M.kiln_fire)
+press = M.meshes("press", M.press)+M.meshes("ram_press", M.press_ram)
+smelter = M.meshes("smelter", M.smelter)+M.meshes("fire_smelter", M.smelter_fire)
+blast = part(27110, "MABlastThruster", "Blast Thruster", "Attach to any surface. Up to four times the push of a Wood-Powered Thruster. Burns only charcoal or Star Fuel.", None, "auto",
+     [.94,1.15,.94], M.meshes("blast", M.blast),
+     [sock(0,"signal",[.48,.12,.12]), sock(1,"signal",[-.48,.12,.12]), sock(2,"item",[.48,.12,-.12],None,True), sock(3,"item",[-.48,.12,-.12],None,True)],
+     {"27112":20,"112":10}, 0, 120, "WoodThrusterState", "WoodThruster", "PreciseOnAny")
+blast["visual"]["clearDonor"] = False
+pack = dict(id="stellardrive.materialautomation", name="Material Automation", version="0.7.0",
  attach=[dict(id="ma_pipe_sockets", menu="auto", socket=dict(type="item", face="front"),
-     exclude=["MAWoodDrill","MAAutoMiner","MAFeeder","MASorter","MAStockMonitor","MAShipSaw"])],
+     exclude=["MAWoodDrill","MAAutoMiner","MAFeeder","MASorter","MAStockMonitor","MAShipSaw","MAKiln","MAFuelPress","MASmelter","MABlastThruster"])],
+ items=[item(27110, "Charcoal", M.charcoal), item(27111, "Star Fuel", M.star_fuel), item(27112, "Steel", M.steel)],
  parts=[
   part(27100, "MAWoodDrill", "Ship Drill", "Attach to a wall at the front of your ship. The drill points straight out from the wall. Breaks rocks in its path and sends the materials through its pipes.", "ma_drill", "config",
      [.94,.82,.92], drill,
@@ -34,7 +47,7 @@ pack = dict(id="stellardrive.materialautomation", name="Material Automation", ve
      [.27,.18,.27], M.meshes("junction", M.junction),
      [sock(0,"item",[0,.08,.13],None,True), sock(1,"item",[.13,.08,0],None,True), sock(2,"item",[0,.08,-.13],None,True), sock(3,"item",[-.13,.08,0],None,True)],
      {"101":2}, 1, 5, "SignalSplitterState", "SignalSplitter"),
-  part(27103, "MAFeeder", "Auto-Feeder", "Keeps wood and ice in the machines on its pipes, taken from the chests on its pipes.", "ma_feeder", "panel",
+  part(27103, "MAFeeder", "Auto-Feeder", "Keeps fuel and ice in the machines on its pipes, taken from the chests on its pipes. Pick which fuels to use.", "ma_feeder", "panel",
      [.56,.64,.5], M.meshes("feeder", M.feeder),
      [sock(0,"item",[0,.14,-.28],None,True), sock(1,"item",[0,.14,.28],None,True)],
      {"101":8,"112":4}, 1),
@@ -49,10 +62,21 @@ pack = dict(id="stellardrive.materialautomation", name="Material Automation", ve
   part(27106, "MAShipSaw", "Ship Saw", "Attach to a wall at the front of your ship. The blade points straight out from the wall. Cuts trees in its path and sends the wood through its pipes.", "ma_saw", "config",
      [.94,.62,.66], saw,
      [sock(0,"item",[.48,.30,-.15],None,True), sock(1,"item",[-.48,.30,-.15],None,True)],
-     {"110":15,"101":10}, 0, 30, snap="PreciseOnAny")],
+     {"110":15,"101":10}, 0, 30, snap="PreciseOnAny"),
+  part(27107, "MAKiln", "Kiln", "Bakes wood into charcoal, a better fuel for thrusters and generators. Needs no power.", "ma_kiln", "config",
+     [.94,1.07,.90], kiln, [s for s in works(.48,.46,False) if s], {"101":15,"102":5}, 1, 60),
+  part(27108, "MAFuelPress", "Fuel Press", "Uses power to press charcoal and a Stellar Shard into Star Fuel, the strongest fuel.", "ma_press", "config",
+     [.86,1.27,.70], press, works(.44,.36), {"101":20,"112":15,"102":5}, 1, 80),
+  part(27109, "MASmelter", "Smelter", "Uses power to smelt iron and charcoal into steel.", "ma_smelter", "config",
+     [.94,1.0,.80], smelter, works(.48,.41), {"101":30,"112":15}, 1, 100),
+  blast],
  research=[
   dict(id=27100, name="Item Pipes", position=[2,0], requires=[17], parts=["MAPipeJunction","MAFeeder","MASorter"], cost={"101":20,"112":10}),
   dict(id=27101, name="Laser Mining", position=[2,2], requires=[2], parts=["MAAutoMiner"], cost={"101":40,"112":20,"102":10}),
-  dict(id=27102, name="Stock Control", position=[3,0], requires=[27100], parts=["MAStockMonitor"], cost={"101":15,"112":15})])
+  dict(id=27102, name="Stock Control", position=[3,0], requires=[27100], parts=["MAStockMonitor"], cost={"101":15,"112":15}),
+  dict(id=27103, name="Charcoal", position=[3,1], requires=[27100], parts=["MAKiln"], cost={"110":40,"101":15}),
+  dict(id=27104, name="Star Fuel", position=[4,1], requires=[27103], parts=["MAFuelPress"], cost={"101":25,"112":20,"103":2}),
+  dict(id=27105, name="Steelmaking", position=[4,0], requires=[27103], parts=["MASmelter"], cost={"101":60,"112":20}),
+  dict(id=27106, name="Blast Propulsion", position=[5,0], requires=[27105], parts=["MABlastThruster"], cost={"101":60,"112":40,"102":20})])
 out = pathlib.Path(__file__).resolve().parent.parent/"content/pack.json"
 out.write_text(json.dumps(pack, indent=1)); print("parts", len(pack["parts"]))

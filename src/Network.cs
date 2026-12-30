@@ -25,9 +25,9 @@ namespace MaterialAutomation
         public bool IsProducer => Asset == ShipDrill.PartAsset || Asset == ShipSaw.PartAsset || Asset == LaserTurret.PartAsset;
         public bool IsMachine => ItemMove.IsMachine(State);
         /// <summary>Items may be put here for keeping.</summary>
-        public bool IsChest => State is StorageState && !IsProducer;
-        /// <summary>Items may be taken from here.</summary>
-        public bool IsSource => State is StorageState;
+        public bool IsChest => State is StorageState && !IsProducer && Recipe.Of(Asset) == null;
+        /// <summary>This item may be taken from here. A processing machine only gives away what it has made.</summary>
+        public bool CanTake(uint item) => State is StorageState && (!(Recipe.Of(Asset) is Recipe recipe) || recipe.Output == item);
 
         public void Save() => Ship.UpdatePartState(PartId, State);
     }
@@ -52,7 +52,15 @@ namespace MaterialAutomation
         /// </summary>
         public static List<Store> ChainedStores(ConnectionGroup group, uint selfShip, ushort selfPart) => Find(group, selfShip, selfPart, true);
 
-        private static List<Store> Find(ConnectionGroup start, uint selfShip, ushort selfPart, bool chained)
+        /// <summary>True when an Auto-Feeder is on the line. It then decides which fuel goes where.</summary>
+        public static bool HasFeeder(ConnectionGroup start, uint selfShip, ushort selfPart)
+        {
+            bool found = false;
+            Find(start, selfShip, selfPart, true, asset => found |= asset == "MAFeeder");
+            return found;
+        }
+
+        private static List<Store> Find(ConnectionGroup start, uint selfShip, ushort selfPart, bool chained, Action<string> skipped = null)
         {
             var stores = new Dictionary<PartContext, Store>();
             ShipsServerTracker ships = GameRefs.Service<ShipsServerTracker>();
@@ -64,7 +72,7 @@ namespace MaterialAutomation
                     .OrderBy(c => c.ShipId).ThenBy(c => c.PartId).ToList(),
                 context =>
                 {
-                    Store store = Read(ships, context, out StatefulPart part);
+                    Store store = Read(ships, context, out StatefulPart part, skipped);
                     if (store == null) return Enumerable.Empty<ConnectionGroup>();
                     stores[context] = store;
                     return chained ? GroupsOf(context, part) : Enumerable.Empty<ConnectionGroup>();
@@ -72,14 +80,14 @@ namespace MaterialAutomation
             return order.Where(stores.ContainsKey).Select(context => stores[context]).ToList();
         }
 
-        private static Store Read(ShipsServerTracker ships, PartContext context, out StatefulPart part)
+        private static Store Read(ShipsServerTracker ships, PartContext context, out StatefulPart part, Action<string> skipped)
         {
             part = default;
             TrackedShipServer ship = ships.GetShip(context.ShipId);
             if (ship == null || !ship.TryGetStatefulPart(context.PartId, out part) || !(part.State is IStoragePart storage)) return null;
             ContentPartDef def = ContentRegistry.PartDef(part.Settings.id);
             string asset = def != null && !def.Attached ? def.Asset : null;
-            if (asset != null && NoInventory.Contains(asset)) return null;
+            if (asset != null && NoInventory.Contains(asset)) { skipped?.Invoke(asset); return null; }
             return new Store { Ship = ship, PartId = context.PartId, State = storage, Asset = asset };
         }
 
@@ -130,8 +138,10 @@ namespace MaterialAutomation
     internal static class Materials
     {
         public const uint Iron = 101, Glass = 102, Shard = 103, Aluminum = 104, Ice = 109, Wood = 110, Copper = 112;
+        /// <summary>Materials that come out of the ground.</summary>
+        public static readonly uint[] Mined = { Wood, Iron, Copper, Aluminum, Glass, Ice, Shard };
         /// <summary>Solid materials offered in the menus.</summary>
-        public static readonly uint[] Known = { Wood, Iron, Copper, Aluminum, Glass, Ice, Shard };
+        public static readonly uint[] Known = Mined.Concat(new[] { Fuel.Charcoal, Fuel.StarFuel, Recipe.Steel }).ToArray();
 
         public static string Name(uint id) => ItemCatalog.NameOf(id) ?? ("Item " + id);
     }

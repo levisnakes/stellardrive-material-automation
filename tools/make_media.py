@@ -4,7 +4,8 @@ import numpy as np
 import models as M
 from PIL import Image, ImageDraw, ImageFont
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PARTS = {p["asset"]: p for p in json.loads((ROOT/"content/pack.json").read_text())["parts"]}
+PACK = json.loads((ROOT/"content/pack.json").read_text()); PARTS = {p["asset"]: p for p in PACK["parts"]}
+PARTS.update({i["name"]: dict(label=i["name"], visual=i["model"], sockets=[], bounds=dict(size=[1,1,1])) for i in PACK["items"]})
 BG, INK = (30, 34, 44), (14, 15, 19)
 def cube():
     out = []
@@ -111,3 +112,10 @@ if __name__ == "__main__":
     im, at = render([tris(a,(x,0,0),35) for a, x in zip(row, xs)], (1280,720), 180, 20, (0,.0,1,.9)); d = ImageDraw.Draw(im)
     for a, x in zip(row, xs): px, py = at(np.array([x,0,0])); d.text((px,at(np.array([0,0,0]))[1]+95), PARTS[a]["label"], font=font(24), fill=(245,245,245), anchor="mm")
     save(im, "machines.png")
+    # The factory: three machines, with what each one makes standing in front of it.
+    row = [("MAKiln","Charcoal"),("MAFuelPress","Star Fuel"),("MASmelter","Steel")]; xs = [1.45,0,-1.45]
+    im, at = render([s for (a, i), x in zip(row, xs) for s in (tris(a,(x,0,0),25), tris(i,(x-.28,0,1.0),25))], (1280,720), 180, 22, (0,.0,1,.88)); d = ImageDraw.Draw(im)
+    for (a, i), x in zip(row, xs): px = at(np.array([x,0,0]))[0]; d.text((px,640), PARTS[a]["label"], font=font(28), fill=(245,245,245), anchor="mm"); d.text((px,676), "makes "+i, font=font(22,False), fill=(190,198,214), anchor="mm")
+    save(im, "factory.png")
+    im, _ = render([tris("MABlastThruster", wall=True), wall(1.5,1.5)], (1280,720), 215, 20, (0,.0,1,.88)); d = ImageDraw.Draw(im)
+    d.text((640,664), PARTS["MABlastThruster"]["label"], font=font(40), fill=(245,245,245), anchor="mm"); save(im, "blast-thruster.png")

@@ -154,6 +154,52 @@ def monitor():
     tilt = lambda t: at(rot(t, x=32), 0,.53,.02)
     return merge(cabinet(), dict(light=[port(0,.14,.27,0,.15), port(.31,.14,0,90,.15), tilt(box((0,0,0),(.42,.09,.32),.05,.02))], dark=[box((0,.44,.03),(.12,.12,.12),.03,.01), tilt(box((0,.045,0),(.36,.02,.26),.03,.006))],
         yellow=[tilt(box((-.10,.058,.045),(.06,.012,.10),.01,.004)), tilt(box((0,.058,.02),(.06,.012,.15),.01,.004)), tilt(box((.10,.058,-.01),(.06,.012,.21),.01,.004))], blue=[box((s*.265,.21,-.10),(.02,.16,.10),.01,.008) for s in (-1,)]))
+def feet(w, d): return [box((x,.03,z),(.12,.06,.12),.03,.012) for x in (-w,w) for z in (-d,d)]
+def side_ports(x, z, power=True):
+    """Item pipes left and right, power and signal at the back."""
+    return [port(x,.16,0,90), port(-x,.16,0,-90), port(-.16,.16,-z,180,.15)]+([port(.16,.16,-z,180,.15)] if power else [])
+def kiln():
+    """A squat fired-clay oven with a chimney. The front mouth is at +Z."""
+    bands = [lathe([(.36,y),(.405,y),(.405,y+.05),(.36,y+.05)], 18, True) for y in (.16,.44)]
+    mouth = [box((s*.155,.27,.36),(.07,.30,.14),.02,.02) for s in (1,-1)]+[box((0,.445,.36),(.40,.08,.16),.02,.02)]
+    return dict(brown=[lathe([(0,.10),(.36,.10),(.385,.14),(.375,.46),(.31,.62),(.18,.71),(0,.73)], 18)],
+        dark=[box((0,.075,0),(.84,.07,.80),.12,.02), at(lathe([(0,.62),(.09,.62),(.09,.98),(.125,1.0),(.125,1.05),(.09,1.07),(0,1.07)], 12), .12,0,-.12), box((0,.27,.355),(.25,.27,.06),.02,.01)]+feet(.32,.30),
+        light=side_ports(.47,.45,False)[:3], mid=mouth, yellow=bands)
+def kiln_fire(): return dict(orange=[box((0,.225,.375),(.19,.10,.05),.03,.02), loft([[(x,y,z) for x, z in outline(w,.04,.01)] for y, w in ((.26,.15),(.31,.09),(.36,.02))])+A([0,0,.375])])
+def press():
+    """A frame with a ram that stamps fuel into canisters."""
+    post = [tube([(s*.29,.32,z),(s*.29,1.02,z)], .035) for s in (1,-1) for z in (-.20,.12)]
+    return dict(light=[box((0,.20,0),(.78,.28,.62),.09,.035)]+side_ports(.43,.35), dark=[box((0,.345,-.04),(.70,.05,.48),.07,.015), box((0,1.03,-.04),(.74,.10,.46),.07,.025), lathe([(0,.36),(.17,.36),(.17,.42),(.14,.43),(.14,.40),(0,.40)], 18)]+feet(.31,.24),
+        yellow=post, blue=[at(lathe([(0,1.07),(.14,1.07),(.14,1.22),(.10,1.27),(0,1.27)], 16), 0,0,-.04), box((0,.20,.315),(.34,.14,.02),.01,.008)], mid=bolts([(x,1.08,z) for x in (-.29,.29) for z in (-.20,.12)], .035, .025)+[box((x,.20,.33),(.04,.08,.02),.01,.006) for x in (-.09,0,.09)])
+def press_ram():
+    """Rests with its foot .15 above the table and moves down .10."""
+    return dict(mid=[at(lathe([(0,.62),(.055,.62),(.055,1.0),(0,1.0)], 12), 0,0,0)], dark=[lathe([(0,.55),(.12,.55),(.12,.63),(.08,.66),(0,.66)], 16)], orange=[lathe([(.115,.575),(.135,.575),(.135,.605),(.115,.605)], 16, True)])
+def smelter():
+    """A tall furnace holding a crucible, with an ingot mould in front."""
+    return dict(light=[box((0,.22,0),(.84,.30,.70),.10,.035), lathe([(0,.40),(.31,.40),(.34,.45),(.34,.74),(.29,.82),(.225,.84),(.225,.78),(0,.78)], 20)]+side_ports(.47,.40),
+        dark=[box((0,.385,0),(.78,.05,.64),.09,.015), lathe([(.33,.55),(.375,.56),(.375,.63),(.33,.64)], 20, True), box((0,.40,.36),(.30,.08,.16),.02,.015)]+feet(.34,.27),
+        yellow=[tube(chamfer([(s*.40,.36,-.18),(s*.40,.98,-.18),(s*.40,.98,.18),(s*.40,.36,.18)], .10), .03, loop=True) for s in (1,-1)]+[tube([(-.40,.98,z),(.40,.98,z)], .026) for z in (-.08,.08)],
+        blue=[box((0,.22,.355),(.40,.15,.02),.01,.008)], mid=[tube([(0,.60,.30),(0,.60,.40),(0,.47,.40)], .04)]+bolts([(x,.41,z) for x in (-.33,.33) for z in (-.26,.26)], .03, .022))
+def smelter_fire(): return dict(orange=[lathe([(0,.77),(.22,.77),(.215,.80),(0,.81)], 20), box((0,.44,.36),(.22,.02,.09),.01,.005)])
+def blast():
+    """Bolts on by its underside and fires along +Y. The bell ends where the game's thruster flame starts."""
+    fins = [at(rot(box((0,0,0),(.05,.30,.13),.015,.015), y=a), .315*math.sin(math.radians(a)), .43, .315*math.cos(math.radians(a))) for a in range(45,360,90)]
+    return dict(light=[lathe([(0,.10),(.30,.10),(.33,.14),(.33,.30),(.27,.40),(.20,.58),(.17,.64),(0,.64)], 24), port(.47,.12,.12,90), port(-.47,.12,.12,-90), port(.47,.12,-.12,90), port(-.47,.12,-.12,-90)],
+        dark=[box((0,.05,0),(.90,.10,.90),.14,.03), lathe([(.13,.60),(.20,.60),(.22,.70),(.30,.90),(.39,1.08),(.40,1.15),(.35,1.15),(.34,1.08),(.25,.90),(.16,.72)], 24, True)],
+        blue=[lathe([(.32,.17),(.365,.18),(.365,.26),(.32,.27)], 24, True)]+fins, yellow=[lathe([(.275,.86),(.315,.86),(.335,.92),(.295,.92)], 24, True), lathe([(.18,.60),(.225,.61),(.225,.66),(.18,.67)], 24, True)],
+        orange=[lathe([(0,.66),(.155,.66),(.155,.70),(0,.71)], 20)], mid=bolts([(x,.095,z) for x in (-.35,.35) for z in (-.35,.35)], .04, .035)+[tube([(s*.26,.30,.20),(s*.33,.45,.20),(s*.20,.66,.12)], .028) for s in (1,-1)])
+# ---- items ----
+def lump(c, r, seed):
+    g = np.random.default_rng(seed); t = lathe([(0,-.8),(.62,-.62),(.95,0),(.66,.6),(0,.78)], 7); k = {}
+    for q in t.reshape(-1,3): k.setdefault(tuple(np.round(q,3)), 1+g.uniform(-.16,.16))
+    return at(rot(A([[q*k[tuple(np.round(q,3))]*r for q in f] for f in t]), x=g.uniform(0,40), y=g.uniform(0,360)), *c)
+def charcoal(): return dict(dark=[lump((-.10,.10,0),.13,1), lump((.12,.09,.05),.12,2), lump((.02,.10,-.14),.11,3), lump((.02,.24,-.01),.12,4), lump((.02,.09,.16),.075,5)])
+def star_fuel():
+    ring = lambda y: lathe([(.12,y),(.165,y),(.165,y+.04),(.12,y+.04)], 16, True)
+    return dict(blue=[lathe([(0,.05),(.135,.05),(.145,.07),(.145,.36),(.135,.38),(0,.38)], 16)], yellow=[ring(.12),ring(.27)], dark=[lathe([(0,0),(.155,0),(.155,.06),(0,.06)], 16), lathe([(0,.37),(.155,.37),(.155,.42),(.07,.45),(.07,.49),(0,.49)], 16)])
+def steel():
+    bar = lambda x, y, z, a: at(rot(loft([[(p,q,r) for p, r in outline(w,d,.015,1)] for q, w, d in ((0,.17,.42),(.015,.19,.44),(.085,.14,.38),(.095,.12,.36))]), y=a), x, y, z)
+    return dict(mid=[bar(-.115,0,0,0), bar(.115,0,0,0)], light=[bar(0,.096,0,90)])
 COLOURS = dict(light=LIGHT, dark=DARK, mid=MID, blue=BLUE, yellow=YELLOW, green=GREEN, orange=ORANGE, brown=BROWN)
 
 # ---- writing ----

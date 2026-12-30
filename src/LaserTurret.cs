@@ -36,6 +36,7 @@ namespace MaterialAutomation
         /// <summary>The name from before it was a turret, kept so Auto Miners already placed in a world become turrets.</summary>
         public const string PartAsset = "MAAutoMiner";
         public const float Watts = 3000f;
+        public const byte PowerSocket = 1;
         public const float Range = 35f;
         public const float SecondsToBurn = 0.35f;
         public const float DegreesPerSecond = 240f;
@@ -53,11 +54,7 @@ namespace MaterialAutomation
         {
             Memory memory = Machines.Of(part);
             TurretState turret = memory.Turret ?? (memory.Turret = new TurretState());
-            float power = 0f;
-            var powerTracker = GameRefs.Service<PowerServerTracker>();
-            if (memory.Working && powerTracker != null
-                && powerTracker.TryGetGroupFromSocket(new EntityPartSocket(part.ShipId, part.PartId, 1), out PowerGroupServerState state))
-                power = Mathf.Clamp01(state.NormalizedConsumerRate);
+            float power = memory.Working ? PowerShare(part, PowerSocket) : 0f;
 
             string status = Step(part, memory, turret, power, deltaTime);
             TurretLink.Send(part, turret, deltaTime);
@@ -71,10 +68,7 @@ namespace MaterialAutomation
             bool wasWorking = memory.Working;
             memory.Working = false;
             turret.Firing = false;
-            var connections = GameRefs.Service<ConnectionsServerTracker>();
-            var signal = new EntityPartSocket(part.ShipId, part.PartId, 2);
-            if (connections != null && connections.TryGetSignalConnectionGroupWithSocket(signal, out _)
-                && Math.Abs(connections.GetSocketSignalValue(signal)) < 0.001) { Drop(turret); return "Turned off by signal"; }
+            if (SignalOff(part, 2)) { Drop(turret); return "Turned off by signal"; }
 
             // Positions are only true in the space they were read in.
             if (turret.Target.HasValue && turret.Space != part.Ship.PhysicsState.SpaceId) Drop(turret);
@@ -187,9 +181,9 @@ namespace MaterialAutomation
         {
             AddStatus(part, rows);
             rows.Add(new ConfigRow { Section = "Shoot these" });
-            rows.Add(Picker(Materials.Known, id => Wanted(part, id), id =>
+            rows.Add(Picker(Materials.Mined, id => Wanted(part, id), id =>
             {
-                List<uint> chosen = Materials.Known.Where(k => Wanted(part, k)).ToList();
+                List<uint> chosen = Materials.Mined.Where(k => Wanted(part, k)).ToList();
                 if (!chosen.Remove(id)) chosen.Add(id);
                 part.Config.SetIds("mine", chosen);
             }));

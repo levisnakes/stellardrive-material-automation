@@ -20,7 +20,7 @@ using UnityEngine;
 
 namespace MaterialAutomation
 {
-    /// <summary>Asks the ship's power cables for the laser turret's share before power is handed out.</summary>
+    /// <summary>Asks the ship's power cables for each powered machine's share before power is handed out.</summary>
     [HarmonyPatch(typeof(TrackedShipServer), nameof(TrackedShipServer.WritePowerRequests))]
     internal static class PowerRequests
     {
@@ -29,11 +29,14 @@ namespace MaterialAutomation
             PowerServerTracker power = null;
             foreach (ContentPart part in ContentRuntime.PartsOn(__instance))
             {
-                if (part.Def == null || part.Def.Asset != LaserTurret.PartAsset) continue;
+                if (part.Def == null) continue;
+                bool turret = part.Def.Asset == LaserTurret.PartAsset;
+                float watts = turret ? LaserTurret.Watts : Recipe.Of(part.Def.Asset)?.Watts ?? 0f;
+                if (watts <= 0f) continue;
                 if (!Machines.TryGet(part.ShipId, part.PartId, out Memory memory) || !memory.Working) continue;
                 if (power == null) power = GameRefs.Service<PowerServerTracker>();
-                if (power != null && power.TryGetGroupFromSocket(new EntityPartSocket(part.ShipId, part.PartId, 1), out PowerGroupServerState state))
-                    state.TotalPowerNeeded += LaserTurret.Watts * deltaTime;
+                if (power != null && power.TryGetGroupFromSocket(new EntityPartSocket(part.ShipId, part.PartId, turret ? LaserTurret.PowerSocket : Processor.PowerSocket), out PowerGroupServerState state))
+                    state.TotalPowerNeeded += watts * deltaTime;
             }
         }
     }
@@ -113,30 +116,29 @@ namespace MaterialAutomation
         }
     }
 
-    /// <summary>Turns the auger while its machine is working.</summary>
-    public sealed class Spinner : MonoBehaviour, IContextAwarePart
+    /// <summary>A piece of a model that does something while its machine is working.</summary>
+    public abstract class WorkingPiece : MonoBehaviour, IContextAwarePart
     {
         private ShipPartContext _context;
         private bool _placed;
-        private float _speed;
-        private float TopSpeed => name.StartsWith("ma_spin_saw") ? 900f : 220f;
         private StorageState _last;
         private float _lastChange = -100f;
+        /// <summary>How long after its last change a joined player's machine still counts as working.</summary>
+        protected virtual float Linger => 20f;
 
         public void SetContext(ShipPartContext context)
         {
             _context = context;
+            if (!_placed) OnPlaced();
             _placed = true;
         }
 
-        private void Update()
-        {
-            _speed = Mathf.MoveTowards(_speed, _placed && Working() ? TopSpeed : 0f, 2f * TopSpeed * Time.deltaTime);
-            if (_speed > 0f) transform.Rotate(0f, -_speed * Time.deltaTime, 0f, Space.Self);
-        }
+        /// <summary>Runs once on a part standing on a ship, never on the pattern that parts are copied from.</summary>
+        protected virtual void OnPlaced() { }
 
-        private bool Working()
+        protected bool Working()
         {
+            if (!_placed) return false;
             if (GameRefs.IsServer) return Machines.TryGet(_context.Part.ShipId, _context.Part.PartId, out Memory memory) && memory.Working;
             // Players who joined only see the inventory, so a recent change stands in for "working".
             if (_context.ShipStateRead == null || !_context.ShipStateRead.TryGetStatefulPart(_context.Part.PartId, out StatefulPart part)) return false;
@@ -145,7 +147,66 @@ namespace MaterialAutomation
                 if (_last != null) _lastChange = Time.time;
                 _last = part.State as StorageState;
             }
-            return Time.time - _lastChange < 20f;
+            return Time.time - _lastChange < Linger;
+        }
+    }
+
+    /// <summary>Turns the drill bit or saw blade.</summary>
+    public sealed class Spinner : WorkingPiece
+    {
+        private float _speed;
+        private float TopSpeed => name.StartsWith("ma_spin_saw") ? 900f : 220f;
+
+        private void Update()
+        {
+            _speed = Mathf.MoveTowards(_speed, Working() ? TopSpeed : 0f, 2f * TopSpeed * Time.deltaTime);
+            if (_speed > 0f) transform.Rotate(0f, -_speed * Time.deltaTime, 0f, Space.Self);
+        }
+    }
+
+    /// <summary>Moves the Fuel Press's ram up and down.</summary>
+    public sealed class Ram : WorkingPiece
+    {
+        private const float Stroke = 0.10f;
+        private Vector3 _rest;
+        private float _time;
+
+        protected override void OnPlaced() => _rest = transform.localPosition;
+
+        private void Update()
+        {
+            if (!Working() && _time <= 0f) return;
+            // Always finishes its stroke, so it stops at the top.
+            _time += Time.deltaTime / 1.5f;
+            if (_time >= 1f) _time = 0f;
+            transform.localPosition = _rest + Vector3.down * (Stroke * Mathf.Sin(_time * Mathf.PI));
+        }
+    }
+
+    /// <summary>Firelight in the Kiln and Smelter.</summary>
+    public sealed class Fire : WorkingPiece
+    {
+        private Light _light;
+        private float _heat;
+
+        protected override void OnPlaced()
+        {
+            var fire = new GameObject("MAFire") { layer = gameObject.layer };
+            fire.transform.SetParent(transform, false);
+            fire.transform.localPosition = GetComponent<MeshFilter>().sharedMesh.bounds.center;
+            _light = fire.AddComponent<Light>();
+            _light.type = LightType.Point;
+            _light.color = new Color(1f, 0.5f, 0.2f);
+            _light.range = 3f;
+            _light.enabled = false;
+        }
+
+        private void Update()
+        {
+            if (_light == null) return;
+            _heat = Mathf.MoveTowards(_heat, Working() ? 1f : 0f, Time.deltaTime);
+            _light.enabled = _heat > 0f;
+            _light.intensity = _heat * (2f + 0.5f * Mathf.PerlinNoise(Time.time * 5f, 0f));
         }
     }
 }

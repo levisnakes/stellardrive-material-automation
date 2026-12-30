@@ -83,24 +83,13 @@ namespace MaterialAutomation
             var group = Network.Group(part.ShipId, part.PartId, 0) ?? Network.Group(part.ShipId, part.PartId, 1);
             var ship = GameRefs.Service<ShipsServerTracker>()?.GetShip(part.ShipId);
             if (inventory == null || group == null || ship == null) return;
+            if (Network.HasFeeder(group, part.ShipId, part.PartId)) return;
             List<Store> stores = Network.ChainedStores(group, part.ShipId, part.PartId);
             var sources = new List<Store> { new Store { Ship = ship, PartId = part.PartId, State = inventory, Asset = Asset } };
-            sources.AddRange(stores.Where(s => s.IsChest));
+            sources.AddRange(stores.Where(s => s.IsChest || Recipe.Of(s.Asset) != null));
             int keep = part.Config.GetInt("keep", 10);
             foreach (Store machine in stores)
-            {
-                if (!machine.IsMachine) continue;
-                foreach (uint item in Materials.Known)
-                {
-                    if (!Cuts(item) || !ItemMove.Accepts(machine.State, item)) continue;
-                    int need = keep - ItemLogic.Count(machine.State, item);
-                    foreach (Store source in sources)
-                    {
-                        if (need <= 0) break;
-                        need -= Network.Move(source, machine, item, need);
-                    }
-                }
-            }
+                if (machine.IsMachine && Cuts(Supply.Basic(machine))) Supply.Stock(machine, sources, keep, id => true, out _);
         }
 
         public override void DescribeConfig(ContentPart part, List<ConfigRow> rows)

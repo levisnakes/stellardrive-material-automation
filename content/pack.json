@@ -1,7 +1,7 @@
 {
  "id": "stellardrive.materialautomation",
  "name": "Material Automation",
- "version": "0.6.0",
+ "version": "0.7.0",
  "attach": [
   {
    "id": "ma_pipe_sockets",
@@ -16,8 +16,152 @@
     "MAFeeder",
     "MASorter",
     "MAStockMonitor",
-    "MAShipSaw"
+    "MAShipSaw",
+    "MAKiln",
+    "MAFuelPress",
+    "MASmelter",
+    "MABlastThruster"
    ]
+  }
+ ],
+ "items": [
+  {
+   "id": 27110,
+   "name": "Charcoal",
+   "mass": 1,
+   "maxStack": 20,
+   "model": {
+    "meshes": [
+     {
+      "resource": "ma_charcoal_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 27111,
+   "name": "Star Fuel",
+   "mass": 1,
+   "maxStack": 20,
+   "model": {
+    "meshes": [
+     {
+      "resource": "ma_star_fuel_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_star_fuel_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_star_fuel_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 27112,
+   "name": "Steel",
+   "mass": 1,
+   "maxStack": 20,
+   "model": {
+    "meshes": [
+     {
+      "resource": "ma_steel_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_steel_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     }
+    ]
+   }
   }
  ],
  "parts": [
@@ -631,7 +775,7 @@
    "id": 27103,
    "asset": "MAFeeder",
    "label": "Auto-Feeder",
-   "description": "Keeps wood and ice in the machines on its pipes, taken from the chests on its pipes.",
+   "description": "Keeps fuel and ice in the machines on its pipes, taken from the chests on its pipes. Pick which fuels to use.",
    "donor": "StorageChest",
    "state": "StorageState",
    "menu": "panel",
@@ -1299,6 +1443,769 @@
     "101": 10
    },
    "behaviour": "ma_saw"
+  },
+  {
+   "id": 27107,
+   "asset": "MAKiln",
+   "label": "Kiln",
+   "description": "Bakes wood into charcoal, a better fuel for thrusters and generators. Needs no power.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "config",
+   "buildTab": "Automation",
+   "buildRow": 1,
+   "mass": 60,
+   "snapping": "PreciseOnFloor",
+   "bounds": {
+    "center": [
+     0,
+     0.535,
+     0
+    ],
+    "size": [
+     0.94,
+     1.07,
+     0.9
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_kiln_brown.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.66,
+       0.45,
+       0.29
+      ]
+     },
+     {
+      "resource": "ma_kiln_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_kiln_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_kiln_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_kiln_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_fire_kiln_orange.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.54,
+       0.24
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0.48,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 1,
+     "type": "item",
+     "position": [
+      -0.48,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 2,
+     "type": "signal",
+     "position": [
+      -0.16,
+      0.16,
+      -0.46
+     ]
+    }
+   ],
+   "cost": {
+    "101": 15,
+    "102": 5
+   },
+   "behaviour": "ma_kiln"
+  },
+  {
+   "id": 27108,
+   "asset": "MAFuelPress",
+   "label": "Fuel Press",
+   "description": "Uses power to press charcoal and a Stellar Shard into Star Fuel, the strongest fuel.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "config",
+   "buildTab": "Automation",
+   "buildRow": 1,
+   "mass": 80,
+   "snapping": "PreciseOnFloor",
+   "bounds": {
+    "center": [
+     0,
+     0.635,
+     0
+    ],
+    "size": [
+     0.86,
+     1.27,
+     0.7
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_press_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_press_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_press_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_press_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_press_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_ram_press_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_ram_press_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_ram_press_orange.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.54,
+       0.24
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0.44,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 1,
+     "type": "item",
+     "position": [
+      -0.44,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 2,
+     "type": "power",
+     "position": [
+      0.16,
+      0.16,
+      -0.36
+     ]
+    },
+    {
+     "id": 3,
+     "type": "signal",
+     "position": [
+      -0.16,
+      0.16,
+      -0.36
+     ]
+    }
+   ],
+   "cost": {
+    "101": 20,
+    "112": 15,
+    "102": 5
+   },
+   "behaviour": "ma_press"
+  },
+  {
+   "id": 27109,
+   "asset": "MASmelter",
+   "label": "Smelter",
+   "description": "Uses power to smelt iron and charcoal into steel.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "config",
+   "buildTab": "Automation",
+   "buildRow": 1,
+   "mass": 100,
+   "snapping": "PreciseOnFloor",
+   "bounds": {
+    "center": [
+     0,
+     0.5,
+     0
+    ],
+    "size": [
+     0.94,
+     1.0,
+     0.8
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_smelter_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_smelter_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_smelter_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_smelter_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_smelter_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_fire_smelter_orange.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.54,
+       0.24
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0.48,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 1,
+     "type": "item",
+     "position": [
+      -0.48,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 2,
+     "type": "power",
+     "position": [
+      0.16,
+      0.16,
+      -0.41
+     ]
+    },
+    {
+     "id": 3,
+     "type": "signal",
+     "position": [
+      -0.16,
+      0.16,
+      -0.41
+     ]
+    }
+   ],
+   "cost": {
+    "101": 30,
+    "112": 15
+   },
+   "behaviour": "ma_smelter"
+  },
+  {
+   "id": 27110,
+   "asset": "MABlastThruster",
+   "label": "Blast Thruster",
+   "description": "Attach to any surface. Up to four times the push of a Wood-Powered Thruster. Burns only charcoal or Star Fuel.",
+   "donor": "WoodThruster",
+   "state": "WoodThrusterState",
+   "menu": "auto",
+   "buildTab": "Automation",
+   "buildRow": 0,
+   "mass": 120,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.575,
+     0
+    ],
+    "size": [
+     0.94,
+     1.15,
+     0.94
+    ]
+   },
+   "visual": {
+    "clearDonor": false,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_blast_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_blast_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_blast_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_blast_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_blast_orange.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.54,
+       0.24
+      ]
+     },
+     {
+      "resource": "ma_blast_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "signal",
+     "position": [
+      0.48,
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "id": 1,
+     "type": "signal",
+     "position": [
+      -0.48,
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "id": 2,
+     "type": "item",
+     "position": [
+      0.48,
+      0.12,
+      -0.12
+     ],
+     "relayed": true
+    },
+    {
+     "id": 3,
+     "type": "item",
+     "position": [
+      -0.48,
+      0.12,
+      -0.12
+     ],
+     "relayed": true
+    }
+   ],
+   "cost": {
+    "27112": 20,
+    "112": 10
+   }
   }
  ],
  "research": [
@@ -1357,6 +2264,80 @@
    "cost": {
     "101": 15,
     "112": 15
+   }
+  },
+  {
+   "id": 27103,
+   "name": "Charcoal",
+   "position": [
+    3,
+    1
+   ],
+   "requires": [
+    27100
+   ],
+   "parts": [
+    "MAKiln"
+   ],
+   "cost": {
+    "110": 40,
+    "101": 15
+   }
+  },
+  {
+   "id": 27104,
+   "name": "Star Fuel",
+   "position": [
+    4,
+    1
+   ],
+   "requires": [
+    27103
+   ],
+   "parts": [
+    "MAFuelPress"
+   ],
+   "cost": {
+    "101": 25,
+    "112": 20,
+    "103": 2
+   }
+  },
+  {
+   "id": 27105,
+   "name": "Steelmaking",
+   "position": [
+    4,
+    0
+   ],
+   "requires": [
+    27103
+   ],
+   "parts": [
+    "MASmelter"
+   ],
+   "cost": {
+    "101": 60,
+    "112": 20
+   }
+  },
+  {
+   "id": 27106,
+   "name": "Blast Propulsion",
+   "position": [
+    5,
+    0
+   ],
+   "requires": [
+    27105
+   ],
+   "parts": [
+    "MABlastThruster"
+   ],
+   "cost": {
+    "101": 60,
+    "112": 40,
+    "102": 20
    }
   }
  ]

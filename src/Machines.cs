@@ -63,6 +63,22 @@ namespace MaterialAutomation
         protected static IStoragePart Inventory(ContentPart part)
             => part.Ship.TryGetStatefulPart(part.PartId, out StatefulPart live) ? live.State as IStoragePart : null;
 
+        /// <summary>How much of the power it asks for a machine is getting, from 0 to 1.</summary>
+        protected static float PowerShare(ContentPart part, byte socket)
+        {
+            var power = GameRefs.Service<Ships.Cables.Power.PowerServerTracker>();
+            return power != null && power.TryGetGroupFromSocket(new EntityPartSocket(part.ShipId, part.PartId, socket), out Ships.Cables.Power.PowerGroupServerState state)
+                ? Mathf.Clamp01(state.NormalizedConsumerRate) : 0f;
+        }
+
+        /// <summary>True when a cable is on the signal socket and its value is 0.</summary>
+        protected static bool SignalOff(ContentPart part, byte socket)
+        {
+            var connections = GameRefs.Service<Ships.Cables.ConnectionsServerTracker>();
+            var signal = new EntityPartSocket(part.ShipId, part.PartId, socket);
+            return connections != null && connections.TryGetSignalConnectionGroupWithSocket(signal, out _) && Math.Abs(connections.GetSocketSignalValue(signal)) < 0.001;
+        }
+
         protected static void AddStatus(ContentPart part, List<ConfigRow> rows)
         {
             if (Machines.TryGet(part.ShipId, part.PartId, out Memory memory) && memory.Status.Length > 0)
@@ -96,13 +112,14 @@ namespace MaterialAutomation
         }
 
         /// <summary>Pushes a machine's finished items into the chests on its pipes.</summary>
-        protected static void PushOut(ContentPart part, string asset, int perItem)
+        protected static void PushOut(ContentPart part, string asset, int perItem, uint only = 0)
         {
             var group = Network.Group(part.ShipId, part.PartId, 0);
             if (group == null) group = Network.Group(part.ShipId, part.PartId, 1);
             IStoragePart inventory = Inventory(part);
             if (group == null || inventory == null) return;
             List<uint> kinds = ItemLogic.Kinds(inventory);
+            if (only != 0) kinds.RemoveAll(k => k != only);
             if (kinds.Count == 0) return;
             List<Store> stores = Network.ChainedStores(group, part.ShipId, part.PartId);
             var ship = GameRefs.Service<Ships.Services.ShipsServerTracker>()?.GetShip(part.ShipId);
@@ -113,7 +130,7 @@ namespace MaterialAutomation
         }
     }
 
-    /// <summary>Keeps wood and ice stocked in every machine on its pipes, using the chests on the same pipes.</summary>
+    /// <summary>Keeps fuel and ice stocked in every machine on its pipes, using the chests on the same pipes.</summary>
     public sealed class Feeder : Machine
     {
         public override void ServerTick(ContentPart part, float deltaTime)
@@ -128,26 +145,31 @@ namespace MaterialAutomation
             {
                 if (!machine.IsMachine) continue;
                 anyMachine = true;
-                uint fuel = machine.State is ElectrolyzerState ? Materials.Ice : Materials.Wood;
-                int need = keep - ItemLogic.Count(machine.State, fuel);
-                foreach (Store source in stores)
-                {
-                    if (need <= 0) break;
-                    if (!source.IsSource) continue;
-                    int moved = Network.Move(source, machine, fuel, need);
-                    need -= moved;
-                    memory.Working |= moved > 0;
-                }
-                short_ |= need > 0;
+                string key = FuelKey(machine);
+                short_ |= Supply.Stock(machine, stores, keep, id => Allowed(part, key, id), out int moved);
+                memory.Working |= moved > 0;
             }
-            memory.Status = !anyMachine ? "No machines connected" : short_ ? "Needs more wood or ice" : "All machines stocked";
+            memory.Status = !anyMachine ? "No machines connected" : short_ ? "Needs more fuel or ice" : "All machines stocked";
         }
 
         public override void DescribeConfig(ContentPart part, List<ConfigRow> rows)
         {
             AddStatus(part, rows);
             rows.Add(Number(part, "Keep in each machine", "keep", 10, 1, 20));
+            foreach (string key in new[] { "thrusters", "generators" })
+            {
+                rows.Add(new ConfigRow { Section = "Fuel for " + key + ", best first" });
+                rows.Add(Picker(Fuel.All.Select(f => f.Id), id => Allowed(part, key, id), id =>
+                {
+                    List<uint> chosen = Fuel.All.Select(f => f.Id).Where(f => Allowed(part, key, f)).ToList();
+                    if (!chosen.Remove(id)) chosen.Add(id);
+                    part.Config.SetIds(key, chosen);
+                }));
+            }
         }
+
+        private static string FuelKey(Store machine) => machine.State is WoodPowerGeneratorState ? "generators" : "thrusters";
+        private static bool Allowed(ContentPart part, string key, uint fuel) => !part.Config.Has(key) || part.Config.GetIds(key).Contains(fuel);
     }
 
     /// <summary>Takes from the IN pipes. Chosen materials go to MATCH, the rest to REST.</summary>
@@ -182,7 +204,7 @@ namespace MaterialAutomation
                 foreach (uint item in ItemLogic.Kinds(source.State))
                 {
                     if (left <= 0) break;
-                    if (!source.IsSource) continue;
+                    if (!source.CanTake(item)) continue;
                     int moved = Network.SendToChests(source, filter.Contains(item) ? matchStores : restStores, item, left);
                     left -= moved;
                     stuck |= moved == 0;

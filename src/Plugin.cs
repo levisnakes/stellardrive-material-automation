@@ -10,7 +10,7 @@ using Ships.Interface.Settings;
 using SDModKit.Configuration;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(MaterialAutomation.Plugin), "Material Automation", "0.6.0", "levisnakes", "https://github.com/levisnakes/stellardrive-material-automation")]
+[assembly: MelonInfo(typeof(MaterialAutomation.Plugin), "Material Automation", "0.7.0", "levisnakes", "https://github.com/levisnakes/stellardrive-material-automation")]
 [assembly: MelonGame("CuriousOwlGames", "StellarDrive")]
 [assembly: MelonAdditionalDependencies("SDModKit")]
 
@@ -31,6 +31,9 @@ namespace MaterialAutomation
             ContentRegistry.Behaviour("ma_sorter", () => new Sorter());
             ContentRegistry.Behaviour("ma_monitor", () => new StockMonitor());
             ContentRegistry.Behaviour("ma_saw", () => new ShipSaw());
+            ContentRegistry.Behaviour("ma_kiln", () => new Processor(Recipe.Kiln));
+            ContentRegistry.Behaviour("ma_press", () => new Processor(Recipe.Press));
+            ContentRegistry.Behaviour("ma_smelter", () => new Processor(Recipe.Smelter));
             ContentPack pack = ContentRegistry.LoadEmbedded(typeof(Plugin).Assembly, "MaterialAutomation.pack.json");
             ModKit.Register(new AutomationMod(), ConfigFile.For(Guid));
             if (pack == null) Log.Error("The parts file did not load, so no parts were added.");
@@ -57,6 +60,7 @@ namespace MaterialAutomation
         {
             Machines.Clear();
             TurretLink.Clear();
+            Burners.Clear();
         }
     }
 
@@ -82,7 +86,8 @@ namespace MaterialAutomation
             }
         }
 
-        private static readonly string[] Parts = { ShipDrill.PartAsset, ShipSaw.PartAsset, LaserTurret.PartAsset, "MAPipeJunction", "MAFeeder", "MASorter", "MAStockMonitor" };
+        private static readonly string[] Parts = { ShipDrill.PartAsset, ShipSaw.PartAsset, LaserTurret.PartAsset, "MAPipeJunction", "MAFeeder", "MASorter", "MAStockMonitor", "MAKiln", "MAFuelPress", "MASmelter", Burners.BlastAsset };
+        private static readonly uint[] Items = { Fuel.Charcoal, Fuel.StarFuel, Recipe.Steel };
         private static Texture2D _ink;
 
         /// <summary>Gives the mod's models the inked texture the game's own parts have, and makes the moving pieces spin.</summary>
@@ -96,15 +101,23 @@ namespace MaterialAutomation
             foreach (string asset in Parts)
             {
                 PartSettings settings = ContentRegistry.PartByAsset(asset);
-                if (settings == null || settings.part == null) continue;
-                foreach (MeshFilter filter in settings.part.GetComponentsInChildren<MeshFilter>(true))
-                {
-                    if (!filter.name.StartsWith("ma_")) continue;
-                    Material material = filter.GetComponent<MeshRenderer>()?.sharedMaterial;
-                    if (_ink != null && material != null && material.HasProperty("_Albedo") && material.GetTexture("_Albedo") == null) material.SetTexture("_Albedo", _ink);
-                    if ((filter.name.StartsWith("ma_yaw_") || filter.name.StartsWith("ma_aim_")) && filter.GetComponent<TurretPiece>() == null) filter.gameObject.AddComponent<TurretPiece>();
-                    if (filter.name.StartsWith("ma_spin_") && filter.GetComponent<Spinner>() == null) filter.gameObject.AddComponent<Spinner>();
-                }
+                if (settings != null) Dress(settings.part);
+            }
+            foreach (uint id in Items) Dress(ContentItems.Get(id)?.itemObject);
+        }
+
+        private static void Dress(GameObject model)
+        {
+            if (model == null) return;
+            foreach (MeshFilter filter in model.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (!filter.name.StartsWith("ma_")) continue;
+                Material material = filter.GetComponent<MeshRenderer>()?.sharedMaterial;
+                if (_ink != null && material != null && material.HasProperty("_Albedo") && material.GetTexture("_Albedo") == null) material.SetTexture("_Albedo", _ink);
+                if ((filter.name.StartsWith("ma_yaw_") || filter.name.StartsWith("ma_aim_")) && filter.GetComponent<TurretPiece>() == null) filter.gameObject.AddComponent<TurretPiece>();
+                if (filter.name.StartsWith("ma_spin_") && filter.GetComponent<Spinner>() == null) filter.gameObject.AddComponent<Spinner>();
+                if (filter.name.StartsWith("ma_fire_") && filter.GetComponent<Fire>() == null) filter.gameObject.AddComponent<Fire>();
+                if (filter.name.StartsWith("ma_ram_") && filter.GetComponent<Ram>() == null) filter.gameObject.AddComponent<Ram>();
             }
         }
     }
