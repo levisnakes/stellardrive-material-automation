@@ -25,6 +25,8 @@ namespace MaterialAutomation
         public MinablePlanetObject Object;
         public uint ItemId;
         public float Distance;
+        /// <summary>In the same space as the ship that looked.</summary>
+        public Vector3 Position;
     }
 
     /// <summary>Host-side view of the ground and rocks around a part.</summary>
@@ -69,7 +71,7 @@ namespace MaterialAutomation
                     : transpose.Position(physics.Space, shipSpace, physics.Position);
                 float distance = Vector3.Distance(centre, position);
                 if (distance > range) continue;
-                rocks.Add(new Rock { Id = reference.Id, Object = minable, ItemId = minable.dropRate.item.id, Distance = distance });
+                rocks.Add(new Rock { Id = reference.Id, Object = minable, ItemId = minable.dropRate.item.id, Distance = distance, Position = position });
             }
             rocks.Sort((a, b) => a.Distance.CompareTo(b.Distance));
             return rocks;

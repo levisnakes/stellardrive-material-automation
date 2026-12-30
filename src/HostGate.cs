@@ -22,7 +22,7 @@ namespace MaterialAutomation
     {
         internal struct Hello : IBroadcast { public ushort Protocol; }
 
-        private const ushort Protocol = 1;
+        private const ushort Protocol = 2;
         private static NetworkManager _network;
         private static bool _heard, _serialised, _warned;
         private static float _nextHello, _joinedAt = -1f;
@@ -60,7 +60,7 @@ namespace MaterialAutomation
                 if (_joinedAt < 0f) _joinedAt = Time.unscaledTime;
                 if (Time.unscaledTime - _joinedAt < 20f) return;
                 _warned = true;
-                Plugin.Log.Warning("The host does not have Material Automation, so its parts are locked in this game.");
+                Plugin.Log.Warning("The host does not have this version of Material Automation, so its parts are locked in this game.");
             }
         }
 

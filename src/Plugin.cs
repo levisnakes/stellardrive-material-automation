@@ -10,7 +10,7 @@ using Ships.Interface.Settings;
 using SDModKit.Configuration;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(MaterialAutomation.Plugin), "Material Automation", "0.1.0", "levisnakes", "https://github.com/levisnakes/stellardrive-material-automation")]
+[assembly: MelonInfo(typeof(MaterialAutomation.Plugin), "Material Automation", "0.2.0", "levisnakes", "https://github.com/levisnakes/stellardrive-material-automation")]
 [assembly: MelonGame("CuriousOwlGames", "StellarDrive")]
 [assembly: MelonAdditionalDependencies("SDModKit")]
 
@@ -30,6 +30,7 @@ namespace MaterialAutomation
             ContentRegistry.Behaviour("ma_feeder", () => new Feeder());
             ContentRegistry.Behaviour("ma_sorter", () => new Sorter());
             ContentRegistry.Behaviour("ma_monitor", () => new StockMonitor());
+            ContentRegistry.Behaviour("ma_saw", () => new ShipSaw());
             ContentPack pack = ContentRegistry.LoadEmbedded(typeof(Plugin).Assembly, "MaterialAutomation.pack.json");
             ModKit.Register(new AutomationMod(), ConfigFile.For(Guid));
             if (pack == null) Log.Error("The parts file did not load, so no parts were added.");
@@ -42,7 +43,7 @@ namespace MaterialAutomation
             // The game can rebuild its part list on a scene change, so this is checked again every few seconds.
             if (Time.unscaledTime < _nextSetupCheck) return;
             _nextSetupCheck = Time.unscaledTime + 3f;
-            PartSetup.UnlockDrill();
+            PartSetup.UnlockStartingParts();
             PartSetup.AddSpinners();
         }
     }
@@ -58,29 +59,35 @@ namespace MaterialAutomation
     {
         private const string DrillAsset = "MAWoodDrill";
 
-        /// <summary>The wood drill comes with the game's own Starting Parts, so it needs no research.</summary>
-        public static void UnlockDrill()
+        /// <summary>The wood drill and saw come with the game's own Starting Parts, so they need no research.</summary>
+        public static void UnlockStartingParts()
         {
-            PartSettings drill = ContentRegistry.PartByAsset(DrillAsset);
-            if (drill == null) return;
+            Unlock(DrillAsset);
+            Unlock(ShipSaw.Asset);
+        }
+
+        private static void Unlock(string asset)
+        {
+            PartSettings added = ContentRegistry.PartByAsset(asset);
+            if (added == null) return;
             foreach (ResearchSettings research in Resources.FindObjectsOfTypeAll<ResearchSettings>())
             {
                 if (research == null || research.id != 0 || research.unlockedParts == null || research.unlockedParts.Length == 0) continue;
-                if (research.unlockedParts.Any(p => p != null && p.id == drill.id)) continue;
-                research.unlockedParts = research.unlockedParts.Concat(new[] { drill }).ToArray();
-                Plugin.Log.Msg("Wood Drill added to " + research.techName + ".");
+                if (research.unlockedParts.Any(p => p != null && p.id == added.id)) continue;
+                research.unlockedParts = research.unlockedParts.Concat(new[] { added }).ToArray();
+                Plugin.Log.Msg(added.fullLabel + " added to " + research.techName + ".");
             }
         }
 
         public static void AddSpinners()
         {
-            foreach (string asset in new[] { DrillAsset, "MAAutoMiner" })
+            foreach (string asset in new[] { DrillAsset, "MAAutoMiner", ShipSaw.Asset })
             {
                 PartSettings settings = ContentRegistry.PartByAsset(asset);
                 if (settings == null || settings.part == null) continue;
                 foreach (MeshFilter filter in settings.part.GetComponentsInChildren<MeshFilter>(true))
                 {
-                    if (filter.name == "ma_auger" && filter.GetComponent<Spinner>() == null) filter.gameObject.AddComponent<Spinner>();
+                    if ((filter.name == "ma_auger" || filter.name == "ma_sawblade") && filter.GetComponent<Spinner>() == null) filter.gameObject.AddComponent<Spinner>();
                 }
             }
         }

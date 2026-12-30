@@ -100,6 +100,7 @@ namespace MaterialAutomation
         protected static void PushOut(ContentPart part, string asset, int perItem)
         {
             var group = Network.Group(part.ShipId, part.PartId, 0);
+            if (group == null && asset == ShipSaw.Asset) group = Network.Group(part.ShipId, part.PartId, 1);
             IStoragePart inventory = Inventory(part);
             if (group == null || inventory == null) return;
             List<uint> kinds = ItemLogic.Kinds(inventory);
@@ -329,7 +330,7 @@ namespace MaterialAutomation
             memory.Status = !anyMachine ? "No machines connected" : short_ ? "Needs more wood or ice" : "All machines stocked";
         }
 
-        private static int FeedDrill(Store source, Store drill, int need)
+        internal static int FeedDrill(Store source, Store drill, int need)
         {
             InventorySlot slot = drill.State.GetSlot(0);
             if (slot.HasItem && slot.ItemId != Materials.Wood) return 0;

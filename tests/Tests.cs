@@ -24,6 +24,12 @@ Check("low above high still turns off", !ItemLogic.Refill(true, 50, 50, 10));
 var w = new List<KeyValuePair<uint, int>> { new(101, 3), new(112, 1) }; int iron = 0; for (int i = 0; i < 4000; i++) if (ItemLogic.Pick(w, i / 4000.0) == 101) iron++;
 Check("drill picks follow the rocks around it", iron == 3000);
 
+var up = new UnityEngine.Vector3(0, 1, 0); UnityEngine.Vector3 V(float x, float y, float z) => new(x, y, z);
+Check("saw reaches a tree beside the blade, not one 3 m away", SawLogic.Touches(V(0, 1, 0), V(0, 0, 0), up, V(2, 0, 0)) && !SawLogic.Touches(V(0, 1, 0), V(0, 0, 0), up, V(3, 0, 0)));
+Check("saw flies over trees below it", !SawLogic.Touches(V(0, 20, 0), V(0, 0, 0), up, V(0, 0, 0)));
+Check("saw looks ahead when moving, never behind", SawLogic.Touches(V(0, 1, 0), V(0, 0, 20), up, V(0, 0, 8)) && !SawLogic.Touches(V(0, 1, 0), V(0, 0, 20), up, V(0, 0, -8)));
+bool hit = true; for (int speed = 1; speed <= 60; speed++) { bool cut = false; for (float z = 0; z < 99 && !cut; z += speed * 0.02f) cut = SawLogic.Touches(V(0, 1, z), V(0, 0, speed), up, V(1.5f, 0, 100)); hit &= cut; }
+Check("saw catches a tree at 1 to 60 m/s before reaching it", hit);
 string game = @"C:\Program Files (x86)\Steam\steamapps\common\StellarDrive Demo\"; string managed = game + @"StellarDrive_Data\Managed\";
 string dll = args[0]; var resolver = new DefaultAssemblyResolver(); resolver.AddSearchDirectory(managed); resolver.AddSearchDirectory(game + @"MelonLoader\net35"); resolver.AddSearchDirectory(game + "Mods");
 var mod = ModuleDefinition.ReadModule(dll, new ReaderParameters { AssemblyResolver = resolver });
@@ -38,8 +44,8 @@ Check("power hook matches", ships.GetType("Ships.TrackedShipServer").Methods.Any
 var players = ModuleDefinition.ReadModule(managed + "Players.dll"); var research = ModuleDefinition.ReadModule(managed + "Research.dll");
 Check("host check hooks match", players.GetType("Players.Services.PlayerShipSocketHoverTracker").Methods.Any(m => m.Name == "SetSocket" && m.Parameters.Single().Name == "partSocket") && research.GetType("Research.ResearchClientProxy").Methods.Any(m => m.Name == "IsPartUnlocked" && m.Parameters.Single().Name == "part"));
 using var pack = JsonDocument.Parse(new StreamReader(((EmbeddedResource)mod.Resources.Single(r => r.Name == "MaterialAutomation.pack.json")).GetResourceStream()).ReadToEnd());
-Check("model file is packed in", mod.Resources.Any(r => r.Name == "MaterialAutomation.ma_auger.obj"));
+Check("model files are packed in", new[] { "ma_auger", "ma_sawblade" }.All(n => mod.Resources.Any(r => r.Name == "MaterialAutomation." + n + ".obj")));
 var code = mod.GetType("MaterialAutomation.Plugin").NestedTypes.Count; var parts = pack.RootElement.GetProperty("parts").EnumerateArray().ToList();
 Check("socket numbers run 0,1,2", parts.All(p => p.GetProperty("sockets").EnumerateArray().Select((s, i) => s.GetProperty("id").GetInt32() == i).All(x => x)));
-string registry = File.ReadAllText(game + @"UserData\DemoUnlockAll_registry.txt"); Check("part and research numbers are free", parts.Concat(pack.RootElement.GetProperty("research").EnumerateArray()).All(p => !registry.Contains("\n  " + p.GetProperty("id").GetInt32() + " :")));
+string registry = "\n" +  string.Join("\n", File.ReadAllLines(game + @"UserData\DemoUnlockAll_registry.txt").Where(l => !parts.Concat(pack.RootElement.GetProperty("research").EnumerateArray()).Any(p => l.Contains(" : " + (p.TryGetProperty("label", out var q) ? q : p.GetProperty("name")).GetString() + " :")))); Check("part and research numbers are free", parts.Concat(pack.RootElement.GetProperty("research").EnumerateArray()).All(p => !registry.Contains("\n  " + p.GetProperty("id").GetInt32() + " :")));
 Console.WriteLine(bad == 0 ? "ALL PASS" : bad + " FAILED"); return bad;

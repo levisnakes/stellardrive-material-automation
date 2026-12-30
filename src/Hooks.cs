@@ -119,6 +119,7 @@ namespace MaterialAutomation
         private ShipPartContext _context;
         private bool _placed;
         private float _speed;
+        private float TopSpeed => name.StartsWith("ma_sawblade") ? 900f : 220f;
         private StorageState _last;
         private float _lastChange = -100f;
 
@@ -130,8 +131,8 @@ namespace MaterialAutomation
 
         private void Update()
         {
-            _speed = Mathf.MoveTowards(_speed, _placed && Working() ? 220f : 0f, 160f * Time.deltaTime);
-            if (_speed > 0f) transform.Rotate(0f, _speed * Time.deltaTime, 0f, Space.Self);
+            _speed = Mathf.MoveTowards(_speed, _placed && Working() ? TopSpeed : 0f, 2f * TopSpeed * Time.deltaTime);
+            if (_speed > 0f) transform.Rotate(0f, -_speed * Time.deltaTime, 0f, Space.Self);
         }
 
         private bool Working()

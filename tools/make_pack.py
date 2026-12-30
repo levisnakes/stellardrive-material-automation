@@ -26,11 +26,14 @@ drill = frame(1.0, 1.3, WOOD) + [m("cube", [0,1.3,0], [1.04,.12,1.04], WOOD), m(
 miner = frame(1.2, 1.5, STEEL, .12) + [m("cube", [0,.06,0], [1.24,.12,1.24], DARK), m("cube", [0,1.5,0], [1.24,.16,1.24], ORANGE),
     m("cube", [0,1.75,0], [.7,.36,.7], STEEL), m("cylinder", [0,1.98,0], [.4,.06,.4], ORANGE),
     m("sphere", [0,2.1,0], [.26,.26,.26], BLUE), auger([0,.1,0], [1.15,.85,1.15], ORANGE)]
+saw = [m("cube",[0,.22,-.1],[.7,.44,.6],WOOD), m("cube",[0,.5,-.1],[.5,.2,.4],STEEL), m("cylinder",[0,.66,-.1],[.2,.12,.2],DARK),
+    m("cube",[.16,.45,.65],[.1,.1,1.3],DARK), m("cube",[-.16,.45,.65],[.1,.1,1.3],DARK), m("cylinder",[0,.52,1.35],[.18,.1,.18],DARK),
+    m("cube",[0,.45,1.22],[.42,.08,.16],DARK), dict(resource="ma_sawblade.obj",position=[0,.55,1.35],scale=[1,1,1],color=[.75,.77,.8])]
 def box(color, h=.4): return [m("cube", [0,h/2,0], [.7,h,.7], STEEL), m("cube", [0,h+.02,0], [.74,.05,.74], DARK), m("cube", [0,h+.06,0], [.4,.05,.4], color)]
 def label(text, pos, rot): return dict(shape="text", text=text, position=pos, rotation=rot, scale=[.1,.1,.1], textColor=[1,1,1])
-pack = dict(id="stellardrive.materialautomation", name="Material Automation", version="0.1.0",
+pack = dict(id="stellardrive.materialautomation", name="Material Automation", version="0.2.0",
  attach=[dict(id="ma_pipe_sockets", menu="auto", socket=dict(type="item", face="front"),
-     exclude=["MAWoodDrill","MAAutoMiner","MAFeeder","MASorter","MAStockMonitor"])],
+     exclude=["MAWoodDrill","MAAutoMiner","MAFeeder","MASorter","MAStockMonitor","MAShipSaw"])],
  parts=[
   part(27100, "MAWoodDrill", "Wood Drill", "Digs up materials found nearby. Burns wood and must be close to the ground. Slow, but never runs out.", "ma_drill", "config",
      [1.0,1.6,1.0], drill, [sock(0,"item",[0,.9,-.55])], {"110":20,"101":5}, 0, 40),
@@ -46,7 +49,9 @@ pack = dict(id="stellardrive.materialautomation", name="Material Automation", ve
      [.7,.5,.7], box(BLUE) + [label("IN",[0,.42,-.3],[90,180,0]), label("MATCH",[.28,.48,0],[90,90,0]), label("REST",[-.28,.48,0],[90,270,0])],
      [sock(0,"item",[0,.2,-.4]), sock(1,"item",[.4,.2,0]), sock(2,"item",[-.4,.2,0])], {"101":8,"112":4}, 1),
   part(27105, "MAStockMonitor", "Stock Monitor", "Counts a material in the connected chests. Its signal turns on when you run low and off when you are full.", "ma_monitor", "panel",
-     [.7,.5,.7], box(YELLOW), [sock(0,"item",[0,.2,-.4],None,True), sock(1,"item",[0,.2,.4],None,True), sock(2,"signal",[.4,.2,0])], {"101":6,"112":6,"102":2}, 1)],
+     [.7,.5,.7], box(YELLOW), [sock(0,"item",[0,.2,-.4],None,True), sock(1,"item",[0,.2,.4],None,True), sock(2,"signal",[.4,.2,0])], {"101":6,"112":6,"102":2}, 1),
+  part(27106, "MAShipSaw", "Ship Saw", "Place on the floor at the front of your ship with the blade facing out. Cuts trees in its path and sends the wood through its pipes.", "ma_saw", "config",
+     [.8,.75,.8], saw, [sock(0,"item",[.45,.25,-.1],None,True), sock(1,"item",[-.45,.25,-.1],None,True)], {"110":15,"101":10}, 0, 30)],
  research=[
   dict(id=27100, name="Item Pipes", position=[3,5], requires=[17], parts=["MAPipeJunction","MAFeeder","MASorter"], cost={"101":20,"112":10}),
   dict(id=27101, name="Auto Mining", position=[3,6], requires=[2], parts=["MAAutoMiner"], cost={"101":40,"112":20,"102":10}),

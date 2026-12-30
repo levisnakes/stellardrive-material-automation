@@ -23,9 +23,10 @@ namespace MaterialAutomation
 
         public bool IsDrill => Asset == "MAWoodDrill";
         public bool IsMiner => Asset == "MAAutoMiner";
+        public bool IsSaw => Asset == ShipSaw.Asset;
         public bool IsMachine => ItemMove.IsMachine(State);
         /// <summary>Items may be put here for keeping.</summary>
-        public bool IsChest => State is StorageState && !IsDrill && !IsMiner;
+        public bool IsChest => State is StorageState && !IsDrill && !IsMiner && !IsSaw;
         /// <summary>Items may be taken from here.</summary>
         public bool IsSource => State is StorageState;
 

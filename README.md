@@ -13,7 +13,8 @@ Put `MaterialAutomation.dll` and `SDModKit.dll` in the game's `Mods` folder.
 
 | Part | Unlock | What it does |
 |---|---|---|
-| Wood Drill | From the start | Digs materials found within 40 m. One item every 12 s, one wood a minute. Must be within 3 m of the ground. Never gives wood or Stellar Shards. |
+| Wood Drill | From the start | Digs materials found within 40 m. One item every 12 s, one wood a minute. Goes on a floor panel within 3 m of the ground. Never gives wood or Stellar Shards. |
+| Ship Saw | From the start | Goes on the floor at the front of a ship, blade facing out. Cuts trees within 2.5 m and in its path, fills wood-burning machines on its pipes, then chests. Stops when full. |
 | Pipe Junction | Item Pipes | Joins up to four pipes. |
 | Auto-Feeder | Item Pipes | Keeps wood and ice in machines, taken from chests on the same pipes. |
 | Sorter | Item Pipes | IN to MATCH for the materials you pick, REST for everything else. |
@@ -26,6 +27,7 @@ If the Auto Miner's signal socket is connected, it only runs while the signal is
 
 ## Build
     python tools/make_auger.py
+    python tools/make_sawblade.py
     python tools/make_pack.py
     dotnet build MaterialAutomation.csproj -c Release
     dotnet run --project tests -- <full path to MaterialAutomation.dll>
