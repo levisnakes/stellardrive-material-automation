@@ -30,7 +30,7 @@ blast = part(27110, "MABlastThruster", "Blast Thruster", "Attach to any surface.
      [sock(0,"signal",[.48,.12,.12]), sock(1,"signal",[-.48,.12,.12]), sock(2,"item",[.48,.12,-.12],None,True), sock(3,"item",[-.48,.12,-.12],None,True)],
      {"27112":20,"112":10}, 0, 120, "WoodThrusterState", "WoodThruster", "PreciseOnAny")
 blast["visual"]["clearDonor"] = False
-pack = dict(id="stellardrive.materialautomation", name="Material Automation", version="0.7.0",
+pack = dict(id="stellardrive.materialautomation", name="Material Automation", version="0.7.1",
  attach=[dict(id="ma_pipe_sockets", menu="auto", socket=dict(type="item", face="front"),
      exclude=["MAWoodDrill","MAAutoMiner","MAFeeder","MASorter","MAStockMonitor","MAShipSaw","MAKiln","MAFuelPress","MASmelter","MABlastThruster"])],
  items=[item(27110, "Charcoal", M.charcoal), item(27111, "Star Fuel", M.star_fuel), item(27112, "Steel", M.steel)],

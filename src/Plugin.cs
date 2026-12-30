@@ -10,7 +10,7 @@ using Ships.Interface.Settings;
 using SDModKit.Configuration;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(MaterialAutomation.Plugin), "Material Automation", "0.7.0", "levisnakes", "https://github.com/levisnakes/stellardrive-material-automation")]
+[assembly: MelonInfo(typeof(MaterialAutomation.Plugin), "Material Automation", "0.7.1", "levisnakes", "https://github.com/levisnakes/stellardrive-material-automation")]
 [assembly: MelonGame("CuriousOwlGames", "StellarDrive")]
 [assembly: MelonAdditionalDependencies("SDModKit")]
 
@@ -66,6 +66,8 @@ namespace MaterialAutomation
 
     internal static class PartSetup
     {
+        public static bool IsOurs(ushort part) => Parts.Any(asset => ContentRegistry.PartByAsset(asset)?.id == part);
+
         /// <summary>The drill and saw come with the game's own Starting Parts, so they need no research.</summary>
         public static void UnlockStartingParts()
         {
