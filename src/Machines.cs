@@ -194,9 +194,9 @@ namespace MaterialAutomation
             // Joining IN to an output would send the same items round for ever.
             if (input.Id == match?.Id || input.Id == rest?.Id) { memory.Status = "IN is joined to an output"; return; }
 
-            List<Store> sources = Network.Stores(input, part.ShipId, part.PartId);
-            List<Store> matchStores = Network.Stores(match, part.ShipId, part.PartId);
-            List<Store> restStores = Network.Stores(rest, part.ShipId, part.PartId);
+            List<Store> sources = Network.ChainedStores(input, part.ShipId, part.PartId);
+            List<Store> matchStores = Network.ChainedStores(match, part.ShipId, part.PartId);
+            List<Store> restStores = Network.ChainedStores(rest, part.ShipId, part.PartId);
             // One chest wired to both sides would do the same.
             matchStores.RemoveAll(m => sources.Any(s => s.Ship == m.Ship && s.PartId == m.PartId));
             restStores.RemoveAll(m => sources.Any(s => s.Ship == m.Ship && s.PartId == m.PartId));

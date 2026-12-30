@@ -115,7 +115,7 @@ namespace MaterialAutomation
             if (inventory == null) return "";
             List<Rock> rocks = Ground.Rocks(part, Range).Where(r => r.Object != null && Wanted(part, r.ItemId)).ToList();
             if (rocks.Count == 0) return "No rocks in range";
-            rocks.RemoveAll(r => !ItemLogic.HasRoom(inventory, r.ItemId, ItemMove.MaxStack(r.ItemId)));
+            rocks.RemoveAll(r => !ItemLogic.HasRoom(inventory, r.ItemId, r.Object.dropRate.amountMax, ItemMove.MaxStack(r.ItemId)));
             if (rocks.Count == 0) return "Full";
             float best = float.MaxValue;
             // The nearest rocks are enough to choose from and keep the search cheap.

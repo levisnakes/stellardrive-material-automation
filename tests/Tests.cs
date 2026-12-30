@@ -4,8 +4,10 @@ int bad = 0; void Check(string name, bool ok) { if (!ok) bad++; Console.WriteLin
 IStoragePart Box(params (int slot, uint id, int n)[] items) { IStoragePart b = new StorageState(); foreach (var i in items) b = b.WithUpdatedSlot((byte)i.slot, new InventorySlot { HasItem = true, ItemId = i.id, Quantity = (byte)i.n }); return b; }
 
 var box = Box(); Check("adds across stacks", ItemLogic.Add(ref box, 101, 45, 20) == 45 && box.GetSlot(2).Quantity == 5);
-Check("a full box refuses", ItemLogic.Add(ref box, 101, 1000, 20) == 155 && ItemLogic.Count(box, 101) == 200 && !ItemLogic.HasRoom(box, 101, 20));
+Check("a full box refuses", ItemLogic.Add(ref box, 101, 1000, 20) == 155 && ItemLogic.Count(box, 101) == 200 && !ItemLogic.HasRoom(box, 101, 1, 20));
 Check("remove empties slots", ItemLogic.Remove(ref box, 101, 190) == 190 && ItemLogic.Count(box, 101) == 10 && !box.GetSlot(9).HasItem);
+IStoragePart tight = Box(Enumerable.Range(0, 10).Select(i => (i, 101u, i == 0 ? 18 : 20)).ToArray());
+Check("a rock that only partly fits is left standing", ItemLogic.HasRoom(tight, 101, 2, 20) && !ItemLogic.HasRoom(tight, 101, 3, 20) && !ItemLogic.HasRoom(tight, 110, 1, 20));
 var rng = new Random(1); bool kept = true, noOver = true;
 for (int run = 0; run < 20000; run++) {
   uint[] ids = { 101, 110, 112 }; IStoragePart a = Box(), b = Box();

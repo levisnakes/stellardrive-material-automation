@@ -58,7 +58,7 @@ namespace MaterialAutomation
                 if (target.Object == null) continue;
                 if (!CutLogic.Touches(tip, part.Ship.PhysicsState.Velocity, up, target.Position, Reach, MaxHeight)) { left.Add(target); continue; }
                 if (inventory == null) inventory = Inventory(part);
-                if (inventory == null || !ItemLogic.HasRoom(inventory, target.ItemId, ItemMove.MaxStack(target.ItemId)))
+                if (inventory == null || !ItemLogic.HasRoom(inventory, target.ItemId, target.Object.dropRate.amountMax, ItemMove.MaxStack(target.ItemId)))
                 {
                     memory.Full = true;
                     left.Add(target);

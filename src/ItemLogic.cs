@@ -60,14 +60,17 @@ namespace MaterialAutomation
             return removed;
         }
 
-        public static bool HasRoom(IStoragePart storage, uint itemId, int maxStack)
+        /// <summary>True when all of this many items fit, so none are lost.</summary>
+        public static bool HasRoom(IStoragePart storage, uint itemId, int quantity, int maxStack)
         {
+            int room = 0;
             for (int i = 0; i < storage.SlotCount; i++)
             {
                 InventorySlot slot = storage.GetSlot((byte)i);
-                if (!slot.HasItem || (slot.ItemId == itemId && slot.Quantity < maxStack)) return true;
+                if (!slot.HasItem) room += maxStack;
+                else if (slot.ItemId == itemId) room += Math.Max(0, maxStack - slot.Quantity);
             }
-            return false;
+            return room >= Math.Max(1, quantity);
         }
 
         /// <summary>Moves items without ever creating or losing any. Returns how many moved.</summary>

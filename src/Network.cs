@@ -43,24 +43,21 @@ namespace MaterialAutomation
             return ItemCables.TryGetGroup(tracker, new EntityPartSocket(shipId, partId, socket), out ConnectionGroup group) ? group : null;
         }
 
-        /// <summary>Every inventory joined directly to this group. A chest joined twice is listed once.</summary>
-        public static List<Store> Stores(ConnectionGroup group, uint selfShip, ushort selfPart) => Find(group, selfShip, selfPart, false);
-
         /// <summary>
         /// Every inventory along the line, nearest first. Lines run on through machines and chests,
         /// so daisy-chained ones are all reached. A Sorter ends the line, because it decides what goes past it.
         /// </summary>
-        public static List<Store> ChainedStores(ConnectionGroup group, uint selfShip, ushort selfPart) => Find(group, selfShip, selfPart, true);
+        public static List<Store> ChainedStores(ConnectionGroup group, uint selfShip, ushort selfPart) => Find(group, selfShip, selfPart);
 
         /// <summary>True when an Auto-Feeder is on the line. It then decides which fuel goes where.</summary>
         public static bool HasFeeder(ConnectionGroup start, uint selfShip, ushort selfPart)
         {
             bool found = false;
-            Find(start, selfShip, selfPart, true, asset => found |= asset == "MAFeeder");
+            Find(start, selfShip, selfPart, asset => found |= asset == "MAFeeder");
             return found;
         }
 
-        private static List<Store> Find(ConnectionGroup start, uint selfShip, ushort selfPart, bool chained, Action<string> skipped = null)
+        private static List<Store> Find(ConnectionGroup start, uint selfShip, ushort selfPart, Action<string> skipped = null)
         {
             var stores = new Dictionary<PartContext, Store>();
             ShipsServerTracker ships = GameRefs.Service<ShipsServerTracker>();
@@ -75,7 +72,7 @@ namespace MaterialAutomation
                     Store store = Read(ships, context, out StatefulPart part, skipped);
                     if (store == null) return Enumerable.Empty<ConnectionGroup>();
                     stores[context] = store;
-                    return chained ? GroupsOf(context, part) : Enumerable.Empty<ConnectionGroup>();
+                    return GroupsOf(context, part);
                 });
             return order.Where(stores.ContainsKey).Select(context => stores[context]).ToList();
         }

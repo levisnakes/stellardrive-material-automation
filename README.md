@@ -13,7 +13,7 @@ Put `MaterialAutomation.dll` and `SDModKit.dll` in the game's `Mods` folder.
 
 | Part | Unlock | What it does |
 |---|---|---|
-| Ship Drill | From the start | Attaches to a wall at the front of a ship and points straight out. Breaks rocks within 3 m and in its path, fills machines on its pipes, then chests. Skips Stellar Shards. Stops when full. |
+| Ship Drill | From the start | Attaches to a wall at the front of a ship and points straight out. Breaks rocks within 3 m and in its path, fills machines on its pipes, then chests. Skips Stellar Shards. Works on planets, not on asteroids. Stops when full. |
 | Ship Saw | From the start | Attaches to a wall at the front of a ship and points straight out. Cuts trees within 2.75 m and in its path, fills wood-burning machines on its pipes, then chests. Stops when full. |
 | Pipe Junction | Item Pipes | Joins up to four pipes. |
 | Auto-Feeder | Item Pipes | Keeps fuel and ice in machines, taken from chests on the same pipes. Pick which fuels thrusters and generators get. The best one available is used first. |
@@ -39,7 +39,7 @@ A machine finishes the piece it is burning before it starts another fuel. A slot
 Processing machines take ingredients from the chests, saws and other machines on their pipes and send what they make to the chests. They stop at 40 unless you change it, or while a connected signal is 0.
 
 Chests, generators, wood thrusters, distillers and electrolyzers each get two pipe sockets.
-You can daisy-chain: connect one machine or chest to the next and the whole line is reached, nearest first. Use a Pipe Junction to branch. A Sorter ends the line and only uses chests connected directly to it.
+You can daisy-chain: connect one machine or chest to the next and the whole line is reached, nearest first. Use a Pipe Junction to branch. A Sorter ends the line. Each of its three sides reaches the whole line connected to that side.
 The Ship Saw and Ship Drill also refill machines from the chests on their line, so machines stay stocked when there is nothing to cut. If the line has an Auto-Feeder, that does the refilling instead.
 If the Laser Turret's signal socket is connected, it only runs while the signal is not 0.
 
