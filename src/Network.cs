@@ -22,7 +22,7 @@ namespace MaterialAutomation
         public IStoragePart State;
         public string Asset;
 
-        public bool IsProducer => Asset == ShipDrill.PartAsset || Asset == ShipSaw.PartAsset || Asset == "MAAutoMiner";
+        public bool IsProducer => Asset == ShipDrill.PartAsset || Asset == ShipSaw.PartAsset || Asset == LaserTurret.PartAsset;
         public bool IsMachine => ItemMove.IsMachine(State);
         /// <summary>Items may be put here for keeping.</summary>
         public bool IsChest => State is StorageState && !IsProducer;

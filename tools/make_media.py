@@ -38,12 +38,15 @@ def euler(e):
 def flat(t):
     n = np.cross(t[:,1]-t[:,0], t[:,2]-t[:,0]); n /= np.linalg.norm(n, axis=1, keepdims=True)+1e-12; return np.repeat(n[:,None], 3, 1)
 OFF_WALL = np.array([[-1,0,0],[0,0,1],[0,1,0]])   # a wall part's axes as seen on a wall that faces +Z
-def tris(asset, at=(0,0,0), turn=0, wall=False):
+def tris(asset, at=(0,0,0), turn=0, wall=False, aim=(0,0)):
     T, C, N, U = [], [], [], []; R = euler([0,turn,0])@(OFF_WALL if wall else np.eye(3))
     def add(t, n, u, c): T.append(t@R.T+np.array(at)); N.append(n@R.T); U.append(u); C.append(np.tile(c, (len(t),1)))
     for m in PARTS[asset]["visual"]["meshes"]:
         if m.get("shape") == "text": continue
-        t, n, u = obj(m["resource"]); r = euler(m.get("rotation", [0,0,0])); add(t@r.T+np.array(m["position"]), n@r.T, u, m["color"])
+        t, n, u = obj(m["resource"]); r = euler(m.get("rotation", [0,0,0]))
+        if m["resource"].startswith("ma_yaw_"): r = euler([0,aim[0],0])
+        if m["resource"].startswith("ma_aim_"): r = euler([-aim[1],aim[0],0])
+        add(t@r.T+np.array(m["position"]), n@r.T, u, m["color"])
     # The game puts its own cable plugs on the sockets. These plain rings stand in for them.
     hw = {"item":[1,.54,.24], "power":[1,.89,.25], "signal":[.4,.8,.51]}
     for k in PARTS[asset]["sockets"]:
@@ -97,7 +100,14 @@ if __name__ == "__main__":
     for a, name in ((D,"ship-drill"),(S,"ship-saw")):
         im, _ = render([tris(a, wall=True), wall(1.5,1.5)], (1280,720), 215, 20, (0,.0,1,.88)); d = ImageDraw.Draw(im)
         d.text((640,664), PARTS[a]["label"], font=font(40), fill=(245,245,245), anchor="mm"); save(im, name+".png")
-    row = ["MAAutoMiner","MAPipeJunction","MAFeeder","MASorter","MAStockMonitor"]; xs = [2.15,1.1,.25,-.75,-1.75]
+    # The turret at work: a rock ahead of it and the beam between them.
+    T, aim = "MAAutoMiner", (28,4); hinge = np.array([0,M.HINGE,0]); way = euler([-aim[1],aim[0],0])
+    beam = M.tube([hinge+way@[0,0,.95], hinge+way@[0,0,2.75]], .022); rng = np.random.default_rng(4)
+    rock = M.lathe([(0,-.42),(.30,-.36),(.46,-.10),(.42,.16),(.24,.36),(0,.40)], 9); rock = rock*(1+.10*np.sin(rock[...,:1]*9+rock[...,1:2]*7)); rock = rock+hinge+way@[0,0,3.1]
+    lit = lambda t, c, u=0: (t, np.tile(c, (len(t),1)), flat(t), np.stack([t[...,0], t[...,1]], -1)*u+.5*(u==0))
+    im, _ = render([tris(T, aim=aim), lit(rock, [.62,.55,.50], 1), lit(beam, [3,1.5,.8])], (1280,720), 238, 16, (0,0,1,.88)); d = ImageDraw.Draw(im)
+    d.text((640,664), PARTS[T]["label"], font=font(40), fill=(245,245,245), anchor="mm"); save(im, "laser-turret.png")
+    row = ["MAPipeJunction","MAFeeder","MASorter","MAStockMonitor"]; xs = [1.55,.6,-.45,-1.5]
     im, at = render([tris(a,(x,0,0),35) for a, x in zip(row, xs)], (1280,720), 180, 20, (0,.0,1,.9)); d = ImageDraw.Draw(im)
     for a, x in zip(row, xs): px, py = at(np.array([x,0,0])); d.text((px,at(np.array([0,0,0]))[1]+95), PARTS[a]["label"], font=font(24), fill=(245,245,245), anchor="mm")
     save(im, "machines.png")

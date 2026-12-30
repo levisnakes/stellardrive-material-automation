@@ -8,8 +8,6 @@ using Ships.Interface.Model.Parts;
 using Ships.Interface.Model.Parts.Common;
 using Ships.Interface.Model.Parts.State;
 using Ships.Interface.Model.Parts.StateTypes;
-using Ships.Cables;
-using Ships.Cables.Power;
 using UnityEngine;
 using PartKey = System.ValueTuple<uint, ushort>;
 
@@ -27,6 +25,7 @@ namespace MaterialAutomation
         public string Status = "";
         public IReadOnlyList<Rock> Rocks = Array.Empty<Rock>();
         public float RockTimer;
+        public TurretState Turret;
     }
 
     internal static class Machines
@@ -111,82 +110,6 @@ namespace MaterialAutomation
             var self = new Store { Ship = ship, PartId = part.PartId, State = inventory, Asset = asset };
             foreach (uint item in kinds)
                 Network.SendToChests(self, stores, item, perItem);
-        }
-    }
-
-    /// <summary>Later machine: uses ship power to break whole rocks in range.</summary>
-    public sealed class AutoMiner : Machine
-    {
-        public const float Watts = 1500f;
-        public const float SecondsPerRock = 6f;
-        public const float Range = 30f;
-
-        internal static bool Wanted(ContentPart part, uint item)
-            => part.Config.Has("mine") ? part.Config.GetIds("mine").Contains(item) : item != Materials.Shard;
-
-        public override void ServerTick(ContentPart part, float deltaTime)
-        {
-            Memory memory = Machines.Of(part);
-            float power = 0f;
-            var powerTracker = GameRefs.Service<PowerServerTracker>();
-            if (memory.Working && powerTracker != null
-                && powerTracker.TryGetGroupFromSocket(new EntityPartSocket(part.ShipId, part.PartId, 1), out PowerGroupServerState state))
-                power = state.NormalizedConsumerRate;
-            if (memory.Working) memory.Progress += deltaTime * power;
-            if (!Every(memory, deltaTime, 0.5f)) return;
-            memory.Status = Step(part, memory, power);
-            PushOut(part, "MAAutoMiner", 20);
-        }
-
-        private static string Step(ContentPart part, Memory memory, float power)
-        {
-            bool wasWorking = memory.Working;
-            memory.Working = false;
-            var connections = GameRefs.Service<ConnectionsServerTracker>();
-            var signal = new EntityPartSocket(part.ShipId, part.PartId, 2);
-            if (connections != null && connections.TryGetSignalConnectionGroupWithSocket(signal, out _)
-                && Math.Abs(connections.GetSocketSignalValue(signal)) < 0.001) return "Turned off by signal";
-            IStoragePart inventory = Inventory(part);
-            if (inventory == null) return "";
-
-            memory.RockTimer -= 0.5f;
-            if (memory.RockTimer <= 0f || memory.Progress >= SecondsPerRock)
-            {
-                memory.RockTimer = 3f;
-                memory.Rocks = Ground.Rocks(part, Range);
-            }
-            List<Rock> wanted = memory.Rocks.Where(r => r.Object != null && Wanted(part, r.ItemId)).ToList();
-            if (wanted.Count == 0) { memory.Progress = 0f; return "No rocks in range"; }
-            int found = wanted.FindIndex(r => ItemLogic.HasRoom(inventory, r.ItemId, ItemMove.MaxStack(r.ItemId)));
-            if (found < 0) return "Full";
-            Rock rock = wanted[found];
-
-            memory.Working = true;
-            if (memory.Progress >= SecondsPerRock)
-            {
-                memory.Progress = 0f;
-                ItemDrop drop = rock.Object.GetItemDrop();
-                if (Ground.Destroy(rock.Id))
-                {
-                    if (ItemLogic.Add(ref inventory, drop.ItemId, drop.Quantity, ItemMove.MaxStack(drop.ItemId)) > 0)
-                        part.Ship.UpdatePartState(part.PartId, inventory);
-                    memory.RockTimer = 0f;
-                }
-            }
-            if (wasWorking && power <= 0.001f) return "No power";
-            return wasWorking && power < 0.99f ? "Mining slowly, low power" : "Mining " + Materials.Name(rock.ItemId);
-        }
-
-        public override void DescribeConfig(ContentPart part, List<ConfigRow> rows)
-        {
-            AddStatus(part, rows);
-            rows.Add(new ConfigRow { Section = "Mine these" });
-            rows.Add(Picker(Materials.Known, id => Wanted(part, id), id =>
-            {
-                List<uint> chosen = Materials.Known.Where(k => Wanted(part, k)).ToList();
-                if (!chosen.Remove(id)) chosen.Add(id);
-                part.Config.SetIds("mine", chosen);
-            }));
         }
     }
 

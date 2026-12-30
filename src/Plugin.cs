@@ -10,7 +10,7 @@ using Ships.Interface.Settings;
 using SDModKit.Configuration;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(MaterialAutomation.Plugin), "Material Automation", "0.5.2", "levisnakes", "https://github.com/levisnakes/stellardrive-material-automation")]
+[assembly: MelonInfo(typeof(MaterialAutomation.Plugin), "Material Automation", "0.6.0", "levisnakes", "https://github.com/levisnakes/stellardrive-material-automation")]
 [assembly: MelonGame("CuriousOwlGames", "StellarDrive")]
 [assembly: MelonAdditionalDependencies("SDModKit")]
 
@@ -26,7 +26,7 @@ namespace MaterialAutomation
         {
             Log = LoggerInstance;
             ContentRegistry.Behaviour("ma_drill", () => new ShipDrill());
-            ContentRegistry.Behaviour("ma_miner", () => new AutoMiner());
+            ContentRegistry.Behaviour("ma_miner", () => new LaserTurret());
             ContentRegistry.Behaviour("ma_feeder", () => new Feeder());
             ContentRegistry.Behaviour("ma_sorter", () => new Sorter());
             ContentRegistry.Behaviour("ma_monitor", () => new StockMonitor());
@@ -40,6 +40,7 @@ namespace MaterialAutomation
         public override void OnUpdate()
         {
             HostGate.Update();
+            TurretLink.Update();
             // The game can rebuild its part list on a scene change, so this is checked again every few seconds.
             if (Time.unscaledTime < _nextSetupCheck) return;
             _nextSetupCheck = Time.unscaledTime + 3f;
@@ -52,7 +53,11 @@ namespace MaterialAutomation
     {
         public override string Id => Plugin.Guid;
         public override string Name => "Material Automation";
-        public override void OnWorldExit() => Machines.Clear();
+        public override void OnWorldExit()
+        {
+            Machines.Clear();
+            TurretLink.Clear();
+        }
     }
 
     internal static class PartSetup
@@ -77,7 +82,7 @@ namespace MaterialAutomation
             }
         }
 
-        private static readonly string[] Parts = { ShipDrill.PartAsset, ShipSaw.PartAsset, "MAAutoMiner", "MAPipeJunction", "MAFeeder", "MASorter", "MAStockMonitor" };
+        private static readonly string[] Parts = { ShipDrill.PartAsset, ShipSaw.PartAsset, LaserTurret.PartAsset, "MAPipeJunction", "MAFeeder", "MASorter", "MAStockMonitor" };
         private static Texture2D _ink;
 
         /// <summary>Gives the mod's models the inked texture the game's own parts have, and makes the moving pieces spin.</summary>
@@ -97,6 +102,7 @@ namespace MaterialAutomation
                     if (!filter.name.StartsWith("ma_")) continue;
                     Material material = filter.GetComponent<MeshRenderer>()?.sharedMaterial;
                     if (_ink != null && material != null && material.HasProperty("_Albedo") && material.GetTexture("_Albedo") == null) material.SetTexture("_Albedo", _ink);
+                    if ((filter.name.StartsWith("ma_yaw_") || filter.name.StartsWith("ma_aim_")) && filter.GetComponent<TurretPiece>() == null) filter.gameObject.AddComponent<TurretPiece>();
                     if (filter.name.StartsWith("ma_spin_") && filter.GetComponent<Spinner>() == null) filter.gameObject.AddComponent<Spinner>();
                 }
             }

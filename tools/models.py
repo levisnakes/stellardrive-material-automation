@@ -119,17 +119,24 @@ def saw():
     nuts = [along_z(b, x, y, -.34) for x in (-.37,.37) for y in (.18,.66) for b in bolts([(0,0,0)], .03, .025)]
     return on_wall(dict(light=light, dark=dark, blue=blue, yellow=yellow, mid=[box((.12,.67,-.12),(.20,.04,.22),.03,.012)]+nuts+bolts([(x,.50,.12) for x in (.36,-.36)])), SAW_BACK, SAW_MID)
 def saw_blade(): return dict(light=[blade()], dark=[lathe([(0,-.03),(.13,-.03),(.13,.03),(0,.03)], 14)]+[at(lathe([(0,-.02),(.022,-.02),(.022,.02),(0,.02)], 8), .22*math.cos(a), 0, .22*math.sin(a)) for a in np.arange(5)*2*math.pi/5])
-def miner():
-    loopz = lambda z: tube(chamfer([(-.42,.05,z),(-.42,1.12,z),(.42,1.12,z),(.42,.05,z)], .15), loop=True)
-    light = [at(lathe([(0,0),(.27,0),(.30,.03),(.30,.24),(.34,.26),(.34,.31),(.30,.33),(.26,.42),(.17,.50),(0,.53)]), 0,.80,0), port(0,.13,-.47,180), port(.47,.13,0,90), port(-.47,.13,0,-90)]
-    dark = [at(lathe([(0,.68),(.13,.68),(.19,.74),(.19,.81),(0,.81)]), 0,0,0), at(lathe([(0,1.31),(.06,1.31),(.06,1.38),(.11,1.46),(.11,1.50),(.08,1.50),(.07,1.42),(0,1.42)], 14), 0,0,0), lathe([(.30,.02),(.37,.02),(.37,.09),(.30,.09)], ring=True)]+[box((x,.03,z),(.16,.06,.16),.03,.015) for x in (-.40,.40) for z in (-.40,.40)]
-    blue = [at(rot(box((0,0,.31),(.26,.20,.07),.03,.02), y=a), 0,.93,0) for a in (45,135,225,315)]
-    yellow = [loopz(.40), loopz(-.40)]+[tube([(x,y,-.40),(x,y,.40)]) for x, y in ((-.42,.22),(.42,.22),(-.42,.95),(.42,.95),(-.25,1.12),(.25,1.12))]
-    rails = [box((0,.05,z),(.60,.06,.07),.02,.015) for z in (-.38,.38)]+[box((x,.05,0),(.07,.06,.62),.02,.015) for x in (-.38,.38)]
-    return dict(light=light, dark=dark, blue=blue, yellow=yellow, mid=rails)
-def miner_bit():
-    r = lambda t: .05+.20*min(1, t*1.6)**.8
-    return dict(mid=[flight(.68, 3.2, r, .05, .05, 80)], dark=[lathe([(0,-.04),(.025,0),(.06,.14),(.07,.74),(0,.74)], 12)])
+# The turret: a fixed base, a yoke that turns round, and a gun that tilts on the hinge at HINGE.
+HINGE = .72
+def turret():
+    light = [lathe([(0,.05),(.36,.05),(.38,.08),(.36,.20),(.27,.27),(0,.27)], 24), port(0,.13,-.47,180), port(.47,.13,0,90), port(-.47,.13,0,-90)]
+    dark = [box((0,.035,0),(.88,.07,.88),.16,.025), lathe([(0,.25),(.25,.25),(.25,.30),(0,.30)], 24)]
+    yellow = [lathe([(.36,.10),(.405,.12),(.405,.17),(.36,.19)], 24, True)]
+    mid = bolts([(x,.065,z) for x in (-.34,.34) for z in (-.34,.34)], .035, .03)+[box((0,.11,.40),(.20,.09,.10),.02,.02)]
+    return dict(light=light, dark=dark, yellow=yellow, mid=mid)
+def turret_yaw():
+    arm = lambda s: loft([[(s*x,y,z) for y, z in ((.36,-.17),(.36,.17),(.60,.13),(HINGE+.08,.10),(HINGE+.12,0),(HINGE+.08,-.10),(.60,-.13))] for x in (.225,.30)])
+    return dict(light=[arm(1), arm(-1)], dark=[lathe([(0,.30),(.29,.30),(.32,.33),(.32,.36),(.29,.39),(0,.39)], 24)],
+        blue=[at(rot(lathe([(0,0),(.085,0),(.085,.03),(.06,.055),(0,.055)], 14), z=-90*s), s*.295, HINGE, 0) for s in (1,-1)])
+def turret_gun():
+    """Drawn round the hinge, pointing along +Z. The barrel ends at .95."""
+    rings = [along_z(lathe([(.062,z),(.10,z),(.10,z+.035),(.062,z+.035)], 16, True), 0,0,0) for z in (.40,.48,.56)]
+    return dict(light=[box((0,0,.02),(.40,.26,.52),.06,.04), along_z(lathe([(0,.27),(.12,.27),(.12,.33),(.09,.38),(0,.38)], 18), 0,0,0)],
+        dark=[along_z(lathe([(0,.30),(.06,.30),(.06,.80),(.095,.84),(.095,.94),(.07,.95),(.05,.93),(0,.93)], 18), 0,0,0), box((0,0,-.27),(.30,.18,.08),.03,.02), box((0,-.15,.10),(.16,.08,.26),.03,.02)],
+        blue=[box((0,.16,-.04),(.24,.09,.30),.04,.025)], yellow=rings, orange=[along_z(lathe([(0,.925),(.048,.925),(.030,.945),(0,.95)], 14), 0,0,0), box((0,.215,-.04),(.07,.03,.18),.02,.01)])
 def junction():
     body = [box((0,.08,0),(.13,.13,.25),.03,.025,2), box((0,.08,0),(.25,.13,.13),.03,.025,2)]
     return dict(light=body, dark=[box((0,.15,0),(.10,.03,.10),.02,.01)], orange=[at(lathe([(0,0),(.03,0),(.026,.02),(0,.02)], 10), 0,.16,0)])

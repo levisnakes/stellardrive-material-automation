@@ -74,6 +74,13 @@ namespace MaterialAutomation
             return rocks;
         }
 
+        /// <summary>The middle of a rock, rather than its foot, so a shot does not go into the ground.</summary>
+        public static Vector3 Middle(Rock rock)
+        {
+            Collider collider = rock.Object.GetComponentInChildren<Collider>();
+            return collider == null ? rock.Position : rock.Position + (collider.bounds.center - rock.Object.transform.position);
+        }
+
         /// <summary>Removes a rock for everyone, the way the game does when a player finishes mining it.</summary>
         public static bool Destroy(IPlanetObjectId id)
         {

@@ -1,7 +1,7 @@
 {
  "id": "stellardrive.materialautomation",
  "name": "Material Automation",
- "version": "0.5.2",
+ "version": "0.6.0",
  "attach": [
   {
    "id": "ma_pipe_sockets",
@@ -218,24 +218,24 @@
   {
    "id": 27101,
    "asset": "MAAutoMiner",
-   "label": "Auto Miner",
-   "description": "Uses power to break the rocks around your ship. Pick which materials it mines.",
+   "label": "Laser Turret",
+   "description": "Attach to any surface. Uses power to aim at rocks it can see and burn them away in a moment. Pick which materials it shoots.",
    "donor": "StorageChest",
    "state": "StorageState",
    "menu": "config",
    "buildTab": "Automation",
    "buildRow": 0,
    "mass": 80,
-   "snapping": "PreciseOnFloor",
+   "snapping": "PreciseOnAny",
    "bounds": {
     "center": [
      0,
-     0.75,
+     0.475,
      0
     ],
     "size": [
      0.94,
-     1.5,
+     0.95,
      0.94
     ]
    },
@@ -244,7 +244,7 @@
     "fitInteraction": true,
     "meshes": [
      {
-      "resource": "ma_miner_light.obj",
+      "resource": "ma_turret_light.obj",
       "position": [
        0,
        0,
@@ -262,7 +262,7 @@
       ]
      },
      {
-      "resource": "ma_miner_dark.obj",
+      "resource": "ma_turret_dark.obj",
       "position": [
        0,
        0,
@@ -280,25 +280,7 @@
       ]
      },
      {
-      "resource": "ma_miner_blue.obj",
-      "position": [
-       0,
-       0,
-       0
-      ],
-      "scale": [
-       1,
-       1,
-       1
-      ],
-      "color": [
-       0.2,
-       0.53,
-       0.75
-      ]
-     },
-     {
-      "resource": "ma_miner_yellow.obj",
+      "resource": "ma_turret_yellow.obj",
       "position": [
        0,
        0,
@@ -316,7 +298,7 @@
       ]
      },
      {
-      "resource": "ma_miner_mid.obj",
+      "resource": "ma_turret_mid.obj",
       "position": [
        0,
        0,
@@ -334,10 +316,10 @@
       ]
      },
      {
-      "resource": "ma_spin_core_mid.obj",
+      "resource": "ma_yaw_light.obj",
       "position": [
        0,
-       0.05,
+       0,
        0
       ],
       "scale": [
@@ -346,16 +328,16 @@
        1
       ],
       "color": [
-       0.7,
-       0.7,
-       0.7
+       0.9,
+       0.9,
+       0.9
       ]
      },
      {
-      "resource": "ma_spin_core_dark.obj",
+      "resource": "ma_yaw_dark.obj",
       "position": [
        0,
-       0.05,
+       0,
        0
       ],
       "scale": [
@@ -367,6 +349,114 @@
        0.3,
        0.3,
        0.3
+      ]
+     },
+     {
+      "resource": "ma_yaw_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_aim_light.obj",
+      "position": [
+       0,
+       0.72,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_aim_dark.obj",
+      "position": [
+       0,
+       0.72,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_aim_blue.obj",
+      "position": [
+       0,
+       0.72,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_aim_yellow.obj",
+      "position": [
+       0,
+       0.72,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_aim_orange.obj",
+      "position": [
+       0,
+       0.72,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.54,
+       0.24
       ]
      }
     ]
@@ -402,8 +492,8 @@
    ],
    "cost": {
     "101": 40,
-    "112": 20,
-    "102": 10
+    "112": 30,
+    "102": 20
    },
    "behaviour": "ma_miner"
   },
@@ -1234,7 +1324,7 @@
   },
   {
    "id": 27101,
-   "name": "Auto Mining",
+   "name": "Laser Mining",
    "position": [
     2,
     2

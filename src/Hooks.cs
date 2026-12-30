@@ -20,7 +20,7 @@ using UnityEngine;
 
 namespace MaterialAutomation
 {
-    /// <summary>Asks the ship's power cables for the auto miner's share before power is handed out.</summary>
+    /// <summary>Asks the ship's power cables for the laser turret's share before power is handed out.</summary>
     [HarmonyPatch(typeof(TrackedShipServer), nameof(TrackedShipServer.WritePowerRequests))]
     internal static class PowerRequests
     {
@@ -29,11 +29,11 @@ namespace MaterialAutomation
             PowerServerTracker power = null;
             foreach (ContentPart part in ContentRuntime.PartsOn(__instance))
             {
-                if (part.Def == null || part.Def.Asset != "MAAutoMiner") continue;
+                if (part.Def == null || part.Def.Asset != LaserTurret.PartAsset) continue;
                 if (!Machines.TryGet(part.ShipId, part.PartId, out Memory memory) || !memory.Working) continue;
                 if (power == null) power = GameRefs.Service<PowerServerTracker>();
                 if (power != null && power.TryGetGroupFromSocket(new EntityPartSocket(part.ShipId, part.PartId, 1), out PowerGroupServerState state))
-                    state.TotalPowerNeeded += AutoMiner.Watts * deltaTime;
+                    state.TotalPowerNeeded += LaserTurret.Watts * deltaTime;
             }
         }
     }
