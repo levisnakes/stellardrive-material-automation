@@ -18,7 +18,7 @@ drill = M.meshes("drill", M.drill)+M.meshes("spin_bit", M.drill_bit, (0,2.09,0),
 saw = M.meshes("saw", M.saw)+M.meshes("spin_saw", M.saw_blade, (0,1.52,0), [90,0,0])
 miner = M.meshes("miner", M.miner)+M.meshes("spin_core", M.miner_bit, (0,.05,0))
 def label(text, pos, rot, w=.11): return dict(shape="text", text=text, position=pos, rotation=rot, scale=[w,.04,1], textColor=[.1,.1,.1])
-pack = dict(id="stellardrive.materialautomation", name="Material Automation", version="0.5.0",
+pack = dict(id="stellardrive.materialautomation", name="Material Automation", version="0.5.1",
  attach=[dict(id="ma_pipe_sockets", menu="auto", socket=dict(type="item", face="front"),
      exclude=["MAWoodDrill","MAAutoMiner","MAFeeder","MASorter","MAStockMonitor","MAShipSaw"])],
  parts=[

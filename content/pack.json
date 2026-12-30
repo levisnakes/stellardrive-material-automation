@@ -1,7 +1,7 @@
 {
  "id": "stellardrive.materialautomation",
  "name": "Material Automation",
- "version": "0.5.0",
+ "version": "0.5.1",
  "attach": [
   {
    "id": "ma_pipe_sockets",

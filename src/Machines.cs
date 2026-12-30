@@ -105,7 +105,7 @@ namespace MaterialAutomation
             if (group == null || inventory == null) return;
             List<uint> kinds = ItemLogic.Kinds(inventory);
             if (kinds.Count == 0) return;
-            List<Store> stores = Network.Stores(group, part.ShipId, part.PartId);
+            List<Store> stores = Network.ChainedStores(group, part.ShipId, part.PartId);
             var ship = GameRefs.Service<Ships.Services.ShipsServerTracker>()?.GetShip(part.ShipId);
             if (ship == null || stores.Count == 0) return;
             var self = new Store { Ship = ship, PartId = part.PartId, State = inventory, Asset = asset };
@@ -198,7 +198,7 @@ namespace MaterialAutomation
             Memory memory = Machines.Of(part);
             if (!Every(memory, deltaTime, 1f)) return;
             memory.Working = false;
-            List<Store> stores = Network.Stores(Network.Group(part.ShipId, part.PartId, 0) ?? Network.Group(part.ShipId, part.PartId, 1), part.ShipId, part.PartId);
+            List<Store> stores = Network.ChainedStores(Network.Group(part.ShipId, part.PartId, 0) ?? Network.Group(part.ShipId, part.PartId, 1), part.ShipId, part.PartId);
             int keep = part.Config.GetInt("keep", 10);
             bool anyMachine = false, short_ = false;
             foreach (Store machine in stores)
@@ -301,7 +301,7 @@ namespace MaterialAutomation
             uint item = (uint)part.Config.GetInt("item", (int)Materials.Wood);
             int stock = 0;
             bool anyChest = false;
-            foreach (Store store in Network.Stores(group, part.ShipId, part.PartId))
+            foreach (Store store in Network.ChainedStores(group, part.ShipId, part.PartId))
             {
                 if (!store.IsChest) continue;
                 anyChest = true;

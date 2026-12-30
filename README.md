@@ -22,7 +22,8 @@ Put `MaterialAutomation.dll` and `SDModKit.dll` in the game's `Mods` folder.
 | Stock Monitor | Stock Control | Signal is 1 when a material runs low and 0 once it is full again. |
 
 Chests, generators, wood thrusters, distillers and electrolyzers each get two pipe sockets.
-Pipes do not pass through a chest. Use a Pipe Junction to branch.
+You can daisy-chain: connect one machine or chest to the next and the whole line is reached, nearest first. Use a Pipe Junction to branch. A Sorter ends the line and only uses chests connected directly to it.
+The Ship Saw and Ship Drill also refill machines from the chests on their line, so machines stay stocked when there is nothing to cut.
 If the Auto Miner's signal socket is connected, it only runs while the signal is not 0.
 
 ## Build

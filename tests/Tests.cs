@@ -20,6 +20,13 @@ bool on = false; var seen = new List<bool>(); foreach (int n in new[] { 50, 19, 
 Check("monitor turns on when low and off when full", seen.SequenceEqual(new[] { false, true, true, true, false, false, true }));
 Check("low above high still turns off", !ItemLogic.Refill(true, 50, 50, 10));
 
+// Pipes are letters, parts are numbers: saw -a- 1 -b- 2 -c- 3, with 3 looping back to 1 and 4 on its own pipe.
+var pipes = new Dictionary<string, int[]> { ["a"] = new[] { 1 }, ["b"] = new[] { 1, 2 }, ["c"] = new[] { 2, 3 }, ["loop"] = new[] { 3, 1 }, ["other"] = new[] { 4 } };
+List<int> Line(Func<int, bool> passes) => Chain.Follow(new[] { "a" }, p => pipes[p], n => passes(n) ? pipes.Where(p => p.Value.Contains(n)).Select(p => p.Key) : Enumerable.Empty<string>());
+Check("a daisy chain is followed to the end, each part once", Line(n => true).OrderBy(n => n).SequenceEqual(new[] { 1, 2, 3 }) && Line(n => true)[0] == 1);
+Check("the line stops at a part that does not pass items on", Line(n => n != 2).Contains(2) && Line(n => n == 1).SequenceEqual(new[] { 1, 2, 3 }) && Line(n => false).SequenceEqual(new[] { 1 }));
+var far = Enumerable.Range(0, 200).ToArray(); Check("a chain of 200 machines is followed in order", Chain.Follow(new[] { 0 }, p => far.Where(n => n == p || n == p - 1), n => new[] { n, n + 1 }).SequenceEqual(far));
+
 var up = new UnityEngine.Vector3(0, 1, 0); UnityEngine.Vector3 V(float x, float y, float z) => new(x, y, z);
 bool Cut(UnityEngine.Vector3 tip, UnityEngine.Vector3 v, UnityEngine.Vector3 u, UnityEngine.Vector3 foot, float reach = 2.5f, float height = 15f) => CutLogic.Touches(tip, v, u, foot, reach, height);
 Check("drill reaches a rock beside it, not one far below", Cut(V(0, 1, 0), V(0, 0, 0), up, V(2.8f, 0, 0), 3f, 5f) && !Cut(V(0, 6, 0), V(0, 0, 0), up, V(0, 0, 0), 3f, 5f));

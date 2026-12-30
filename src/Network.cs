@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using SDModKit.Content;
 using SDModKit.Game;
 using Ships;
@@ -42,28 +43,58 @@ namespace MaterialAutomation
             return ItemCables.TryGetGroup(tracker, new EntityPartSocket(shipId, partId, socket), out ConnectionGroup group) ? group : null;
         }
 
-        /// <summary>Every inventory joined to this group. A chest joined twice is listed once.</summary>
-        public static List<Store> Stores(ConnectionGroup group, uint selfShip, ushort selfPart)
+        /// <summary>Every inventory joined directly to this group. A chest joined twice is listed once.</summary>
+        public static List<Store> Stores(ConnectionGroup group, uint selfShip, ushort selfPart) => Find(group, selfShip, selfPart, false);
+
+        /// <summary>
+        /// Every inventory along the line, nearest first. Lines run on through machines and chests,
+        /// so daisy-chained ones are all reached. A Sorter ends the line, because it decides what goes past it.
+        /// </summary>
+        public static List<Store> ChainedStores(ConnectionGroup group, uint selfShip, ushort selfPart) => Find(group, selfShip, selfPart, true);
+
+        private static List<Store> Find(ConnectionGroup start, uint selfShip, ushort selfPart, bool chained)
         {
-            var stores = new List<Store>();
+            var stores = new Dictionary<PartContext, Store>();
             ShipsServerTracker ships = GameRefs.Service<ShipsServerTracker>();
-            if (group == null || ships == null) return stores;
-            var seen = new HashSet<PartContext> { new PartContext(selfShip, selfPart) };
-            foreach (EntityPartSocket socket in group.Sockets.Keys)
+            if (start == null || ships == null) return new List<Store>();
+            var self = new PartContext(selfShip, selfPart);
+            List<PartContext> order = Chain.Follow(new[] { start },
+                // A fixed order keeps the result the same every tick.
+                group => group.Sockets.Keys.Select(socket => socket.PartContext).Distinct().Where(c => !c.Equals(self))
+                    .OrderBy(c => c.ShipId).ThenBy(c => c.PartId).ToList(),
+                context =>
+                {
+                    Store store = Read(ships, context, out StatefulPart part);
+                    if (store == null) return Enumerable.Empty<ConnectionGroup>();
+                    stores[context] = store;
+                    return chained ? GroupsOf(context, part) : Enumerable.Empty<ConnectionGroup>();
+                });
+            return order.Where(stores.ContainsKey).Select(context => stores[context]).ToList();
+        }
+
+        private static Store Read(ShipsServerTracker ships, PartContext context, out StatefulPart part)
+        {
+            part = default;
+            TrackedShipServer ship = ships.GetShip(context.ShipId);
+            if (ship == null || !ship.TryGetStatefulPart(context.PartId, out part) || !(part.State is IStoragePart storage)) return null;
+            ContentPartDef def = ContentRegistry.PartDef(part.Settings.id);
+            string asset = def != null && !def.Attached ? def.Asset : null;
+            if (asset != null && NoInventory.Contains(asset)) return null;
+            return new Store { Ship = ship, PartId = context.PartId, State = storage, Asset = asset };
+        }
+
+        /// <summary>The pipes on all of a part's sockets.</summary>
+        private static List<ConnectionGroup> GroupsOf(PartContext context, StatefulPart part)
+        {
+            var groups = new List<ConnectionGroup>();
+            if (part.Settings == null || part.Settings.part == null) return groups;
+            foreach (SocketObject socket in part.Settings.part.GetComponentsInChildren<SocketObject>(true))
             {
-                PartContext context = socket.PartContext;
-                if (!seen.Add(context)) continue;
-                TrackedShipServer ship = ships.GetShip(context.ShipId);
-                if (ship == null || !ship.TryGetStatefulPart(context.PartId, out StatefulPart part)) continue;
-                if (!(part.State is IStoragePart storage)) continue;
-                ContentPartDef def = ContentRegistry.PartDef(part.Settings.id);
-                string asset = def != null && !def.Attached ? def.Asset : null;
-                if (asset != null && NoInventory.Contains(asset)) continue;
-                stores.Add(new Store { Ship = ship, PartId = context.PartId, State = storage, Asset = asset });
+                if (socket.Type != ItemCables.Item) continue;
+                ConnectionGroup group = Group(context.ShipId, context.PartId, socket.Id);
+                if (group != null) groups.Add(group);
             }
-            // A fixed order keeps the result the same every tick.
-            stores.Sort((a, b) => a.Ship.Id != b.Ship.Id ? a.Ship.Id.CompareTo(b.Ship.Id) : a.PartId.CompareTo(b.PartId));
-            return stores;
+            return groups;
         }
 
         public static int Move(Store source, Store dest, uint itemId, int quantity)

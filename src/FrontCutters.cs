@@ -73,24 +73,32 @@ namespace MaterialAutomation
             if (gained) part.Ship.UpdatePartState(part.PartId, inventory);
         }
 
-        /// <summary>Tops up machines on the same pipes before anything goes to a chest.</summary>
+        /// <summary>
+        /// Keeps every machine along the pipes topped up. Uses what was just cut first, then what the chests hold,
+        /// so machines are still refilled when there is nothing left to cut.
+        /// </summary>
         private void FeedMachines(ContentPart part)
         {
             IStoragePart inventory = Inventory(part);
-            if (inventory == null) return;
-            List<uint> kinds = ItemLogic.Kinds(inventory);
-            if (kinds.Count == 0) return;
             var group = Network.Group(part.ShipId, part.PartId, 0) ?? Network.Group(part.ShipId, part.PartId, 1);
             var ship = GameRefs.Service<ShipsServerTracker>()?.GetShip(part.ShipId);
-            if (group == null || ship == null) return;
-            var self = new Store { Ship = ship, PartId = part.PartId, State = inventory, Asset = Asset };
-            foreach (Store machine in Network.Stores(group, part.ShipId, part.PartId))
+            if (inventory == null || group == null || ship == null) return;
+            List<Store> stores = Network.ChainedStores(group, part.ShipId, part.PartId);
+            var sources = new List<Store> { new Store { Ship = ship, PartId = part.PartId, State = inventory, Asset = Asset } };
+            sources.AddRange(stores.Where(s => s.IsChest));
+            int keep = part.Config.GetInt("keep", 10);
+            foreach (Store machine in stores)
             {
                 if (!machine.IsMachine) continue;
-                foreach (uint item in kinds)
+                foreach (uint item in Materials.Known)
                 {
-                    int need = part.Config.GetInt("keep", 10) - ItemLogic.Count(machine.State, item);
-                    if (need > 0 && ItemMove.Accepts(machine.State, item)) Network.Move(self, machine, item, need);
+                    if (!Cuts(item) || !ItemMove.Accepts(machine.State, item)) continue;
+                    int need = keep - ItemLogic.Count(machine.State, item);
+                    foreach (Store source in sources)
+                    {
+                        if (need <= 0) break;
+                        need -= Network.Move(source, machine, item, need);
+                    }
                 }
             }
         }
