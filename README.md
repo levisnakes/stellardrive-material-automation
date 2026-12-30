@@ -33,14 +33,27 @@ Item pipes work like the game's own cables: connect one pipe socket to another. 
 | Pipe Junction | Item Pipes | Joins up to four pipes. |
 | Auto-Feeder | Item Pipes | Keeps fuel and ice in machines, taken from chests on the same pipes. Pick which fuels thrusters and generators get. The best one available is used first. |
 | Sorter | Item Pipes | IN to MATCH for the materials you pick, REST for everything else. |
-| Laser Turret | Laser Mining | Attaches to any surface. Aims at rocks within 35 m that it can see and burns each one away in about a third of a second. Needs up to 3000 W and slows down with less. Pick which materials it shoots. It skips trees and Stellar Shards unless you pick them. |
+| Laser Turret | Laser Mining | Attaches to any surface. Aims at rocks within 50 m that it can see and burns each one away in about a third of a second. Needs up to 3000 W and slows down with less. A laser core makes it reach further. Pick which materials it shoots. It skips trees and Stellar Shards unless you pick them. |
+| Trash Chute | Item Pipes | Destroys what you have too much of in the chests on its pipes. You pick the materials and how many of each to keep. It does nothing until you pick something. |
 | Stock Monitor | Stock Control | Signal is 1 when a material runs low and 0 once it is full again. |
 | Kiln | Charcoal | 2 wood make 1 charcoal in 4 s. Needs no power. Leaves 20 wood in the chests unless you change it. |
 | Fuel Press | Star Fuel | 4 charcoal and 1 Stellar Shard make 4 Star Fuel in 12 s. Needs 800 W. |
-| Smelter | Steelmaking | 2 iron and 1 charcoal make 1 steel in 6 s. Needs 2000 W. |
+| Smelter | Steelmaking | 2 iron and 1 charcoal make 1 steel in 6 s. Needs 2000 W. Also makes laser cores once you have researched them. |
 | Blast Thruster | Blast Propulsion | Attaches to any surface. Built from steel. Burns only charcoal or Star Fuel. |
 
 Every part attaches to any surface: floors, walls, slopes and ceilings.
+
+## Laser cores
+
+Put a core in the Laser Turret's inventory. It stays there, and only the best core counts.
+
+| Core | Range | Power | Beam | Made in the Smelter from |
+|---|---|---|---|---|
+| None | 50 m | 3000 W | Orange | |
+| Laser Core | 75 m | 4000 W | Blue | 10 steel, 10 glass, 5 copper |
+| Star Core | 100 m | 5000 W | White | 1 Laser Core, 5 steel, 5 Stellar Shards |
+
+Research Laser Core or Star Core, then open the Smelter and pick what it should make. It keeps one in stock and makes the next when you take it, unless you change that. On a fast ship the game loads rocks a little late, so the turret may reach less far ahead of you.
 
 ## Fuels
 

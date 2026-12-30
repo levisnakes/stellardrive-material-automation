@@ -200,6 +200,23 @@ def star_fuel():
 def steel():
     bar = lambda x, y, z, a: at(rot(loft([[(p,q,r) for p, r in outline(w,d,.015,1)] for q, w, d in ((0,.17,.42),(.015,.19,.44),(.085,.14,.38),(.095,.12,.36))]), y=a), x, y, z)
     return dict(mid=[bar(-.115,0,0,0), bar(.115,0,0,0)], light=[bar(0,.096,0,90)])
+def laser_core():
+    """A blue lens held between two dark caps by three struts."""
+    cap = lambda y: lathe([(0,y),(.13,y),(.15,y+.02),(.15,y+.05),(.13,y+.07),(0,y+.07)], 16)
+    strut = [tube([(.125*math.cos(a),.05,.125*math.sin(a)),(.125*math.cos(a),.37,.125*math.sin(a))], .016) for a in np.arange(3)*2*math.pi/3]
+    return dict(dark=[cap(0), cap(.35)], light=strut, blue=[lathe([(0,.075),(.05,.08),(.095,.15),(.105,.21),(.095,.27),(.05,.34),(0,.345)], 12)])
+def star_core():
+    """A bright crystal in a yellow cage."""
+    ring = lambda y, r: lathe([(r-.03,y),(r,y),(r,y+.035),(r-.03,y+.035)], 18, True)
+    strut = [tube([(.12*math.cos(a),.05,.12*math.sin(a)),(.175*math.cos(a),.22,.175*math.sin(a)),(.12*math.cos(a),.41,.12*math.sin(a))], .015) for a in np.arange(4)*math.pi/2]
+    cap = lambda y: lathe([(0,y),(.11,y),(.13,y+.02),(.13,y+.05),(.11,y+.07),(0,y+.07)], 16)
+    return dict(dark=[cap(0), cap(.39)], yellow=strut+[ring(.205,.19)], light=[lathe([(0,.075),(.12,.23),(0,.385)], 6)], blue=[lathe([(.10,.075),(.12,.075),(.12,.09),(.10,.09)], 16, True)])
+def trash_chute():
+    """An open bin on the usual cabinet, with a lid standing up behind it."""
+    wall = lambda c, s: box(c, s, .02, .015)
+    return merge(cabinet(), dict(light=[port(0,.14,.27,0,.15)], mid=[wall((s*.23,.52,0),(.05,.26,.44)) for s in (1,-1)]+[wall((0,.52,s*.195),(.46,.26,.05)) for s in (1,-1)],
+        dark=[wall((0,.42,0),(.42,.03,.36))], yellow=[wall((s*.23,.655,0),(.07,.03,.46)) for s in (1,-1)]+[wall((0,.655,s*.195),(.46,.03,.07)) for s in (1,-1)],
+        orange=[at(rot(wall((0,.17,0),(.46,.34,.035)), x=-12), 0,.66,-.215)]+[box((s*.265,.21,0),(.02,.16,.26),.01,.008) for s in (1,-1)]))
 COLOURS = dict(light=LIGHT, dark=DARK, mid=MID, blue=BLUE, yellow=YELLOW, green=GREEN, orange=ORANGE, brown=BROWN)
 
 # ---- writing ----

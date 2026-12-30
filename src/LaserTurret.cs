@@ -11,6 +11,7 @@ using Ships.Interface.Model.Parts.Common;
 using Ships.Interface.Model.Parts.StateTypes;
 using Ships;
 using Ships.Services;
+using Planets.Terrain.Meshes.Colliders;
 using Planets.Objects;
 using UnityEngine;
 
@@ -25,6 +26,7 @@ namespace MaterialAutomation
         public float Burn;
         public bool Firing;
         public float Distance;
+        public Core Core = Core.None;
         public float NextSearch;
         public float NextSend;
         public bool Resting = true;
@@ -35,16 +37,16 @@ namespace MaterialAutomation
     {
         /// <summary>The name from before it was a turret, kept so Auto Miners already placed in a world become turrets.</summary>
         public const string PartAsset = "MAAutoMiner";
-        public const float Watts = 3000f;
         public const byte PowerSocket = 1;
-        public const float Range = 35f;
+        /// <summary>Within this distance the ground is always loaded.</summary>
+        private const float SurelyLoaded = 35f;
         public const float SecondsToBurn = 0.35f;
         public const float DegreesPerSecond = 240f;
         /// <summary>The gun's hinge and the end of its barrel, measured from the part.</summary>
         public static readonly Vector3 Hinge = new Vector3(0f, 0.72f, 0f);
         public const float Muzzle = 0.95f;
 
-        private static readonly RaycastHit[] Hits = new RaycastHit[32];
+        private static readonly RaycastHit[] Hits = new RaycastHit[64];
         private static int _solid;
 
         internal static bool Wanted(ContentPart part, uint item)
@@ -53,14 +55,16 @@ namespace MaterialAutomation
         public override void ServerTick(ContentPart part, float deltaTime)
         {
             Memory memory = Machines.Of(part);
-            TurretState turret = memory.Turret ?? (memory.Turret = new TurretState());
+            TurretState turret = memory.Turret ?? (memory.Turret = new TurretState { Core = Core.In(Inventory(part)) });
             float power = memory.Working ? PowerShare(part, PowerSocket) : 0f;
 
             string status = Step(part, memory, turret, power, deltaTime);
             TurretLink.Send(part, turret, deltaTime);
             if (!Every(part, memory, deltaTime, 0.5f)) return;
             memory.Status = status;
-            PushOut(part, PartAsset, 20);
+            turret.Core = Core.In(Inventory(part));
+            Reach.Ask(part.ShipId, turret.Core.Range);
+            PushOut(part, PartAsset, 20, item => !Core.Is(item));
         }
 
         private static string Step(ContentPart part, Memory memory, TurretState turret, float power, float deltaTime)
@@ -73,7 +77,7 @@ namespace MaterialAutomation
             // Positions are only true in the space they were read in.
             if (turret.Target.HasValue && turret.Space != part.Ship.PhysicsState.SpaceId) Drop(turret);
             TurretAim wanted = default;
-            if (turret.Target.HasValue && !CanShoot(part, turret.Target.Value, out wanted, out turret.Distance)) Drop(turret);
+            if (turret.Target.HasValue && !CanShoot(part, turret.Core.Range, turret.Target.Value, out wanted, out turret.Distance)) Drop(turret);
             if (!turret.Target.HasValue)
             {
                 turret.NextSearch -= deltaTime;
@@ -113,15 +117,15 @@ namespace MaterialAutomation
             aim = default;
             IStoragePart inventory = Inventory(part);
             if (inventory == null) return "";
-            List<Rock> rocks = Ground.Rocks(part, Range).Where(r => r.Object != null && Wanted(part, r.ItemId)).ToList();
+            List<Rock> rocks = Ground.Rocks(part, turret.Core.Range).Where(r => r.Object != null && Wanted(part, r.ItemId)).ToList();
             if (rocks.Count == 0) return "No rocks in range";
             rocks.RemoveAll(r => !ItemLogic.HasRoom(inventory, r.ItemId, r.Object.dropRate.amountMax, ItemMove.MaxStack(r.ItemId)));
             if (rocks.Count == 0) return "Full";
             float best = float.MaxValue;
             // The nearest rocks are enough to choose from and keep the search cheap.
-            foreach (Rock rock in rocks.Take(24))
+            foreach (Rock rock in rocks.Take(turret.Core.Looks))
             {
-                if (!CanShoot(part, rock, out TurretAim to, out float distance)) continue;
+                if (!CanShoot(part, turret.Core.Range, rock, out TurretAim to, out float distance)) continue;
                 float turn = turret.Aim.TurnTo(to);
                 if (turn >= best) continue;
                 best = turn;
@@ -144,7 +148,7 @@ namespace MaterialAutomation
         }
 
         /// <summary>True when the gun can turn far enough and nothing solid is in the way.</summary>
-        private static bool CanShoot(ContentPart part, Rock rock, out TurretAim aim, out float distance)
+        private static bool CanShoot(ContentPart part, float range, Rock rock, out TurretAim aim, out float distance)
         {
             aim = default;
             distance = 0f;
@@ -154,7 +158,7 @@ namespace MaterialAutomation
             Vector3 centre = Ground.Middle(rock);
             Vector3 local = Quaternion.Inverse(rotation) * (centre - hinge);
             distance = local.magnitude;
-            if (distance > Range + 5f || distance <= Muzzle || !TurretAim.TryAt(local.x, local.y, local.z, out aim)) return false;
+            if (distance > range + 5f || distance <= Muzzle || !TurretAim.TryAt(local.x, local.y, local.z, out aim)) return false;
 
             var scenes = GameRefs.Service<ISceneServerProvider>();
             if (scenes == null || !scenes.TryGetPhysicsScene(part.Ship.PhysicsState.SpaceId, out PhysicsScene scene)) return true;
@@ -173,13 +177,29 @@ namespace MaterialAutomation
                 blockedAt = Mathf.Min(blockedAt, Hits[i].distance);
             }
             distance = rockAt;
+            if (rockAt > SurelyLoaded && !GroundLoaded(part, scene, centre)) return false;
             // Rocks sit a little way into the ground, so ground right beside the rock is not in the way.
             return blockedAt >= rockAt - 0.75f;
+        }
+
+        /// <summary>
+        /// False when the ground at a far rock is not there yet. The game loads ground outwards from the ship, so when
+        /// it is there, any hill in between is too.
+        /// </summary>
+        private static bool GroundLoaded(ContentPart part, PhysicsScene scene, Vector3 rock)
+        {
+            Vector3 up = Ground.Up(part);
+            if (up == Vector3.zero) return true;
+            int count = scene.Raycast(rock + up * 30f, -up, Hits, 60f, Physics.AllLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++) if (Hits[i].collider.GetComponentInParent<PlanetMeshColliderChunk>() != null) return true;
+            return false;
         }
 
         public override void DescribeConfig(ContentPart part, List<ConfigRow> rows)
         {
             AddStatus(part, rows);
+            Core core = Core.In(part.Part?.State as IStoragePart);
+            rows.Add(new ConfigRow { Label = "Core", Value = (core == Core.None ? "None" : Materials.Name(core.Id)) + ", range " + core.Range + " m" });
             rows.Add(new ConfigRow { Section = "Shoot these" });
             rows.Add(Picker(Materials.Mined, id => Wanted(part, id), id =>
             {

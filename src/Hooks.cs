@@ -32,9 +32,9 @@ namespace MaterialAutomation
             {
                 if (part.Def == null) continue;
                 bool turret = part.Def.Asset == LaserTurret.PartAsset;
-                float watts = turret ? LaserTurret.Watts : Recipe.Of(part.Def.Asset)?.Watts ?? 0f;
-                if (watts <= 0f) continue;
                 if (!Machines.TryGet(part.ShipId, part.PartId, out Memory memory) || !memory.Working) continue;
+                float watts = turret ? memory.Turret?.Core.Watts ?? 0f : Recipe.Of(part.Def.Asset)?.Watts ?? 0f;
+                if (watts <= 0f) continue;
                 if (power == null) power = GameRefs.Service<PowerServerTracker>();
                 if (power != null && power.TryGetGroupFromSocket(new EntityPartSocket(part.ShipId, part.PartId, turret ? LaserTurret.PowerSocket : Processor.PowerSocket), out PowerGroupServerState state))
                     state.TotalPowerNeeded += watts * deltaTime;

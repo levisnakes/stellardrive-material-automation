@@ -21,20 +21,22 @@ namespace MaterialAutomation
         public ushort PartId;
         public IStoragePart State;
         public string Asset;
+        /// <summary>What it is set to make, or null when it makes nothing.</summary>
+        public Recipe Recipe;
 
         public bool IsProducer => Asset == ShipDrill.PartAsset || Asset == ShipSaw.PartAsset || Asset == LaserTurret.PartAsset;
         public bool IsMachine => ItemMove.IsMachine(State);
         /// <summary>Items may be put here for keeping.</summary>
-        public bool IsChest => State is StorageState && !IsProducer && Recipe.Of(Asset) == null;
-        /// <summary>This item may be taken from here. A processing machine only gives away what it has made.</summary>
-        public bool CanTake(uint item) => State is StorageState && (!(Recipe.Of(Asset) is Recipe recipe) || recipe.Output == item);
+        public bool IsChest => State is StorageState && !IsProducer && MaterialAutomation.Recipe.Of(Asset) == null;
+        /// <summary>This item may be taken from here. A processing machine only gives away what it has made, and a turret keeps its core.</summary>
+        public bool CanTake(uint item) => State is StorageState && (Recipe == null || Recipe.Output == item) && !(IsProducer && Core.Is(item));
 
         public void Save() => Ship.UpdatePartState(PartId, State);
     }
 
     internal static class Network
     {
-        private static readonly HashSet<string> NoInventory = new HashSet<string> { "MAFeeder", "MASorter", "MAStockMonitor" };
+        private static readonly HashSet<string> NoInventory = new HashSet<string> { "MAFeeder", "MASorter", "MAStockMonitor", "MATrashChute" };
 
         public static ConnectionGroup Group(uint shipId, ushort partId, byte socket)
         {
@@ -85,7 +87,8 @@ namespace MaterialAutomation
             ContentPartDef def = ContentRegistry.PartDef(part.Settings.id);
             string asset = def != null && !def.Attached ? def.Asset : null;
             if (asset != null && NoInventory.Contains(asset)) { skipped?.Invoke(asset); return null; }
-            return new Store { Ship = ship, PartId = context.PartId, State = storage, Asset = asset };
+            Recipe making = Recipe.Of(asset) == null ? null : Recipe.Chosen(asset, (uint)PartData.For(context.ShipId, context.PartId, def).GetInt("make", 0));
+            return new Store { Ship = ship, PartId = context.PartId, State = storage, Asset = asset, Recipe = making };
         }
 
         /// <summary>The pipes on all of a part's sockets.</summary>
@@ -138,7 +141,7 @@ namespace MaterialAutomation
         /// <summary>Materials that come out of the ground.</summary>
         public static readonly uint[] Mined = { Wood, Iron, Copper, Aluminum, Glass, Ice, Shard };
         /// <summary>Solid materials offered in the menus.</summary>
-        public static readonly uint[] Known = Mined.Concat(new[] { Fuel.Charcoal, Fuel.StarFuel, Recipe.Steel }).ToArray();
+        public static readonly uint[] Known = Mined.Concat(new[] { Fuel.Charcoal, Fuel.StarFuel, Recipe.Steel, Core.Laser, Core.Star }).ToArray();
 
         public static string Name(uint id) => ItemCatalog.NameOf(id) ?? ("Item " + id);
     }

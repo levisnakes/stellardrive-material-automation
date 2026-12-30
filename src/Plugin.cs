@@ -10,7 +10,7 @@ using Ships.Interface.Settings;
 using SDModKit.Configuration;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(MaterialAutomation.Plugin), "Material Automation", "0.7.2", "levisnakes", "https://github.com/levisnakes/stellardrive-material-automation")]
+[assembly: MelonInfo(typeof(MaterialAutomation.Plugin), "Material Automation", "0.8.0", "levisnakes", "https://github.com/levisnakes/stellardrive-material-automation")]
 [assembly: MelonGame("CuriousOwlGames", "StellarDrive")]
 [assembly: MelonAdditionalDependencies("SDModKit")]
 
@@ -31,9 +31,10 @@ namespace MaterialAutomation
             ContentRegistry.Behaviour("ma_sorter", () => new Sorter());
             ContentRegistry.Behaviour("ma_monitor", () => new StockMonitor());
             ContentRegistry.Behaviour("ma_saw", () => new ShipSaw());
-            ContentRegistry.Behaviour("ma_kiln", () => new Processor(Recipe.Kiln));
-            ContentRegistry.Behaviour("ma_press", () => new Processor(Recipe.Press));
-            ContentRegistry.Behaviour("ma_smelter", () => new Processor(Recipe.Smelter));
+            ContentRegistry.Behaviour("ma_trash", () => new TrashChute());
+            ContentRegistry.Behaviour("ma_kiln", () => new Processor(Recipe.Kiln.Asset));
+            ContentRegistry.Behaviour("ma_press", () => new Processor(Recipe.Press.Asset));
+            ContentRegistry.Behaviour("ma_smelter", () => new Processor(Recipe.Smelter.Asset));
             ContentPack pack = ContentRegistry.LoadEmbedded(typeof(Plugin).Assembly, "MaterialAutomation.pack.json");
             ModKit.Register(new AutomationMod(), ConfigFile.For(Guid));
             if (pack == null) Log.Error("The parts file did not load, so no parts were added.");
@@ -60,6 +61,7 @@ namespace MaterialAutomation
         {
             Machines.Clear();
             TurretLink.Clear();
+            Reach.Clear();
             Burners.Clear();
         }
     }
@@ -89,8 +91,8 @@ namespace MaterialAutomation
             }
         }
 
-        private static readonly string[] Parts = { ShipDrill.PartAsset, ShipSaw.PartAsset, LaserTurret.PartAsset, "MAPipeJunction", "MAFeeder", "MASorter", "MAStockMonitor", "MAKiln", "MAFuelPress", "MASmelter", Burners.BlastAsset };
-        private static readonly uint[] Items = { Fuel.Charcoal, Fuel.StarFuel, Recipe.Steel };
+        private static readonly string[] Parts = { ShipDrill.PartAsset, ShipSaw.PartAsset, LaserTurret.PartAsset, "MAPipeJunction", "MAFeeder", "MASorter", "MAStockMonitor", "MATrashChute", "MAKiln", "MAFuelPress", "MASmelter", Burners.BlastAsset };
+        private static readonly uint[] Items = { Fuel.Charcoal, Fuel.StarFuel, Recipe.Steel, Core.Laser, Core.Star };
         private static Texture2D _ink;
 
         /// <summary>Gives the mod's models the inked texture the game's own parts have, and makes the moving pieces spin.</summary>

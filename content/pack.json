@@ -1,7 +1,7 @@
 {
  "id": "stellardrive.materialautomation",
  "name": "Material Automation",
- "version": "0.7.2",
+ "version": "0.8.0",
  "attach": [
   {
    "id": "ma_pipe_sockets",
@@ -16,6 +16,7 @@
     "MAFeeder",
     "MASorter",
     "MAStockMonitor",
+    "MATrashChute",
     "MAShipSaw",
     "MAKiln",
     "MAFuelPress",
@@ -158,6 +159,152 @@
        0.9,
        0.9,
        0.9
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 27113,
+   "name": "Laser Core",
+   "mass": 1,
+   "maxStack": 20,
+   "model": {
+    "meshes": [
+     {
+      "resource": "ma_laser_core_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_laser_core_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_laser_core_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 27114,
+   "name": "Star Core",
+   "mass": 1,
+   "maxStack": 20,
+   "model": {
+    "meshes": [
+     {
+      "resource": "ma_star_core_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_star_core_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_star_core_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_star_core_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
       ]
      }
     ]
@@ -363,7 +510,7 @@
    "id": 27101,
    "asset": "MAAutoMiner",
    "label": "Laser Turret",
-   "description": "Attach to any surface. Uses power to aim at rocks it can see and burn them away in a moment. Pick which materials it shoots.",
+   "description": "Attach to any surface. Uses power to aim at rocks it can see and burn them away in a moment. Pick which materials it shoots. Reaches 50 m. Put a Laser Core or Star Core in it to reach further.",
    "donor": "StorageChest",
    "state": "StorageState",
    "menu": "config",
@@ -1844,7 +1991,7 @@
    "id": 27109,
    "asset": "MASmelter",
    "label": "Smelter",
-   "description": "Uses power to smelt iron and charcoal into steel.",
+   "description": "Uses power to smelt iron and charcoal into steel. Also makes laser cores once they are researched.",
    "donor": "StorageChest",
    "state": "StorageState",
    "menu": "config",
@@ -2023,6 +2170,153 @@
     "112": 15
    },
    "behaviour": "ma_smelter"
+  },
+  {
+   "id": 27111,
+   "asset": "MATrashChute",
+   "label": "Trash Chute",
+   "description": "Destroys what you have too much of in the chests on its pipes. Pick the materials and how many to keep. They are gone for good.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "panel",
+   "buildTab": "Automation",
+   "buildRow": 1,
+   "mass": 20,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.5,
+     0
+    ],
+    "size": [
+     0.56,
+     1.0,
+     0.5
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_trash_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_trash_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_trash_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_trash_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_trash_orange.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.54,
+       0.24
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0,
+      0.14,
+      -0.28
+     ],
+     "relayed": true
+    },
+    {
+     "id": 1,
+     "type": "item",
+     "position": [
+      0,
+      0.14,
+      0.28
+     ],
+     "relayed": true
+    }
+   ],
+   "cost": {
+    "101": 8
+   },
+   "behaviour": "ma_trash"
   },
   {
    "id": 27110,
@@ -2222,7 +2516,8 @@
    "parts": [
     "MAPipeJunction",
     "MAFeeder",
-    "MASorter"
+    "MASorter",
+    "MATrashChute"
    ],
    "cost": {
     "101": 20,
@@ -2338,6 +2633,44 @@
     "101": 60,
     "112": 40,
     "102": 20
+   }
+  },
+  {
+   "id": 27107,
+   "name": "Laser Core",
+   "position": [
+    5,
+    1
+   ],
+   "requires": [
+    27105
+   ],
+   "parts": [
+    "MASmelter"
+   ],
+   "cost": {
+    "101": 40,
+    "112": 30,
+    "102": 30
+   }
+  },
+  {
+   "id": 27108,
+   "name": "Star Core",
+   "position": [
+    6,
+    1
+   ],
+   "requires": [
+    27107
+   ],
+   "parts": [
+    "MASmelter"
+   ],
+   "cost": {
+    "101": 60,
+    "112": 40,
+    "103": 5
    }
   }
  ]

@@ -18,6 +18,7 @@ namespace MaterialAutomation
     {
         public float Timer;
         public float Progress;
+        public uint Making;
         public bool Full;
         public bool Working;
         public bool On;
@@ -93,7 +94,8 @@ namespace MaterialAutomation
             int[] steps = { -10, -1, 1, 10 };
             return new ConfigRow
             {
-                Label = label,
+                // Menus beside an inventory leave out the value of a row that has buttons, so there it goes in the label.
+                Label = part.Def != null && part.Def.Menu == "config" ? label + ": " + part.Config.GetInt(key, fallback) : label,
                 Value = part.Config.GetInt(key, fallback).ToString(),
                 Choices = new[] { "-10", "-1", "+1", "+10" },
                 OnChoose = i => part.Config.Set(key, Mathf.Clamp(part.Config.GetInt(key, fallback) + steps[i], min, max))
@@ -116,14 +118,14 @@ namespace MaterialAutomation
         }
 
         /// <summary>Pushes a machine's finished items into the chests on its pipes.</summary>
-        protected static void PushOut(ContentPart part, string asset, int perItem, uint only = 0)
+        protected static void PushOut(ContentPart part, string asset, int perItem, Func<uint, bool> which = null)
         {
             var group = Network.Group(part.ShipId, part.PartId, 0);
             if (group == null) group = Network.Group(part.ShipId, part.PartId, 1);
             IStoragePart inventory = Inventory(part);
             if (group == null || inventory == null) return;
             List<uint> kinds = ItemLogic.Kinds(inventory);
-            if (only != 0) kinds.RemoveAll(k => k != only);
+            if (which != null) kinds.RemoveAll(k => !which(k));
             if (kinds.Count == 0) return;
             List<Store> stores = Network.ChainedStores(group, part.ShipId, part.PartId);
             var ship = GameRefs.Service<Ships.Services.ShipsServerTracker>()?.GetShip(part.ShipId);
@@ -271,6 +273,54 @@ namespace MaterialAutomation
                 Materials.Name((uint)part.Config.GetInt("item", (int)Materials.Wood))));
             rows.Add(Number(part, "Signal on below", "low", 20, 1, 1000));
             rows.Add(Number(part, "Signal off at", "high", 100, 1, 1000));
+        }
+    }
+
+    /// <summary>Destroys what there is too much of in the chests on its pipes. Does nothing until the player picks something.</summary>
+    public sealed class TrashChute : Machine
+    {
+        private const int PerStep = 20;
+
+        public override void ServerTick(ContentPart part, float deltaTime)
+        {
+            Memory memory = Machines.Of(part);
+            if (!Every(part, memory, deltaTime, 0.5f)) return;
+            memory.Working = false;
+            List<uint> chosen = part.Config.GetIds("trash");
+            if (chosen.Count == 0) { memory.Status = "Nothing picked to throw out"; return; }
+            var group = Network.Group(part.ShipId, part.PartId, 0) ?? Network.Group(part.ShipId, part.PartId, 1);
+            List<Store> chests = Network.ChainedStores(group, part.ShipId, part.PartId).Where(s => s.IsChest).ToList();
+            if (chests.Count == 0) { memory.Status = "No chest connected"; return; }
+            int keep = Math.Max(0, part.Config.GetInt("keep", 100));
+            foreach (uint item in chosen)
+            {
+                int extra = ItemLogic.Extra(chests.Sum(c => ItemLogic.Count(c.State, item)), keep, PerStep);
+                // The furthest chest first, so the ones close by stay stocked.
+                for (int i = chests.Count - 1; i >= 0 && extra > 0; i--)
+                {
+                    IStoragePart state = chests[i].State;
+                    int gone = ItemLogic.Remove(ref state, item, extra);
+                    if (gone == 0) continue;
+                    chests[i].State = state;
+                    chests[i].Save();
+                    extra -= gone;
+                    memory.Working = true;
+                }
+            }
+            memory.Status = memory.Working ? "Throwing out" : "Nothing over the limit";
+        }
+
+        public override void DescribeConfig(ContentPart part, List<ConfigRow> rows)
+        {
+            AddStatus(part, rows);
+            rows.Add(new ConfigRow { Section = "Destroy these for good" });
+            rows.Add(Picker(Materials.Known, id => part.Config.GetIds("trash").Contains(id), id =>
+            {
+                List<uint> chosen = part.Config.GetIds("trash");
+                if (!chosen.Remove(id)) chosen.Add(id);
+                part.Config.SetIds("trash", chosen);
+            }, "Materials"));
+            rows.Add(Number(part, "Keep this many of each", "keep", 100, 0, 1000));
         }
     }
 }

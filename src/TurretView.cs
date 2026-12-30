@@ -7,6 +7,10 @@ using FishNet.Serializing;
 using FishNet.Transporting;
 using SDModKit.Content;
 using SDModKit.Game;
+using Ships.Interface.Model.Parts;
+using Ships.Interface.Model.Parts.Common;
+using Ships.Interface.Model.Parts.State;
+using Ships.Interface.Model.Parts.StateTypes;
 using Ships.Parts.Common;
 using Ships.Parts.Common.Model;
 using Ships.Parts.Common.Utils;
@@ -111,6 +115,14 @@ namespace MaterialAutomation
             return _placed && TurretLink.TryGet(_context.Part.ShipId, _context.Part.PartId, out view);
         }
 
+        /// <summary>The core in the turret. Joined players read it from the inventory, which the game shares with everyone.</summary>
+        internal Core Core()
+        {
+            if (GameRefs.IsServer) return Machines.TryGet(_context.Part.ShipId, _context.Part.PartId, out Memory memory) && memory.Turret != null ? memory.Turret.Core : MaterialAutomation.Core.None;
+            return _context.ShipStateRead != null && _context.ShipStateRead.TryGetStatefulPart(_context.Part.PartId, out StatefulPart part)
+                ? MaterialAutomation.Core.In(part.State as IStoragePart) : MaterialAutomation.Core.None;
+        }
+
         private void Update()
         {
             if (!TryView(out TurretLink.View view)) return;
@@ -123,7 +135,10 @@ namespace MaterialAutomation
     /// <summary>The beam, its glow where it lands, and its sound.</summary>
     public sealed class TurretBeam : MonoBehaviour
     {
-        private static readonly Color Glow = new Color(1f, 0.45f, 0.2f);
+        private static readonly Color Glow = new Color(1f, 0.45f, 0.2f), BlueGlow = new Color(0.25f, 0.6f, 1f), WhiteGlow = new Color(0.9f, 0.95f, 1f);
+        /// <summary>The game's name for the colour of its laser material.</summary>
+        private const string BeamColour = "Color_bf5473cc1058405c9c4527f79a647fc4";
+        private static readonly Dictionary<uint, Material> Beams = new Dictionary<uint, Material>();
         private TurretPiece _piece;
         private LineRenderer _line;
         private Light _light;
@@ -173,13 +188,29 @@ namespace MaterialAutomation
         private void Switch(bool on)
         {
             _on = on;
-            if (on && _line.sharedMaterial == null) _line.sharedMaterial = ContentAssets.Material("LaserMat") ?? ContentAssets.Material("RecyclerToolVfxBeamParticle");
+            if (on)
+            {
+                uint core = _piece.Core().Id;
+                _line.sharedMaterial = Beam(core);
+                _light.color = core == Core.Star ? WhiteGlow : core == Core.Laser ? BlueGlow : Glow;
+            }
             _line.enabled = on && _line.sharedMaterial != null;
             _light.enabled = on;
             IAudioPlayer audio = GameRefs.Service<IAudioPlayer>();
             if (audio == null) return;
             if (on) audio.PlayAudioEvent3D("event:/Tools/MiningLaser", gameObject);
             else audio.StopAudioEvent3D("event:/Tools/MiningLaser", gameObject);
+        }
+
+        /// <summary>Orange like the mining tool without a core, blue with a Laser Core, white with a Star Core.</summary>
+        private static Material Beam(uint core)
+        {
+            if (Beams.TryGetValue(core, out Material made) && made != null) return made;
+            Material plain = ContentAssets.Material("LaserMat") ?? ContentAssets.Material("RecyclerToolVfxBeamParticle");
+            if (core == 0 || plain == null || !plain.HasProperty(BeamColour)) return plain;
+            made = new Material(plain) { hideFlags = HideFlags.DontUnloadUnusedAsset };
+            made.SetColor(BeamColour, core == Core.Star ? new Color(26f, 28f, 32f) : new Color(3.7f, 15f, 36f));
+            return Beams[core] = made;
         }
 
         private void OnDisable()

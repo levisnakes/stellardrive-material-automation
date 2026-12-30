@@ -30,16 +30,16 @@ blast = part(27110, "MABlastThruster", "Blast Thruster", "Attach to any surface.
      [sock(0,"signal",[.48,.12,.12]), sock(1,"signal",[-.48,.12,.12]), sock(2,"item",[.48,.12,-.12],None,True), sock(3,"item",[-.48,.12,-.12],None,True)],
      {"27112":20,"112":10}, 0, 120, "WoodThrusterState", "WoodThruster")
 blast["visual"]["clearDonor"] = False
-pack = dict(id="stellardrive.materialautomation", name="Material Automation", version="0.7.2",
+pack = dict(id="stellardrive.materialautomation", name="Material Automation", version="0.8.0",
  attach=[dict(id="ma_pipe_sockets", menu="auto", socket=dict(type="item", face="front"),
-     exclude=["MAWoodDrill","MAAutoMiner","MAFeeder","MASorter","MAStockMonitor","MAShipSaw","MAKiln","MAFuelPress","MASmelter","MABlastThruster"])],
- items=[item(27110, "Charcoal", M.charcoal), item(27111, "Star Fuel", M.star_fuel), item(27112, "Steel", M.steel)],
+     exclude=["MAWoodDrill","MAAutoMiner","MAFeeder","MASorter","MAStockMonitor","MATrashChute","MAShipSaw","MAKiln","MAFuelPress","MASmelter","MABlastThruster"])],
+ items=[item(27110, "Charcoal", M.charcoal), item(27111, "Star Fuel", M.star_fuel), item(27112, "Steel", M.steel), item(27113, "Laser Core", M.laser_core), item(27114, "Star Core", M.star_core)],
  parts=[
   part(27100, "MAWoodDrill", "Ship Drill", "Attach to a wall at the front of your ship. The drill points straight out from the wall. Breaks rocks in its path and sends the materials through its pipes.", "ma_drill", "config",
      [.94,.82,.92], drill,
      [sock(0,"item",[.48,.14,0],None,True), sock(1,"item",[-.48,.14,0],None,True)],
      {"110":20,"101":5}, 0, 40),
-  part(27101, "MAAutoMiner", "Laser Turret", "Attach to any surface. Uses power to aim at rocks it can see and burn them away in a moment. Pick which materials it shoots.", "ma_miner", "config",
+  part(27101, "MAAutoMiner", "Laser Turret", "Attach to any surface. Uses power to aim at rocks it can see and burn them away in a moment. Pick which materials it shoots. Reaches 50 m. Put a Laser Core or Star Core in it to reach further.", "ma_miner", "config",
      [.94,.95,.94], turret,
      [sock(0,"item",[0,.13,-.48]), sock(1,"power",[.48,.13,0]), sock(2,"signal",[-.48,.13,0])],
      {"101":40,"112":30,"102":20}, 0, 80),
@@ -67,16 +67,23 @@ pack = dict(id="stellardrive.materialautomation", name="Material Automation", ve
      [.94,1.07,.90], kiln, [s for s in works(.48,.46,False) if s], {"101":15,"102":5}, 1, 60),
   part(27108, "MAFuelPress", "Fuel Press", "Uses power to press charcoal and a Stellar Shard into Star Fuel, the strongest fuel.", "ma_press", "config",
      [.86,1.27,.70], press, works(.44,.36), {"101":20,"112":15,"102":5}, 1, 80),
-  part(27109, "MASmelter", "Smelter", "Uses power to smelt iron and charcoal into steel.", "ma_smelter", "config",
+  part(27109, "MASmelter", "Smelter", "Uses power to smelt iron and charcoal into steel. Also makes laser cores once they are researched.", "ma_smelter", "config",
      [.94,1.0,.80], smelter, works(.48,.41), {"101":30,"112":15}, 1, 100),
+  part(27111, "MATrashChute", "Trash Chute", "Destroys what you have too much of in the chests on its pipes. Pick the materials and how many to keep. They are gone for good.", "ma_trash", "panel",
+     [.56,1.0,.5], M.meshes("trash", M.trash_chute),
+     [sock(0,"item",[0,.14,-.28],None,True), sock(1,"item",[0,.14,.28],None,True)],
+     {"101":8}, 1),
   blast],
  research=[
-  dict(id=27100, name="Item Pipes", position=[2,0], requires=[17], parts=["MAPipeJunction","MAFeeder","MASorter"], cost={"101":20,"112":10}),
+  dict(id=27100, name="Item Pipes", position=[2,0], requires=[17], parts=["MAPipeJunction","MAFeeder","MASorter","MATrashChute"], cost={"101":20,"112":10}),
   dict(id=27101, name="Laser Mining", position=[2,2], requires=[2], parts=["MAAutoMiner"], cost={"101":40,"112":20,"102":10}),
   dict(id=27102, name="Stock Control", position=[3,0], requires=[27100], parts=["MAStockMonitor"], cost={"101":15,"112":15}),
   dict(id=27103, name="Charcoal", position=[3,1], requires=[27100], parts=["MAKiln"], cost={"110":40,"101":15}),
   dict(id=27104, name="Star Fuel", position=[4,1], requires=[27103], parts=["MAFuelPress"], cost={"101":25,"112":20,"103":2}),
   dict(id=27105, name="Steelmaking", position=[4,0], requires=[27103], parts=["MASmelter"], cost={"101":60,"112":20}),
-  dict(id=27106, name="Blast Propulsion", position=[5,0], requires=[27105], parts=["MABlastThruster"], cost={"101":60,"112":40,"102":20})])
+  dict(id=27106, name="Blast Propulsion", position=[5,0], requires=[27105], parts=["MABlastThruster"], cost={"101":60,"112":40,"102":20}),
+  # The research screen lists parts only, so these show the machine that makes the core.
+  dict(id=27107, name="Laser Core", position=[5,1], requires=[27105], parts=["MASmelter"], cost={"101":40,"112":30,"102":30}),
+  dict(id=27108, name="Star Core", position=[6,1], requires=[27107], parts=["MASmelter"], cost={"101":60,"112":40,"103":5})])
 out = pathlib.Path(__file__).resolve().parent.parent/"content/pack.json"
 out.write_text(json.dumps(pack, indent=1)); print("parts", len(pack["parts"]))

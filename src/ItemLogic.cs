@@ -94,6 +94,9 @@ namespace MaterialAutomation
             return kinds;
         }
 
+        /// <summary>How many to throw out now, so that keep are always left.</summary>
+        public static int Extra(int stock, int keep, int atOnce) => Math.Max(0, Math.Min(stock - Math.Max(0, keep), atOnce));
+
         /// <summary>Turns on below low, off at high, and otherwise keeps its last answer.</summary>
         public static bool Refill(bool wasOn, int stock, int low, int high)
         {
