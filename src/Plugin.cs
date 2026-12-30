@@ -66,6 +66,7 @@ namespace MaterialAutomation
 
     internal static class PartSetup
     {
+        public static bool IsOurs(string asset) => Parts.Contains(asset);
         public static bool IsOurs(ushort part) => Parts.Any(asset => ContentRegistry.PartByAsset(asset)?.id == part);
 
         /// <summary>The drill and saw come with the game's own Starting Parts, so they need no research.</summary>
