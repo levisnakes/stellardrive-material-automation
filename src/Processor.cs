@@ -53,10 +53,10 @@ namespace MaterialAutomation
                 }
             }
             if (recipe.Fluids.Length > 0) Tanks.Drain(part, memory, recipe, _kind, deltaTime);
-            memory.Level = memory.Working ? Mathf.Clamp01(memory.Progress) : 0f;
+            memory.Level = memory.Working ? power : 0f;
             if (!Every(part, memory, deltaTime, 0.5f)) return;
             bool wasWorking = memory.Working;
-            Tanks.Save(part, memory);
+            Tanks.Save(part.Config, memory);
             memory.Working = Plan(part, memory, recipe);
             part.Config.Set("got", Mathf.RoundToInt(memory.Watts * power));
             part.Config.Set("done", memory.Working ? Mathf.RoundToInt(memory.Progress * 100f) : 0);
@@ -204,11 +204,11 @@ namespace MaterialAutomation
         }
 
         /// <summary>Written back every time, because a menu a joined player had open sends old numbers along.</summary>
-        public static void Save(ContentPart part, Memory memory)
+        public static void Save(PartConfig config, Memory memory)
         {
             if (memory.Tanks == null) return;
             for (int i = 0; i < 2; i++)
-                if (memory.Tanks[i] > 0f || part.Config.Has("tank" + i)) part.Config.Set("tank" + i, memory.Tanks[i]);
+                if (memory.Tanks[i] > 0f || config.Has("tank" + i)) config.Set("tank" + i, memory.Tanks[i]);
         }
 
         public static bool[] Discards(ContentPart part, Recipe recipe)

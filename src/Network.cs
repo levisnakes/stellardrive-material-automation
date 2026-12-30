@@ -135,6 +135,16 @@ namespace MaterialAutomation
             ContentPartDef def = ContentRegistry.PartDef(part.Settings.id);
             string asset = def != null && !def.Attached ? def.Asset : null;
             if (asset != null && NoInventory.Contains(asset)) { passed.Add(asset); return null; }
+            return Look(ship, context, part, def, asset);
+        }
+
+        /// <summary>True for parts whose slots are there for the game's sake only. Nothing may be put in them.</summary>
+        public static bool KeepsNothing(string asset) => NoInventory.Contains(asset);
+
+        /// <summary>One part as a store, or null when it keeps nothing.</summary>
+        public static Store Look(TrackedShipServer ship, PartContext context, StatefulPart part, ContentPartDef def, string asset)
+        {
+            if (!(part.State is IStoragePart) || asset != null && NoInventory.Contains(asset)) return null;
             PartConfig config = asset == null ? null : PartData.For(context.ShipId, context.PartId, def);
             return new Store
             {

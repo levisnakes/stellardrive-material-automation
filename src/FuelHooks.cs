@@ -1,7 +1,10 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using Items.Model;
+using Managers.Interface.Model;
+using Managers.Server.Services;
 using Players.Inventory;
 using Players.Network;
 using SDModKit.Content;
@@ -149,11 +152,24 @@ namespace MaterialAutomation
 
         private static MethodBase TargetMethod() => AccessTools.Method(Accessor, "CanReceiveItem");
 
+        /// <summary>
+        /// True for the silo and for parts that keep nothing. The game puts at most one stack in a slot, and a silo's slots
+        /// already hold more than that, so putting items in the game's way would lose them.
+        /// </summary>
+        private static bool Closed(PlayerNetworkState player)
+        {
+            TrackedShipServer ship = player == null ? null : GameRefs.Service<ShipsServerTracker>()?.GetShip(player.ServerState.EntityId);
+            if (ship == null || !ship.TryGetStatefulPart(player.ServerState.PartId, out StatefulPart part) || part.Settings == null) return false;
+            ContentPartDef def = ContentRegistry.PartDef(part.Settings.id);
+            return def != null && !def.Attached && (def.Asset == StorageSilo.PartAsset || Network.KeepsNothing(def.Asset));
+        }
+
         /// <summary>Runs after other mods, because the Blast Thruster has the final say on what it takes.</summary>
         [HarmonyPriority(Priority.Last)]
         private static void Postfix(object __instance, uint itemId, ref bool __result)
         {
             object storage = Storage.GetValue(__instance);
+            if (__result && storage is StorageState && Closed(Player.GetValue(__instance) as PlayerNetworkState)) { __result = false; return; }
             if (storage is WoodPowerGeneratorState) { __result |= Fuel.IsOurs(itemId); return; }
             if (!(storage is WoodThrusterState)) return;
             bool blast = false;
@@ -177,22 +193,99 @@ namespace MaterialAutomation
     }
 
     /// <summary>
-    /// The Blast Thruster is built from the game's wood thruster, to keep its flame, sound and controls.
-    /// This takes away the old body before the new one goes on.
+    /// The mod's thrusters are built from the game's own, to keep their flame, sound and controls.
+    /// This takes away the old body before the new one goes on, and puts the flame in the new nozzle.
     /// </summary>
     [HarmonyPatch(typeof(ContentBuilder), nameof(ContentBuilder.Configure))]
-    internal static class BlastBody
+    internal static class ThrusterBody
     {
         private static void Prefix(ContentPartDef def, GameObject prefab)
         {
-            if (def.Asset != Burners.BlastAsset) return;
+            bool blast = def.Asset == Burners.BlastAsset, chemical = def.Asset == EngineType.Chemical.Asset, hydrogen = def.Asset == EngineType.Hydrogen.Asset;
+            if (!blast && !chemical && !hydrogen) return;
             Transform old = prefab.transform.Find("Visual/Wrapper");
-            if (old == null) { Plugin.Log.Warning("The wood thruster's model changed, so the Blast Thruster may look wrong."); return; }
+            if (old == null) { Plugin.Log.Warning("The game's thruster model changed, so " + def.Label + " may look wrong."); return; }
             foreach (string name in new[] { "Door", "Mesh" })
             {
                 Transform piece = old.Find(name);
                 if (piece != null) Object.DestroyImmediate(piece.gameObject);
             }
+            if (blast) return;
+            Transform flame = old.Find("ThrusterFlameVFX");
+            if (flame == null) return;
+            flame.localPosition = new Vector3(0f, chemical ? 0.86f : 1.12f, 0f);
+            flame.localScale = Vector3.one * (chemical ? 1.55f : 1.4f);
+            if (!hydrogen) return;
+            // Burning hydrogen is nearly white with a blue edge.
+            foreach (ParticleSystemRenderer renderer in flame.GetComponentsInChildren<ParticleSystemRenderer>(true))
+            {
+                if (renderer.sharedMaterial == null) continue;
+                var blue = new Material(renderer.sharedMaterial) { name = "ma_hydrogen_flame", hideFlags = HideFlags.DontUnloadUnusedAsset };
+                if (blue.HasProperty("_EmissionColor")) blue.SetColor("_EmissionColor", new Color(9f, 20f, 48f));
+                renderer.sharedMaterial = blue;
+            }
+        }
+    }
+
+    /// <summary>
+    /// A silo holds more than anyone can carry, and the game would drop what does not fit in their pockets into nothing.
+    /// So it can only be taken down when it is empty.
+    /// </summary>
+    [HarmonyPatch]
+    internal static class KeepFullSilo
+    {
+        /// <summary>The host's side. The number at the end of its name changes with game versions.</summary>
+        private static MethodBase TargetMethod()
+            => AccessTools.GetDeclaredMethods(typeof(ShipInteractionService)).First(m => m.Name.StartsWith("RpcLogic___RemoveFloatingPart_ServerRPC___"));
+
+        private static bool Prefix(RemoveFloatingPartNetworkRequest __0)
+        {
+            TrackedShipServer ship = GameRefs.Service<ShipsServerTracker>()?.GetShip(__0.ShipId);
+            return ship == null || !ship.TryGetStatefulPart(__0.PartId, out StatefulPart part) || !Full(part);
+        }
+
+        public static bool Full(StatefulPart part)
+        {
+            ContentPartDef def = part.Settings == null ? null : ContentRegistry.PartDef(part.Settings.id);
+            return def != null && !def.Attached && def.Asset == StorageSilo.PartAsset && part.State is IStoragePart silo && ItemLogic.Kinds(silo).Count > 0;
+        }
+    }
+
+    /// <summary>Tells the player why a full silo stays where it is, on their own computer, before the host is asked.</summary>
+    [HarmonyPatch(typeof(ShipInteractionService), nameof(ShipInteractionService.RemoveFloatingPart))]
+    internal static class SayFullSilo
+    {
+        private static bool Prefix(RemoveFloatingPartNetworkRequest __0)
+        {
+            var ships = GameRefs.Service<ShipsClientTracker>();
+            var at = new PartContext { ShipId = __0.ShipId, PartId = __0.PartId };
+            if (ships == null || !ships.TryGetStatefulPart(at, out StatefulPart part) || !KeepFullSilo.Full(part)) return true;
+            GameRefs.Service<UI.Interface.Services.IWarningsDisplay>()?.ShowTempWarning("Empty the silo before you take it down");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// The game saves what is in machines exactly, and the mod kit saves their settings right after. This writes down fluids,
+    /// fuel that is alight and signals in between, so nothing is lost or doubled when a world is saved in the middle of a round.
+    /// </summary>
+    [HarmonyPatch(typeof(ContentSave), nameof(ContentSave.AfterSaveGame))]
+    internal static class SaveInside
+    {
+        private static void Prefix()
+        {
+            try
+            {
+                foreach (KeyValuePair<uint, Dictionary<ushort, Memory>> ship in Machines.All)
+                    foreach (KeyValuePair<ushort, Memory> machine in ship.Value)
+                    {
+                        Memory memory = machine.Value;
+                        if (memory.Tanks == null && memory.Generator == null || !PartData.TryGet(ship.Key, machine.Key, out PartConfig config)) continue;
+                        Tanks.Save(config, memory);
+                        memory.Generator?.Save(config);
+                    }
+            }
+            catch (System.Exception error) { Plugin.Log.Warning("Some machines may be half a second behind in this save: " + error.Message); }
         }
     }
 }

@@ -66,8 +66,7 @@ namespace MaterialAutomation
             memory.Level = used;
             if (!Every(part, memory, deltaTime, 0.5f)) return;
 
-            part.Config.Set("alight", (int)fire.Alight);
-            part.Config.Set("heat", fire.Heat);
+            fire.Save(part.Config);
             part.Config.Set("out", Mathf.RoundToInt(fire.Output));
             part.Config.Set("can", Mathf.RoundToInt(fire.Offer));
             Refuel(part);
@@ -116,6 +115,15 @@ namespace MaterialAutomation
         }
 
         internal static string Time(float seconds) => seconds < 90f ? seconds.ToString("0") + " seconds" : seconds < 5400f ? (seconds / 60f).ToString("0") + " minutes" : (seconds / 3600f).ToString("0.0") + " hours";
+    }
+
+    internal static class GeneratorSaving
+    {
+        public static void Save(this GeneratorState fire, PartConfig config)
+        {
+            config.Set("alight", (int)fire.Alight);
+            config.Set("heat", fire.Heat);
+        }
     }
 
     [HarmonyPatch(typeof(PowerGeneratorUpdaters), nameof(PowerGeneratorUpdaters.WriteProductionCapacity))]

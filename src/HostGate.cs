@@ -22,7 +22,7 @@ namespace MaterialAutomation
     {
         internal struct Hello : IBroadcast { public ushort Protocol; }
 
-        private const ushort Protocol = 8;
+        private const ushort Protocol = 9;
         private static NetworkManager _network;
         private static bool _heard, _serialised, _warned;
         private static float _nextHello, _joinedAt = -1f;

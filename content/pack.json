@@ -1,7 +1,7 @@
 {
  "id": "stellardrive.materialautomation",
  "name": "Material Automation",
- "version": "0.8.1",
+ "version": "0.9.0",
  "attach": [
   {
    "id": "ma_pipe_sockets",
@@ -21,7 +21,30 @@
     "MAKiln",
     "MAFuelPress",
     "MASmelter",
-    "MABlastThruster"
+    "MABlastThruster",
+    "MAMechanicalPress",
+    "MAWireMill",
+    "MAAssembler",
+    "MAAlloyFoundry",
+    "MAIndustrialAssembler",
+    "MAIndustrialSmelter",
+    "MAIndustrialKiln",
+    "MAIndustrialGenerator",
+    "MAStorageSilo",
+    "MAPrioritySplitter",
+    "MAIndustrialDistiller",
+    "MAIndustrialIntake",
+    "MAIndustrialTank",
+    "MAAdvancedTank",
+    "MAFluidMonitor",
+    "MAFluidValve",
+    "MAFlowMeter",
+    "MAElectrolyzer",
+    "MAIndustrialElectrolyzer",
+    "MAIndustrialThruster",
+    "MAHydrogenThruster",
+    "MAControlTerminal",
+    "MAFluidDock"
    ]
   }
  ],
@@ -305,6 +328,754 @@
        0.2,
        0.53,
        0.75
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 27115,
+   "name": "Steel Plate",
+   "mass": 1,
+   "maxStack": 50,
+   "model": {
+    "meshes": [
+     {
+      "resource": "ma_steel_plate_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_steel_plate_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_steel_plate_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 27116,
+   "name": "Copper Wire",
+   "mass": 1,
+   "maxStack": 100,
+   "model": {
+    "meshes": [
+     {
+      "resource": "ma_copper_wire_copper.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.85,
+       0.48,
+       0.28
+      ]
+     },
+     {
+      "resource": "ma_copper_wire_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 27117,
+   "name": "Mechanical Component",
+   "mass": 1,
+   "maxStack": 50,
+   "model": {
+    "meshes": [
+     {
+      "resource": "ma_mechanical_component_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_mechanical_component_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_mechanical_component_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_mechanical_component_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 27118,
+   "name": "Electric Motor",
+   "mass": 1,
+   "maxStack": 20,
+   "model": {
+    "meshes": [
+     {
+      "resource": "ma_electric_motor_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_electric_motor_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_electric_motor_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_electric_motor_copper.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.85,
+       0.48,
+       0.28
+      ]
+     },
+     {
+      "resource": "ma_electric_motor_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 27119,
+   "name": "Industrial Frame",
+   "mass": 1,
+   "maxStack": 10,
+   "model": {
+    "meshes": [
+     {
+      "resource": "ma_industrial_frame_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_industrial_frame_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_industrial_frame_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 27120,
+   "name": "Reinforced Glass",
+   "mass": 1,
+   "maxStack": 50,
+   "model": {
+    "meshes": [
+     {
+      "resource": "ma_reinforced_glass_cyan.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.42,
+       0.9,
+       0.95
+      ]
+     },
+     {
+      "resource": "ma_reinforced_glass_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_reinforced_glass_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 27121,
+   "name": "Lightweight Alloy",
+   "mass": 1,
+   "maxStack": 50,
+   "model": {
+    "meshes": [
+     {
+      "resource": "ma_lightweight_alloy_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_lightweight_alloy_cyan.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.42,
+       0.9,
+       0.95
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 27122,
+   "name": "Circuit Board",
+   "mass": 1,
+   "maxStack": 50,
+   "model": {
+    "meshes": [
+     {
+      "resource": "ma_circuit_board_green.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.4,
+       0.8,
+       0.51
+      ]
+     },
+     {
+      "resource": "ma_circuit_board_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_circuit_board_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_circuit_board_copper.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.85,
+       0.48,
+       0.28
+      ]
+     },
+     {
+      "resource": "ma_circuit_board_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 27123,
+   "name": "Processing Unit",
+   "mass": 1,
+   "maxStack": 20,
+   "model": {
+    "meshes": [
+     {
+      "resource": "ma_processing_unit_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_processing_unit_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_processing_unit_cyan.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.42,
+       0.9,
+       0.95
+      ]
+     },
+     {
+      "resource": "ma_processing_unit_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_processing_unit_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 27124,
+   "name": "Advanced Industrial Frame",
+   "mass": 1,
+   "maxStack": 10,
+   "model": {
+    "meshes": [
+     {
+      "resource": "ma_advanced_industrial_frame_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_advanced_industrial_frame_cyan.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.42,
+       0.9,
+       0.95
+      ]
+     },
+     {
+      "resource": "ma_advanced_industrial_frame_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_advanced_industrial_frame_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
       ]
      }
     ]
@@ -1266,7 +2037,7 @@
    "state": "StorageState",
    "menu": "panel",
    "buildTab": "Automation",
-   "buildRow": 1,
+   "buildRow": 2,
    "mass": 20,
    "snapping": "PreciseOnAny",
    "bounds": {
@@ -1599,8 +2370,8 @@
    "donor": "StorageChest",
    "state": "StorageState",
    "menu": "config",
-   "buildTab": "Automation",
-   "buildRow": 1,
+   "buildTab": "Factory",
+   "buildRow": 0,
    "mass": 60,
    "snapping": "PreciseOnAny",
    "bounds": {
@@ -1726,6 +2497,52 @@
        0.54,
        0.24
       ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0,
+       0.445,
+       0.44
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0,
+       0.445,
+       0.44
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
      }
     ]
    },
@@ -1774,8 +2591,8 @@
    "donor": "StorageChest",
    "state": "StorageState",
    "menu": "config",
-   "buildTab": "Automation",
-   "buildRow": 1,
+   "buildTab": "Factory",
+   "buildRow": 0,
    "mass": 80,
    "snapping": "PreciseOnAny",
    "bounds": {
@@ -1937,6 +2754,52 @@
        0.54,
        0.24
       ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0.28,
+       0.17,
+       0.31
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0.28,
+       0.17,
+       0.31
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
      }
     ]
    },
@@ -1995,8 +2858,8 @@
    "donor": "StorageChest",
    "state": "StorageState",
    "menu": "config",
-   "buildTab": "Automation",
-   "buildRow": 1,
+   "buildTab": "Factory",
+   "buildRow": 0,
    "mass": 100,
    "snapping": "PreciseOnAny",
    "bounds": {
@@ -2121,6 +2984,52 @@
        1,
        0.54,
        0.24
+      ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0.3,
+       0.17,
+       0.35
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0.3,
+       0.17,
+       0.35
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
       ]
      }
     ]
@@ -2326,8 +3235,8 @@
    "donor": "WoodThruster",
    "state": "WoodThrusterState",
    "menu": "auto",
-   "buildTab": "Automation",
-   "buildRow": 0,
+   "buildTab": "Fluids",
+   "buildRow": 1,
    "mass": 120,
    "snapping": "PreciseOnAny",
    "bounds": {
@@ -2500,6 +3409,5998 @@
     "27112": 20,
     "112": 10
    }
+  },
+  {
+   "id": 27112,
+   "asset": "MAMechanicalPress",
+   "label": "Mechanical Press",
+   "description": "Presses steel into Steel Plates. Pipe it to a chest with steel and give it 1,000 W. The plates go back into the chests.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "config",
+   "buildTab": "Factory",
+   "buildRow": 1,
+   "mass": 90,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.7,
+     0
+    ],
+    "size": [
+     0.96,
+     1.4,
+     0.8
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_mechpress_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_mechpress_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_mechpress_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_mechpress_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_mechpress_orange.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.54,
+       0.24
+      ]
+     },
+     {
+      "resource": "ma_mechpress_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_ram_mech_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_ram_mech_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_ram_mech_orange.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.54,
+       0.24
+      ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0.34,
+       0.2,
+       0.37
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0.34,
+       0.2,
+       0.37
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0.48,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 1,
+     "type": "item",
+     "position": [
+      -0.48,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 2,
+     "type": "power",
+     "position": [
+      0.16,
+      0.16,
+      -0.41
+     ]
+    },
+    {
+     "id": 3,
+     "type": "signal",
+     "position": [
+      -0.16,
+      0.16,
+      -0.41
+     ]
+    }
+   ],
+   "cost": {
+    "27112": 6,
+    "101": 4,
+    "112": 2
+   },
+   "behaviour": "ma_mechpress"
+  },
+  {
+   "id": 27113,
+   "asset": "MAWireMill",
+   "label": "Wire Mill",
+   "description": "Draws copper into Copper Wire. Pipe it to a chest with copper and give it 800 W.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "config",
+   "buildTab": "Factory",
+   "buildRow": 1,
+   "mass": 70,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.43,
+     0
+    ],
+    "size": [
+     0.92,
+     0.86,
+     0.82
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_wiremill_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_wiremill_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_wiremill_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_wiremill_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_wiremill_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_spin_roller_mid.obj",
+      "position": [
+       0,
+       0.42,
+       0.12
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ],
+      "rotation": [
+       0,
+       0,
+       90
+      ]
+     },
+     {
+      "resource": "ma_spin_roller_dark.obj",
+      "position": [
+       0,
+       0.42,
+       0.12
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       0,
+       0,
+       90
+      ]
+     },
+     {
+      "resource": "ma_spin_roller_mid.obj",
+      "position": [
+       0,
+       0.62,
+       0.12
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ],
+      "rotation": [
+       0,
+       0,
+       -90
+      ]
+     },
+     {
+      "resource": "ma_spin_roller_dark.obj",
+      "position": [
+       0,
+       0.62,
+       0.12
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       0,
+       0,
+       -90
+      ]
+     },
+     {
+      "resource": "ma_spin_spool_dark.obj",
+      "position": [
+       0,
+       0.555,
+       -0.24
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       0,
+       0,
+       90
+      ]
+     },
+     {
+      "resource": "ma_spin_spool_copper.obj",
+      "position": [
+       0,
+       0.555,
+       -0.24
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.85,
+       0.48,
+       0.28
+      ],
+      "rotation": [
+       0,
+       0,
+       90
+      ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0.34,
+       0.2,
+       0.38
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0.34,
+       0.2,
+       0.38
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0.46,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 1,
+     "type": "item",
+     "position": [
+      -0.46,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 2,
+     "type": "power",
+     "position": [
+      0.16,
+      0.16,
+      -0.42
+     ]
+    },
+    {
+     "id": 3,
+     "type": "signal",
+     "position": [
+      -0.16,
+      0.16,
+      -0.42
+     ]
+    }
+   ],
+   "cost": {
+    "27112": 4,
+    "112": 4,
+    "101": 2
+   },
+   "behaviour": "ma_wiremill"
+  },
+  {
+   "id": 27114,
+   "asset": "MAAssembler",
+   "label": "Assembler",
+   "description": "Builds components, motors, frames and electronics. Pick what to build in its menu. Pipe it to chests with the parts and give it 1,500 W.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "config",
+   "buildTab": "Factory",
+   "buildRow": 1,
+   "mass": 110,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.61,
+     0
+    ],
+    "size": [
+     0.98,
+     1.22,
+     0.88
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_assembler_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_assembler_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_assembler_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_assembler_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_assembler_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_arm_a_dark.obj",
+      "position": [
+       -0.1,
+       1.03,
+       0.02
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_arm_a_yellow.obj",
+      "position": [
+       -0.1,
+       1.03,
+       0.02
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_arm_a_mid.obj",
+      "position": [
+       -0.1,
+       1.03,
+       0.02
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_arm_a_orange.obj",
+      "position": [
+       -0.1,
+       1.03,
+       0.02
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.54,
+       0.24
+      ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0.38,
+       0.27,
+       0.4
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0.38,
+       0.27,
+       0.4
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0.49,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 1,
+     "type": "item",
+     "position": [
+      -0.49,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 2,
+     "type": "power",
+     "position": [
+      0.16,
+      0.16,
+      -0.44
+     ]
+    },
+    {
+     "id": 3,
+     "type": "signal",
+     "position": [
+      -0.16,
+      0.16,
+      -0.44
+     ]
+    }
+   ],
+   "cost": {
+    "27112": 8,
+    "112": 6,
+    "27115": 4,
+    "27116": 4
+   },
+   "behaviour": "ma_assembler"
+  },
+  {
+   "id": 27115,
+   "asset": "MAAlloyFoundry",
+   "label": "Alloy Foundry",
+   "description": "Melts glass and steel into Reinforced Glass, or aluminum and steel into Lightweight Alloy. Pick which in its menu. Needs 3,000 W.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "config",
+   "buildTab": "Factory",
+   "buildRow": 1,
+   "mass": 180,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.67,
+     0
+    ],
+    "size": [
+     0.98,
+     1.34,
+     0.94
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_foundry_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_foundry_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_foundry_brown.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.66,
+       0.45,
+       0.29
+      ]
+     },
+     {
+      "resource": "ma_foundry_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_foundry_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_foundry_orange.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.54,
+       0.24
+      ]
+     },
+     {
+      "resource": "ma_fire_foundry_orange.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.54,
+       0.24
+      ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0,
+       0.27,
+       0.5
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0,
+       0.27,
+       0.5
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0.49,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 1,
+     "type": "item",
+     "position": [
+      -0.49,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 2,
+     "type": "power",
+     "position": [
+      0.16,
+      0.16,
+      -0.44
+     ]
+    },
+    {
+     "id": 3,
+     "type": "signal",
+     "position": [
+      -0.16,
+      0.16,
+      -0.44
+     ]
+    }
+   ],
+   "cost": {
+    "27119": 2,
+    "27115": 4,
+    "27118": 2,
+    "102": 6
+   },
+   "behaviour": "ma_foundry"
+  },
+  {
+   "id": 27116,
+   "asset": "MAIndustrialAssembler",
+   "label": "Industrial Assembler",
+   "description": "Builds everything the Assembler can, four times as fast. Pick what to build in its menu. Needs 5,000 W.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "config",
+   "buildTab": "Factory",
+   "buildRow": 1,
+   "mass": 320,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.7,
+     0
+    ],
+    "size": [
+     1.46,
+     1.4,
+     1.04
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_indassembler_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_indassembler_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_indassembler_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_indassembler_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_indassembler_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_indassembler_orange.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.54,
+       0.24
+      ]
+     },
+     {
+      "resource": "ma_arm_a_dark.obj",
+      "position": [
+       -0.34,
+       1.15,
+       0.04
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_arm_a_yellow.obj",
+      "position": [
+       -0.34,
+       1.15,
+       0.04
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_arm_a_mid.obj",
+      "position": [
+       -0.34,
+       1.15,
+       0.04
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_arm_a_orange.obj",
+      "position": [
+       -0.34,
+       1.15,
+       0.04
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.54,
+       0.24
+      ]
+     },
+     {
+      "resource": "ma_arm_b_dark.obj",
+      "position": [
+       0.34,
+       1.15,
+       0.04
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_arm_b_yellow.obj",
+      "position": [
+       0.34,
+       1.15,
+       0.04
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_arm_b_mid.obj",
+      "position": [
+       0.34,
+       1.15,
+       0.04
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_arm_b_orange.obj",
+      "position": [
+       0.34,
+       1.15,
+       0.04
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.54,
+       0.24
+      ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0.62,
+       0.26,
+       0.48
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0.62,
+       0.26,
+       0.48
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0.73,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 1,
+     "type": "item",
+     "position": [
+      -0.73,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 2,
+     "type": "power",
+     "position": [
+      0.16,
+      0.16,
+      -0.52
+     ]
+    },
+    {
+     "id": 3,
+     "type": "signal",
+     "position": [
+      -0.16,
+      0.16,
+      -0.52
+     ]
+    }
+   ],
+   "cost": {
+    "27119": 3,
+    "27121": 8,
+    "27118": 4,
+    "27123": 2
+   },
+   "behaviour": "ma_indassembler"
+  },
+  {
+   "id": 27117,
+   "asset": "MAIndustrialSmelter",
+   "label": "Industrial Smelter",
+   "description": "Makes everything the Smelter can, four times as fast. Pipe it to chests with iron and charcoal and give it 6,000 W.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "config",
+   "buildTab": "Factory",
+   "buildRow": 0,
+   "mass": 340,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.65,
+     0
+    ],
+    "size": [
+     1.46,
+     1.3,
+     1.04
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_indsmelter_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_indsmelter_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_indsmelter_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_indsmelter_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_indsmelter_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_fire_indsmelter_orange.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.54,
+       0.24
+      ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0.62,
+       0.24,
+       0.48
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0.62,
+       0.24,
+       0.48
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0.73,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 1,
+     "type": "item",
+     "position": [
+      -0.73,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 2,
+     "type": "power",
+     "position": [
+      0.16,
+      0.16,
+      -0.52
+     ]
+    },
+    {
+     "id": 3,
+     "type": "signal",
+     "position": [
+      -0.16,
+      0.16,
+      -0.52
+     ]
+    }
+   ],
+   "cost": {
+    "27119": 2,
+    "27115": 8,
+    "27118": 2,
+    "102": 4
+   },
+   "behaviour": "ma_indsmelter"
+  },
+  {
+   "id": 27118,
+   "asset": "MAIndustrialKiln",
+   "label": "Industrial Kiln",
+   "description": "Bakes wood into charcoal in three ovens, four times as fast as a Kiln. Needs 500 W for its fans.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "config",
+   "buildTab": "Factory",
+   "buildRow": 0,
+   "mass": 260,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.67,
+     0
+    ],
+    "size": [
+     1.46,
+     1.34,
+     1.0
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_indkiln_brown.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.66,
+       0.45,
+       0.29
+      ]
+     },
+     {
+      "resource": "ma_indkiln_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_indkiln_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_indkiln_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_indkiln_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_fire_indkiln_orange.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.54,
+       0.24
+      ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0.62,
+       0.115,
+       0.47
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0.62,
+       0.115,
+       0.47
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0.73,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 1,
+     "type": "item",
+     "position": [
+      -0.73,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 2,
+     "type": "power",
+     "position": [
+      0.16,
+      0.16,
+      -0.5
+     ]
+    },
+    {
+     "id": 3,
+     "type": "signal",
+     "position": [
+      -0.16,
+      0.16,
+      -0.5
+     ]
+    }
+   ],
+   "cost": {
+    "27119": 1,
+    "27115": 8,
+    "101": 4
+   },
+   "behaviour": "ma_indkiln"
+  },
+  {
+   "id": 27119,
+   "asset": "MAIndustrialGenerator",
+   "label": "Industrial Generator",
+   "description": "Burns fuel from its pipes for a lot of power: 12 kW from wood, 20 kW from charcoal, 35 kW from Star Fuel. Only burns what the cables use. Pick the fuels in its menu.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "config",
+   "buildTab": "Factory",
+   "buildRow": 2,
+   "mass": 300,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.71,
+     0
+    ],
+    "size": [
+     1.16,
+     1.42,
+     1.08
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_generator_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_generator_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_generator_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_generator_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_generator_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_generator_orange.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.54,
+       0.24
+      ]
+     },
+     {
+      "resource": "ma_spin_rotor_mid.obj",
+      "position": [
+       0,
+       0.62,
+       0.31
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_spin_rotor_dark.obj",
+      "position": [
+       0,
+       0.62,
+       0.31
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_spin_rotor_yellow.obj",
+      "position": [
+       0,
+       0.62,
+       0.31
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0.44,
+       0.13,
+       0.51
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0.44,
+       0.13,
+       0.51
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0.58,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 1,
+     "type": "item",
+     "position": [
+      -0.58,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 2,
+     "type": "power",
+     "position": [
+      0.16,
+      0.16,
+      -0.54
+     ]
+    },
+    {
+     "id": 3,
+     "type": "signal",
+     "position": [
+      -0.16,
+      0.16,
+      -0.54
+     ]
+    }
+   ],
+   "cost": {
+    "27119": 2,
+    "27118": 3,
+    "27116": 12,
+    "27115": 8
+   },
+   "behaviour": "ma_generator"
+  },
+  {
+   "id": 27120,
+   "asset": "MAStorageSilo",
+   "label": "Industrial Storage Silo",
+   "description": "Keeps 2,000 of one material. Takes the first kind that arrives, or pick one in its menu. Machines and chests on its pipes use it like a chest. Empty it before you take it down.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "panel",
+   "buildTab": "Automation",
+   "buildRow": 1,
+   "mass": 140,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.88,
+     0
+    ],
+    "size": [
+     0.98,
+     1.76,
+     0.94
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_silo_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_silo_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_silo_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_silo_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_level_orange.obj",
+      "position": [
+       0,
+       0.46,
+       0.448
+      ],
+      "scale": [
+       1,
+       0.88,
+       1
+      ],
+      "color": [
+       1,
+       0.54,
+       0.24
+      ]
+     },
+     {
+      "screen": "ma_silo",
+      "position": [
+       0,
+       1.602,
+       0.276
+      ],
+      "rotation": [
+       61.7,
+       180,
+       0
+      ],
+      "scale": [
+       0.42,
+       0.11,
+       1
+      ],
+      "color": [
+       0.05,
+       0.07,
+       0.09
+      ],
+      "textColor": [
+       1,
+       0.78,
+       0.45
+      ],
+      "columns": 14
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0.3,
+       0.06,
+       0.45
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0.3,
+       0.06,
+       0.45
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0.48,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 1,
+     "type": "item",
+     "position": [
+      -0.48,
+      0.16,
+      0
+     ],
+     "relayed": true
+    }
+   ],
+   "cost": {
+    "27119": 1,
+    "27115": 10,
+    "27117": 4
+   },
+   "behaviour": "ma_silo"
+  },
+  {
+   "id": 27121,
+   "asset": "MAPrioritySplitter",
+   "label": "Priority Splitter",
+   "description": "Takes items from IN and shares them between PRIMARY and SECONDARY. Fill PRIMARY first, take turns, or keep a reserve in PRIMARY and send on the rest.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "panel",
+   "buildTab": "Automation",
+   "buildRow": 1,
+   "mass": 15,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.24,
+     0
+    ],
+    "size": [
+     0.64,
+     0.48,
+     0.54
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_splitter_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_splitter_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_splitter_orange.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.54,
+       0.24
+      ]
+     },
+     {
+      "resource": "ma_splitter_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_splitter_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_splitter_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "shape": "text",
+      "text": "IN",
+      "position": [
+       0,
+       0.434,
+       -0.15
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ],
+      "scale": [
+       0.11,
+       0.04,
+       1
+      ],
+      "textColor": [
+       0.1,
+       0.1,
+       0.1
+      ]
+     },
+     {
+      "shape": "text",
+      "text": "1",
+      "position": [
+       0.12,
+       0.434,
+       0.135
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ],
+      "scale": [
+       0.11,
+       0.04,
+       1
+      ],
+      "textColor": [
+       0.1,
+       0.1,
+       0.1
+      ]
+     },
+     {
+      "shape": "text",
+      "text": "2",
+      "position": [
+       -0.12,
+       0.434,
+       0.135
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ],
+      "scale": [
+       0.11,
+       0.04,
+       1
+      ],
+      "textColor": [
+       0.1,
+       0.1,
+       0.1
+      ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0.0,
+       0.21,
+       0.236
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0.0,
+       0.21,
+       0.236
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0,
+      0.14,
+      -0.28
+     ]
+    },
+    {
+     "id": 1,
+     "type": "item",
+     "position": [
+      0.32,
+      0.14,
+      0
+     ]
+    },
+    {
+     "id": 2,
+     "type": "item",
+     "position": [
+      -0.32,
+      0.14,
+      0
+     ]
+    }
+   ],
+   "cost": {
+    "27115": 4,
+    "27117": 2,
+    "27122": 1
+   },
+   "behaviour": "ma_splitter"
+  },
+  {
+   "id": 27122,
+   "asset": "MAIndustrialDistiller",
+   "label": "Industrial Ethanol Distiller",
+   "description": "Turns wood into ethanol, four times as fast as the small distiller. Pipe it to a chest with wood, connect a fluid pipe at the front, and give it 1,400 W.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "config",
+   "buildTab": "Fluids",
+   "buildRow": 0,
+   "mass": 180,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.77,
+     0
+    ],
+    "size": [
+     1.26,
+     1.54,
+     0.92
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_distiller_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_distiller_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_distiller_copper.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.85,
+       0.48,
+       0.28
+      ]
+     },
+     {
+      "resource": "ma_distiller_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_distiller_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_distiller_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0.46,
+       0.21,
+       0.42
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0.46,
+       0.21,
+       0.42
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0.63,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 1,
+     "type": "item",
+     "position": [
+      -0.63,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 2,
+     "type": "power",
+     "position": [
+      0.16,
+      0.16,
+      -0.46
+     ]
+    },
+    {
+     "id": 3,
+     "type": "signal",
+     "position": [
+      -0.16,
+      0.16,
+      -0.46
+     ]
+    },
+    {
+     "id": 4,
+     "type": "fluid",
+     "position": [
+      0.2,
+      0.16,
+      0.46
+     ],
+     "relayed": true
+    },
+    {
+     "id": 5,
+     "type": "fluid",
+     "position": [
+      -0.2,
+      0.16,
+      0.46
+     ],
+     "relayed": true
+    }
+   ],
+   "cost": {
+    "27119": 1,
+    "27118": 2,
+    "27115": 6,
+    "102": 4
+   },
+   "behaviour": "ma_distiller"
+  },
+  {
+   "id": 27123,
+   "asset": "MAIndustrialIntake",
+   "label": "Industrial Gas Intake",
+   "description": "Collects oxygen from the air of a planet, five times as fast as the small intake. Point its grille outdoors, connect a fluid pipe and give it 1,000 W.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "panel",
+   "buildTab": "Fluids",
+   "buildRow": 0,
+   "mass": 90,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.22,
+     0
+    ],
+    "size": [
+     0.98,
+     0.44,
+     0.98
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_intake_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_intake_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_intake_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_intake_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_intake_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_spin_fan_mid.obj",
+      "position": [
+       0,
+       0.24,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_spin_fan_dark.obj",
+      "position": [
+       0,
+       0.24,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_spin_fan_yellow.obj",
+      "position": [
+       0,
+       0.24,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0.3,
+       0.24,
+       0.46
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0.3,
+       0.24,
+       0.46
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "fluid",
+     "position": [
+      0,
+      0.14,
+      -0.49
+     ]
+    },
+    {
+     "id": 1,
+     "type": "power",
+     "position": [
+      0.49,
+      0.14,
+      0
+     ]
+    },
+    {
+     "id": 2,
+     "type": "signal",
+     "position": [
+      -0.49,
+      0.14,
+      0
+     ]
+    }
+   ],
+   "cost": {
+    "27119": 1,
+    "27118": 2,
+    "27115": 4,
+    "27116": 4
+   },
+   "behaviour": "ma_intake"
+  },
+  {
+   "id": 27124,
+   "asset": "MAIndustrialTank",
+   "label": "Industrial Fluid Tank",
+   "description": "Stores 500 of one fluid, five times a small tank. Fluid pipes connect on all four sides.",
+   "donor": "FluidTank",
+   "state": "FluidTankState",
+   "menu": "none",
+   "buildTab": "Fluids",
+   "buildRow": 0,
+   "mass": 60,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.66,
+     0
+    ],
+    "size": [
+     0.96,
+     1.32,
+     0.96
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_tank_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_tank_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_tank_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_tank_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_level_light.obj",
+      "position": [
+       0,
+       0.29,
+       0.438
+      ],
+      "scale": [
+       1,
+       0.735,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0.24,
+       0.06,
+       0.45
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0.24,
+       0.06,
+       0.45
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "fluid",
+     "position": [
+      0.48,
+      0.18,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 1,
+     "type": "fluid",
+     "position": [
+      -0.48,
+      0.18,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 2,
+     "type": "signal",
+     "position": [
+      0.31,
+      0.18,
+      -0.37
+     ]
+    },
+    {
+     "id": 3,
+     "type": "fluid",
+     "position": [
+      0,
+      0.18,
+      0.48
+     ],
+     "relayed": true
+    },
+    {
+     "id": 4,
+     "type": "fluid",
+     "position": [
+      0,
+      0.18,
+      -0.48
+     ],
+     "relayed": true
+    }
+   ],
+   "cost": {
+    "27119": 1,
+    "27115": 8,
+    "102": 4
+   },
+   "behaviour": "ma_tank"
+  },
+  {
+   "id": 27125,
+   "asset": "MAAdvancedTank",
+   "label": "Advanced Fluid Tank",
+   "description": "Stores 1,500 of one fluid and weighs little for its size. Its signal can switch a machine when the tank runs low or fills up.",
+   "donor": "FluidTank",
+   "state": "FluidTankState",
+   "menu": "none",
+   "buildTab": "Fluids",
+   "buildRow": 0,
+   "mass": 90,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.82,
+     0
+    ],
+    "size": [
+     1.28,
+     1.64,
+     1.28
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_advtank_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_advtank_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_advtank_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_advtank_cyan.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.42,
+       0.9,
+       0.95
+      ]
+     },
+     {
+      "resource": "ma_advtank_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_level_light.obj",
+      "position": [
+       0,
+       0.36,
+       0.598
+      ],
+      "scale": [
+       1,
+       0.93,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0.28,
+       0.06,
+       0.61
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0.28,
+       0.06,
+       0.61
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "fluid",
+     "position": [
+      0.64,
+      0.18,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 1,
+     "type": "fluid",
+     "position": [
+      -0.64,
+      0.18,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 2,
+     "type": "signal",
+     "position": [
+      0.42,
+      0.18,
+      -0.51
+     ]
+    },
+    {
+     "id": 3,
+     "type": "fluid",
+     "position": [
+      0,
+      0.18,
+      0.64
+     ],
+     "relayed": true
+    },
+    {
+     "id": 4,
+     "type": "fluid",
+     "position": [
+      0,
+      0.18,
+      -0.64
+     ],
+     "relayed": true
+    }
+   ],
+   "cost": {
+    "27119": 2,
+    "27121": 8,
+    "27120": 6,
+    "27123": 1
+   },
+   "behaviour": "ma_advtank"
+  },
+  {
+   "id": 27126,
+   "asset": "MAFluidMonitor",
+   "label": "Fluid Stock Monitor",
+   "description": "Watches the fluid in its pipes and tanks. Its signal turns on when you run low and off when you are full. Counts in percent or in amounts.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "panel",
+   "buildTab": "Automation",
+   "buildRow": 2,
+   "mass": 15,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.36,
+     0
+    ],
+    "size": [
+     0.6,
+     0.72,
+     0.56
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_fluidmonitor_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_fluidmonitor_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_fluidmonitor_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_fluidmonitor_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_fluidmonitor_orange.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.54,
+       0.24
+      ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0.15,
+       0.25,
+       0.22
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0.15,
+       0.25,
+       0.22
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "fluid",
+     "position": [
+      0,
+      0.14,
+      -0.28
+     ],
+     "relayed": true
+    },
+    {
+     "id": 1,
+     "type": "fluid",
+     "position": [
+      0,
+      0.14,
+      0.28
+     ],
+     "relayed": true
+    },
+    {
+     "id": 2,
+     "type": "signal",
+     "position": [
+      0.32,
+      0.14,
+      0
+     ]
+    }
+   ],
+   "cost": {
+    "27115": 2,
+    "27122": 1,
+    "27116": 2
+   },
+   "behaviour": "ma_fluidmonitor"
+  },
+  {
+   "id": 27127,
+   "asset": "MAFluidValve",
+   "label": "Fluid Valve",
+   "description": "Opens and closes a fluid pipe. Let a signal open it, let a signal close it, or set it by hand. The wheel and the light show which.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "panel",
+   "buildTab": "Fluids",
+   "buildRow": 0,
+   "mass": 10,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.23,
+     0
+    ],
+    "size": [
+     0.44,
+     0.46,
+     0.58
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_valve_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_valve_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_valve_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_valve_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_turn_wheel_orange.obj",
+      "position": [
+       0,
+       0.4,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.54,
+       0.24
+      ]
+     },
+     {
+      "resource": "ma_turn_wheel_dark.obj",
+      "position": [
+       0,
+       0.4,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       -0.13,
+       0.18,
+       0.0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       -0.13,
+       0.18,
+       0.0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "fluid",
+     "position": [
+      0,
+      0.15,
+      -0.29
+     ]
+    },
+    {
+     "id": 1,
+     "type": "fluid",
+     "position": [
+      0,
+      0.15,
+      0.29
+     ]
+    },
+    {
+     "id": 2,
+     "type": "signal",
+     "position": [
+      0.23,
+      0.12,
+      0
+     ]
+    }
+   ],
+   "cost": {
+    "27115": 2,
+    "27117": 1,
+    "27116": 2
+   },
+   "behaviour": "ma_valve"
+  },
+  {
+   "id": 27128,
+   "asset": "MAFlowMeter",
+   "label": "Flow Meter",
+   "description": "Sits in a fluid pipe and shows how much flows through, how much is stored, and how long it will last.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "panel",
+   "buildTab": "Automation",
+   "buildRow": 2,
+   "mass": 10,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.26,
+     0
+    ],
+    "size": [
+     0.4,
+     0.52,
+     0.58
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_flowmeter_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_flowmeter_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_flowmeter_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_flowmeter_green.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.4,
+       0.8,
+       0.51
+      ]
+     },
+     {
+      "resource": "ma_flowmeter_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_spin_meter_yellow.obj",
+      "position": [
+       0,
+       0.373,
+       0.019
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ],
+      "rotation": [
+       30,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_spin_meter_dark.obj",
+      "position": [
+       0,
+       0.373,
+       0.019
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       30,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       -0.13,
+       0.075,
+       0.0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       -0.13,
+       0.075,
+       0.0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "fluid",
+     "position": [
+      0,
+      0.15,
+      -0.29
+     ]
+    },
+    {
+     "id": 1,
+     "type": "fluid",
+     "position": [
+      0,
+      0.15,
+      0.29
+     ]
+    }
+   ],
+   "cost": {
+    "27115": 2,
+    "27122": 1,
+    "102": 2
+   },
+   "behaviour": "ma_flowmeter"
+  },
+  {
+   "id": 27129,
+   "asset": "MAElectrolyzer",
+   "label": "Electrolyzer",
+   "description": "Splits ice into hydrogen and oxygen. Hydrogen comes out on the purple side, oxygen on the cyan side. One runs one Hydrogen Thruster. Needs 2,000 W.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "config",
+   "buildTab": "Fluids",
+   "buildRow": 0,
+   "mass": 200,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.68,
+     0
+    ],
+    "size": [
+     1.16,
+     1.36,
+     0.88
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_electrolyzer_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_electrolyzer_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_electrolyzer_purple.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.72,
+       0.58,
+       0.92
+      ]
+     },
+     {
+      "resource": "ma_electrolyzer_cyan.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.42,
+       0.9,
+       0.95
+      ]
+     },
+     {
+      "resource": "ma_electrolyzer_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_electrolyzer_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_cell_a_cyan.obj",
+      "position": [
+       0,
+       0,
+       0.222
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.42,
+       0.9,
+       0.95
+      ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0,
+       0.21,
+       0.4
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0,
+       0.21,
+       0.4
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0.58,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 1,
+     "type": "item",
+     "position": [
+      -0.58,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 2,
+     "type": "power",
+     "position": [
+      0.16,
+      0.16,
+      -0.44
+     ]
+    },
+    {
+     "id": 3,
+     "type": "signal",
+     "position": [
+      -0.16,
+      0.16,
+      -0.44
+     ]
+    },
+    {
+     "id": 4,
+     "type": "fluid",
+     "position": [
+      -0.24,
+      0.16,
+      0.44
+     ]
+    },
+    {
+     "id": 5,
+     "type": "fluid",
+     "position": [
+      0.24,
+      0.16,
+      0.44
+     ]
+    }
+   ],
+   "cost": {
+    "27119": 2,
+    "27118": 2,
+    "27120": 4,
+    "27116": 8,
+    "27122": 2
+   },
+   "behaviour": "ma_electrolyzer"
+  },
+  {
+   "id": 27130,
+   "asset": "MAIndustrialElectrolyzer",
+   "label": "Industrial Electrolyzer",
+   "description": "Splits ice into hydrogen and oxygen in four chambers, four times as fast. One runs four Hydrogen Thrusters. Needs 7,000 W.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "config",
+   "buildTab": "Fluids",
+   "buildRow": 0,
+   "mass": 420,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.68,
+     0
+    ],
+    "size": [
+     1.68,
+     1.36,
+     1.14
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_indelectrolyzer_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_indelectrolyzer_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_indelectrolyzer_purple.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.72,
+       0.58,
+       0.92
+      ]
+     },
+     {
+      "resource": "ma_indelectrolyzer_cyan.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.42,
+       0.9,
+       0.95
+      ]
+     },
+     {
+      "resource": "ma_indelectrolyzer_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_indelectrolyzer_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_indelectrolyzer_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_cell_b_cyan.obj",
+      "position": [
+       -0.54,
+       0,
+       0.137
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.42,
+       0.9,
+       0.95
+      ]
+     },
+     {
+      "resource": "ma_cell_b_cyan.obj",
+      "position": [
+       -0.18,
+       0,
+       0.137
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.42,
+       0.9,
+       0.95
+      ]
+     },
+     {
+      "resource": "ma_cell_b_cyan.obj",
+      "position": [
+       0.18,
+       0,
+       0.137
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.42,
+       0.9,
+       0.95
+      ]
+     },
+     {
+      "resource": "ma_cell_b_cyan.obj",
+      "position": [
+       0.54,
+       0,
+       0.137
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.42,
+       0.9,
+       0.95
+      ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0,
+       0.22,
+       0.53
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0,
+       0.22,
+       0.53
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0.84,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 1,
+     "type": "item",
+     "position": [
+      -0.84,
+      0.16,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 2,
+     "type": "power",
+     "position": [
+      0.16,
+      0.16,
+      -0.57
+     ]
+    },
+    {
+     "id": 3,
+     "type": "signal",
+     "position": [
+      -0.16,
+      0.16,
+      -0.57
+     ]
+    },
+    {
+     "id": 4,
+     "type": "fluid",
+     "position": [
+      -0.4,
+      0.16,
+      0.57
+     ]
+    },
+    {
+     "id": 5,
+     "type": "fluid",
+     "position": [
+      0.4,
+      0.16,
+      0.57
+     ]
+    }
+   ],
+   "cost": {
+    "27124": 2,
+    "27118": 4,
+    "27123": 4,
+    "27120": 8,
+    "27121": 8
+   },
+   "behaviour": "ma_indelectrolyzer"
+  },
+  {
+   "id": 27131,
+   "asset": "MAIndustrialThruster",
+   "label": "Industrial Chemical Thruster",
+   "description": "Burns ethanol and oxygen, one pipe for each. Almost twice the push of the small chemical thruster. A signal from 0 to 1 sets the throttle, without one it runs at full.",
+   "donor": "ChemicalThruster",
+   "state": "ChemicalThrusterState",
+   "menu": "none",
+   "buildTab": "Fluids",
+   "buildRow": 1,
+   "mass": 260,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.66,
+     0
+    ],
+    "size": [
+     1.14,
+     1.32,
+     1.14
+    ]
+   },
+   "visual": {
+    "clearDonor": false,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_indthruster_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_indthruster_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_indthruster_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_indthruster_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_indthruster_orange.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.54,
+       0.24
+      ]
+     },
+     {
+      "resource": "ma_indthruster_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0.4,
+       0.05,
+       0.54
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0.4,
+       0.05,
+       0.54
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "fluid",
+     "position": [
+      0.57,
+      0.13,
+      0
+     ]
+    },
+    {
+     "id": 1,
+     "type": "fluid",
+     "position": [
+      -0.57,
+      0.13,
+      0
+     ]
+    },
+    {
+     "id": 2,
+     "type": "signal",
+     "position": [
+      0,
+      0.13,
+      -0.57
+     ]
+    }
+   ],
+   "cost": {
+    "27119": 2,
+    "27118": 3,
+    "27115": 10,
+    "27116": 8,
+    "27122": 2
+   },
+   "behaviour": "ma_chemthruster"
+  },
+  {
+   "id": 27132,
+   "asset": "MAHydrogenThruster",
+   "label": "Hydrogen Thruster",
+   "description": "The strongest thruster. Burns hydrogen and oxygen, one pipe for each. A signal from 0 to 1 sets the throttle, without one it runs at full.",
+   "donor": "ChemicalThruster",
+   "state": "ChemicalThrusterState",
+   "menu": "none",
+   "buildTab": "Fluids",
+   "buildRow": 1,
+   "mass": 300,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.81,
+     0
+    ],
+    "size": [
+     1.14,
+     1.62,
+     1.14
+    ]
+   },
+   "visual": {
+    "clearDonor": false,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_hydthruster_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_hydthruster_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_hydthruster_cyan.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.42,
+       0.9,
+       0.95
+      ]
+     },
+     {
+      "resource": "ma_hydthruster_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_hydthruster_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0.28,
+       0.045,
+       0.475
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0.28,
+       0.045,
+       0.475
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "fluid",
+     "position": [
+      0.57,
+      0.13,
+      0
+     ]
+    },
+    {
+     "id": 1,
+     "type": "fluid",
+     "position": [
+      -0.57,
+      0.13,
+      0
+     ]
+    },
+    {
+     "id": 2,
+     "type": "signal",
+     "position": [
+      0,
+      0.13,
+      -0.57
+     ]
+    }
+   ],
+   "cost": {
+    "27124": 2,
+    "27118": 4,
+    "27123": 4,
+    "27121": 12,
+    "27120": 6
+   },
+   "behaviour": "ma_hydthruster"
+  },
+  {
+   "id": 27133,
+   "asset": "MAControlTerminal",
+   "label": "Factory Control Terminal",
+   "description": "Shows everything on its pipes and cables: stocks, fluids, machines, warnings and graphs. Connect an item pipe, fluid pipes and power (250 W).",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "none",
+   "buildTab": "Automation",
+   "buildRow": 2,
+   "mass": 60,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.69,
+     0
+    ],
+    "size": [
+     1.18,
+     1.38,
+     0.66
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_terminal_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_terminal_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_terminal_blue.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.2,
+       0.53,
+       0.75
+      ]
+     },
+     {
+      "resource": "ma_terminal_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_terminal_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_terminal_green.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.4,
+       0.8,
+       0.51
+      ]
+     },
+     {
+      "resource": "ma_terminal_orange.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.54,
+       0.24
+      ]
+     },
+     {
+      "resource": "ma_terminal_cyan.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.42,
+       0.9,
+       0.95
+      ]
+     },
+     {
+      "screen": "ma_terminal",
+      "position": [
+       0,
+       1.032,
+       -0.108
+      ],
+      "rotation": [
+       20,
+       180,
+       0
+      ],
+      "scale": [
+       0.92,
+       0.56,
+       1
+      ],
+      "color": [
+       0.05,
+       0.07,
+       0.09
+      ],
+      "textColor": [
+       0.45,
+       0.95,
+       1
+      ],
+      "columns": 22
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0.33,
+       0.53,
+       0.107
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0.33,
+       0.53,
+       0.107
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "item",
+     "position": [
+      0,
+      0.16,
+      -0.34
+     ]
+    },
+    {
+     "id": 1,
+     "type": "fluid",
+     "position": [
+      0.24,
+      0.16,
+      -0.34
+     ]
+    },
+    {
+     "id": 2,
+     "type": "fluid",
+     "position": [
+      -0.24,
+      0.16,
+      -0.34
+     ]
+    },
+    {
+     "id": 3,
+     "type": "power",
+     "position": [
+      0.4,
+      0.16,
+      -0.34
+     ]
+    }
+   ],
+   "cost": {
+    "27119": 1,
+    "27123": 2,
+    "27122": 4,
+    "27120": 2,
+    "27116": 8
+   },
+   "behaviour": "ma_terminal"
+  },
+  {
+   "id": 27134,
+   "asset": "MAFluidDock",
+   "label": "Industrial Fluid Dock",
+   "description": "Passes fluid between two ships joined by Docking Doors. Both ships need one on the same line, one that sends and one that receives.",
+   "donor": "StorageChest",
+   "state": "StorageState",
+   "menu": "panel",
+   "buildTab": "Fluids",
+   "buildRow": 0,
+   "mass": 80,
+   "snapping": "PreciseOnAny",
+   "bounds": {
+    "center": [
+     0,
+     0.16,
+     0
+    ],
+    "size": [
+     0.96,
+     0.32,
+     0.78
+    ]
+   },
+   "visual": {
+    "clearDonor": true,
+    "fitInteraction": true,
+    "meshes": [
+     {
+      "resource": "ma_dock_light.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     },
+     {
+      "resource": "ma_dock_dark.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_dock_yellow.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       1,
+       0.89,
+       0.25
+      ]
+     },
+     {
+      "resource": "ma_dock_cyan.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.42,
+       0.9,
+       0.95
+      ]
+     },
+     {
+      "resource": "ma_dock_purple.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.72,
+       0.58,
+       0.92
+      ]
+     },
+     {
+      "resource": "ma_dock_mid.obj",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.7,
+       0.7,
+       0.7
+      ]
+     },
+     {
+      "resource": "ma_lampseat_dark.obj",
+      "position": [
+       0,
+       0.16,
+       0.24
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.3,
+       0.3,
+       0.3
+      ]
+     },
+     {
+      "resource": "ma_lamp_light.obj",
+      "position": [
+       0,
+       0.16,
+       0.24
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ],
+      "color": [
+       0.9,
+       0.9,
+       0.9
+      ]
+     }
+    ]
+   },
+   "sockets": [
+    {
+     "id": 0,
+     "type": "fluid",
+     "position": [
+      0.48,
+      0.14,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 1,
+     "type": "fluid",
+     "position": [
+      -0.48,
+      0.14,
+      0
+     ],
+     "relayed": true
+    },
+    {
+     "id": 2,
+     "type": "signal",
+     "position": [
+      0,
+      0.14,
+      -0.39
+     ]
+    }
+   ],
+   "cost": {
+    "27119": 2,
+    "27118": 4,
+    "27123": 2,
+    "27115": 8
+   },
+   "behaviour": "ma_dock"
   }
  ],
  "research": [
@@ -2547,7 +9448,7 @@
    "id": 27102,
    "name": "Stock Control",
    "position": [
-    3,
+    4,
     0
    ],
    "requires": [
@@ -2565,7 +9466,7 @@
    "id": 27103,
    "name": "Charcoal",
    "position": [
-    3,
+    4,
     1
    ],
    "requires": [
@@ -2583,7 +9484,7 @@
    "id": 27104,
    "name": "Star Fuel",
    "position": [
-    4,
+    5,
     1
    ],
    "requires": [
@@ -2602,8 +9503,8 @@
    "id": 27105,
    "name": "Steelmaking",
    "position": [
-    4,
-    0
+    5,
+    2
    ],
    "requires": [
     27103
@@ -2620,8 +9521,8 @@
    "id": 27106,
    "name": "Blast Propulsion",
    "position": [
-    5,
-    0
+    6,
+    3
    ],
    "requires": [
     27105
@@ -2639,8 +9540,8 @@
    "id": 27107,
    "name": "Laser Core",
    "position": [
-    5,
-    1
+    6,
+    2
    ],
    "requires": [
     27105
@@ -2658,7 +9559,7 @@
    "id": 27108,
    "name": "Star Core",
    "position": [
-    6,
+    7,
     1
    ],
    "requires": [
@@ -2671,6 +9572,343 @@
     "101": 60,
     "112": 40,
     "103": 5
+   }
+  },
+  {
+   "id": 27109,
+   "name": "Mechanical Manufacturing",
+   "position": [
+    6,
+    4
+   ],
+   "requires": [
+    27105
+   ],
+   "parts": [
+    "MAMechanicalPress",
+    "MAWireMill",
+    "MAAssembler"
+   ],
+   "cost": {
+    "27112": 20,
+    "101": 40,
+    "112": 40
+   }
+  },
+  {
+   "id": 27110,
+   "name": "Industrial Power",
+   "position": [
+    7,
+    2
+   ],
+   "requires": [
+    27109
+   ],
+   "parts": [
+    "MAIndustrialGenerator"
+   ],
+   "cost": {
+    "27115": 20,
+    "27116": 30,
+    "27118": 2
+   }
+  },
+  {
+   "id": 27111,
+   "name": "Industrial Storage",
+   "position": [
+    7,
+    5
+   ],
+   "requires": [
+    27109
+   ],
+   "parts": [
+    "MAStorageSilo"
+   ],
+   "cost": {
+    "27115": 20,
+    "27117": 8
+   }
+  },
+  {
+   "id": 27112,
+   "name": "Industrial Fluid Handling",
+   "position": [
+    7,
+    6
+   ],
+   "requires": [
+    27109
+   ],
+   "parts": [
+    "MAIndustrialDistiller",
+    "MAIndustrialIntake",
+    "MAIndustrialTank"
+   ],
+   "cost": {
+    "27115": 20,
+    "102": 20,
+    "27118": 2
+   }
+  },
+  {
+   "id": 27113,
+   "name": "Electronics",
+   "position": [
+    7,
+    3
+   ],
+   "requires": [
+    27109
+   ],
+   "parts": [
+    "MAAssembler"
+   ],
+   "cost": {
+    "27116": 40,
+    "102": 20,
+    "104": 10
+   }
+  },
+  {
+   "id": 27114,
+   "name": "Advanced Materials",
+   "position": [
+    9,
+    3
+   ],
+   "requires": [
+    27109
+   ],
+   "parts": [
+    "MAAlloyFoundry"
+   ],
+   "cost": {
+    "27115": 30,
+    "104": 30,
+    "27119": 2
+   }
+  },
+  {
+   "id": 27115,
+   "name": "Fluid Automation",
+   "position": [
+    8,
+    5
+   ],
+   "requires": [
+    27113,
+    27112
+   ],
+   "parts": [
+    "MAFluidMonitor",
+    "MAFluidValve",
+    "MAFlowMeter"
+   ],
+   "cost": {
+    "27115": 15,
+    "27122": 4
+   }
+  },
+  {
+   "id": 27116,
+   "name": "Advanced Logistics",
+   "position": [
+    8,
+    0
+   ],
+   "requires": [
+    27113,
+    27102
+   ],
+   "parts": [
+    "MAPrioritySplitter"
+   ],
+   "cost": {
+    "27117": 10,
+    "27122": 4
+   }
+  },
+  {
+   "id": 27117,
+   "name": "Industrial Chemical Propulsion",
+   "position": [
+    10,
+    5
+   ],
+   "requires": [
+    27113,
+    27112
+   ],
+   "parts": [
+    "MAIndustrialThruster"
+   ],
+   "cost": {
+    "27115": 40,
+    "27118": 4,
+    "27122": 4
+   }
+  },
+  {
+   "id": 27118,
+   "name": "Advanced Electronics",
+   "position": [
+    10,
+    2
+   ],
+   "requires": [
+    27113,
+    27114
+   ],
+   "parts": [
+    "MAAssembler"
+   ],
+   "cost": {
+    "27122": 10,
+    "27120": 10,
+    "27121": 10
+   }
+  },
+  {
+   "id": 27119,
+   "name": "Factory Management",
+   "position": [
+    11,
+    3
+   ],
+   "requires": [
+    27118
+   ],
+   "parts": [
+    "MAControlTerminal"
+   ],
+   "cost": {
+    "27123": 4,
+    "27122": 10
+   }
+  },
+  {
+   "id": 27120,
+   "name": "Mass Production",
+   "position": [
+    11,
+    1
+   ],
+   "requires": [
+    27118,
+    27110
+   ],
+   "parts": [
+    "MAIndustrialKiln",
+    "MAIndustrialSmelter",
+    "MAIndustrialAssembler"
+   ],
+   "cost": {
+    "27119": 5,
+    "27118": 8,
+    "27123": 4
+   }
+  },
+  {
+   "id": 27121,
+   "name": "Advanced Fluid Storage",
+   "position": [
+    11,
+    4
+   ],
+   "requires": [
+    27114,
+    27118
+   ],
+   "parts": [
+    "MAAdvancedTank"
+   ],
+   "cost": {
+    "27121": 20,
+    "27120": 20,
+    "27123": 2
+   }
+  },
+  {
+   "id": 27122,
+   "name": "Electrolysis",
+   "position": [
+    12,
+    6
+   ],
+   "requires": [
+    27114,
+    27112
+   ],
+   "parts": [
+    "MAElectrolyzer"
+   ],
+   "cost": {
+    "27120": 20,
+    "27116": 40,
+    "27122": 6
+   }
+  },
+  {
+   "id": 27123,
+   "name": "Hydrogen Propulsion",
+   "position": [
+    13,
+    2
+   ],
+   "requires": [
+    27122,
+    27118
+   ],
+   "parts": [
+    "MAHydrogenThruster"
+   ],
+   "cost": {
+    "27124": 2,
+    "27121": 30,
+    "27123": 6
+   }
+  },
+  {
+   "id": 27124,
+   "name": "Industrial Electrolysis",
+   "position": [
+    14,
+    1
+   ],
+   "requires": [
+    27123,
+    27120
+   ],
+   "parts": [
+    "MAIndustrialElectrolyzer"
+   ],
+   "cost": {
+    "27124": 4,
+    "27118": 10,
+    "27123": 8
+   }
+  },
+  {
+   "id": 27125,
+   "name": "Industrial Docking",
+   "position": [
+    12,
+    4
+   ],
+   "requires": [
+    27119,
+    27121
+   ],
+   "parts": [
+    "MAFluidDock"
+   ],
+   "cost": {
+    "27119": 6,
+    "27121": 20,
+    "27123": 6
    }
   }
  ]

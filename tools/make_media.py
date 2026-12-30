@@ -44,12 +44,14 @@ def tris(asset, at=(0,0,0), turn=0, wall=False, aim=(0,0)):
     def add(t, n, u, c): T.append(t@R.T+np.array(at)); N.append(n@R.T); U.append(u); C.append(np.tile(c, (len(t),1)))
     for m in PARTS[asset]["visual"]["meshes"]:
         if m.get("shape") == "text": continue
-        t, n, u = obj(m["resource"]); r = euler(m.get("rotation", [0,0,0]))
+        if "screen" in m:
+            w, h = m["scale"][0]/2, m["scale"][1]/2; q = np.array([[[-w,-h,0],[w,-h,0],[w,h,0]],[[-w,-h,0],[w,h,0],[-w,h,0]]])@euler(m["rotation"]).T+np.array(m["position"]); add(q, flat(q), q[...,:2]*0+.5, m["color"]); continue
+        t, n, u = obj(m["resource"]); t = t*np.array(m.get("scale", [1,1,1])); r = euler(m.get("rotation", [0,0,0]))
         if m["resource"].startswith("ma_yaw_"): r = euler([0,aim[0],0])
         if m["resource"].startswith("ma_aim_"): r = euler([-aim[1],aim[0],0])
-        add(t@r.T+np.array(m["position"]), n@r.T, u, m["color"])
+        add(t@r.T+np.array(m["position"]), n@r.T, u, [.35,1,.45] if m["resource"] == "ma_lamp_light.obj" else m["color"])
     # The game puts its own cable plugs on the sockets. These plain rings stand in for them.
-    hw = {"item":[1,.54,.24], "power":[1,.89,.25], "signal":[.4,.8,.51]}
+    hw = {"item":[1,.54,.24], "power":[1,.89,.25], "signal":[.4,.8,.51], "fluid":[.35,.62,.95]}
     for k in PARTS[asset]["sockets"]:
         x, y, z = k["position"]; b = PARTS[asset]["bounds"]["size"]; a = (90 if x > 0 else -90) if abs(x)/b[0] > abs(z)/b[2] else (0 if z > 0 else 180)
         for t, c in ((M.lathe([(.032,0),(.06,0),(.06,.022),(.05,.032),(.032,.032)], 16, True), M.DARK), (M.lathe([(0,0),(.034,0),(.034,.012),(0,.012)], 16), hw[k["type"]])):
