@@ -38,7 +38,7 @@ namespace MaterialAutomation
             memory.Progress = Mathf.Max(0f, memory.Progress - deltaTime);
             memory.Working = memory.Progress > 0f;
 
-            if (!Every(memory, deltaTime, 0.5f)) return;
+            if (!Every(part, memory, deltaTime, 0.5f)) return;
             memory.Status = memory.Full ? "Full, not cutting" : memory.Working ? "Working"
                 : memory.Rocks.Count > 0 ? Target + " nearby" : "No " + Target.ToLowerInvariant() + " nearby";
             memory.Full = false;

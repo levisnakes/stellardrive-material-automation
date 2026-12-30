@@ -129,4 +129,14 @@ Check("every part of the mod asks for the Automation tab", parts.All(p => p.GetP
 var menu = ModuleDefinition.ReadModule(managed + "UI.dll").GetType("UI.BuildMenu.BuildMenu"); var tidy = mod.GetType("MaterialAutomation.OneTabPerPart").Methods.Single(m => m.Name == "Prefix");
 Check("build menu hook matches and runs after the kit's", menu.Methods.Count(m => m.Name == "Start") == 1 && menu.Fields.Any(f => f.Name == "tabsConfig" && f.FieldType.FullName + "&" == tidy.Parameters.Single().ParameterType.FullName) && tidy.CustomAttributes.Any(a => a.AttributeType.Name == "HarmonyPriority" && (int)a.ConstructorArguments[0].Value == 0)
   && kit.GetTypes().Single(t => t.Name == "CustomParts").Methods.Any(m => m.Name == "BeforeBuildMenuStart" && m.CustomAttributes.All(a => a.AttributeType.Name != "HarmonyPriority")));
+var menus = kit.GetTypes().Single(t => t.Name == "ContentConfigMenu");
+MethodDefinition[] Takes(params string[] types) => menus.Methods.Where(m => m.IsStatic && m.IsPrivate && m.ReturnType.FullName == "System.Void" && m.Parameters.Select(q => q.ParameterType.FullName).SequenceEqual(types)).ToArray();
+const string ListOf = "System.Collections.Generic.List`1<SDModKit.Content.";
+var drawRows = Takes(ListOf + "ConfigRow>"); var drawIcons = Takes("UnityEngine.Transform", ListOf + "ConfigIcon>");
+Check("the kit's two menu drawing methods are found, each exactly once", drawRows.Length == 1 && drawIcons.Length == 1 && menus.Fields.Any(f => f.Name == "_layout" && f.IsStatic && f.FieldType.Name == "MenuLayout"));
+Check("the kit names each row after its label and its picture grid Icons", drawIcons[0].Body.Instructions.Any(i => (i.Operand as string) == "Icons") && Takes("SDModKit.Content.ConfigRow").Any(m => m.Body.Instructions.Any(i => (i.Operand as string) == "row")));
+var panelTypes = mod.GetTypes().Where(t => t.Name is "Feeder" or "Sorter" or "StockMonitor").ToArray();
+Check("every picture row in a panel menu has a label to find it by", panelTypes.Length == 3 && parts.Count(p => p.TryGetProperty("menu", out var m) && m.GetString() == "panel") == 3
+  && panelTypes.All(t => { var calls = t.Methods.Single(m => m.Name == "DescribeConfig").Body.Instructions.Where(i => i.Operand is MethodReference r && r.Name == "Picker").ToArray(); return calls.Length > 0 && calls.All(c => c.Previous.OpCode.Name != "ldnull"); }));
+Check("the status is sent along with the settings", mod.GetTypes().Single(t => t.Name == "Machine").Methods.Where(m => m.Name is "Every" or "AddStatus").All(m => m.Body.Instructions.Any(i => (i.Operand as string) == "status")));
 Console.WriteLine(bad == 0 ? "ALL PASS" : bad + " FAILED"); return bad;

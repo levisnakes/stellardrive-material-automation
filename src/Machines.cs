@@ -51,11 +51,13 @@ namespace MaterialAutomation
         public override string Status(ContentPart part)
             => Machines.TryGet(part.ShipId, part.PartId, out Memory memory) ? memory.Status : "";
 
-        private protected static bool Every(Memory memory, float deltaTime, float seconds)
+        private protected static bool Every(ContentPart part, Memory memory, float deltaTime, float seconds)
         {
             memory.Timer += deltaTime;
             if (memory.Timer < seconds) return false;
             memory.Timer = 0f;
+            // Players who join only get a part's settings from the host, so the status travels with them.
+            if (memory.Status.Length > 0) part.Config.Set("status", memory.Status);
             return true;
         }
 
@@ -81,8 +83,9 @@ namespace MaterialAutomation
 
         protected static void AddStatus(ContentPart part, List<ConfigRow> rows)
         {
-            if (Machines.TryGet(part.ShipId, part.PartId, out Memory memory) && memory.Status.Length > 0)
-                rows.Add(new ConfigRow { Label = "Status", Value = memory.Status });
+            string status = Machines.TryGet(part.ShipId, part.PartId, out Memory memory) && memory.Status.Length > 0
+                ? memory.Status : part.Config.GetString("status", "");
+            if (status.Length > 0) rows.Add(new ConfigRow { Label = "Status", Value = status });
         }
 
         protected static ConfigRow Number(ContentPart part, string label, string key, int fallback, int min, int max)
@@ -97,10 +100,11 @@ namespace MaterialAutomation
             };
         }
 
-        protected static ConfigRow Picker(IEnumerable<uint> items, Func<uint, bool> chosen, Action<uint> click)
+        protected static ConfigRow Picker(IEnumerable<uint> items, Func<uint, bool> chosen, Action<uint> click, string label = null)
         {
             return new ConfigRow
             {
+                Label = label,
                 Icons = items.Select(id => new ConfigIcon
                 {
                     Name = Materials.Name(id),
@@ -136,7 +140,7 @@ namespace MaterialAutomation
         public override void ServerTick(ContentPart part, float deltaTime)
         {
             Memory memory = Machines.Of(part);
-            if (!Every(memory, deltaTime, 1f)) return;
+            if (!Every(part, memory, deltaTime, 1f)) return;
             memory.Working = false;
             List<Store> stores = Network.ChainedStores(Network.Group(part.ShipId, part.PartId, 0) ?? Network.Group(part.ShipId, part.PartId, 1), part.ShipId, part.PartId);
             int keep = part.Config.GetInt("keep", 10);
@@ -164,7 +168,7 @@ namespace MaterialAutomation
                     List<uint> chosen = Fuel.All.Select(f => f.Id).Where(f => Allowed(part, key, f)).ToList();
                     if (!chosen.Remove(id)) chosen.Add(id);
                     part.Config.SetIds(key, chosen);
-                }));
+                }, "Fuel"));
             }
         }
 
@@ -180,7 +184,7 @@ namespace MaterialAutomation
         public override void ServerTick(ContentPart part, float deltaTime)
         {
             Memory memory = Machines.Of(part);
-            if (!Every(memory, deltaTime, 0.5f)) return;
+            if (!Every(part, memory, deltaTime, 0.5f)) return;
             memory.Working = false;
             var input = Network.Group(part.ShipId, part.PartId, 0);
             var match = Network.Group(part.ShipId, part.PartId, 1);
@@ -224,7 +228,7 @@ namespace MaterialAutomation
                 List<uint> filter = part.Config.GetIds("filter");
                 if (!filter.Remove(id)) filter.Add(id);
                 part.Config.SetIds("filter", filter);
-            }));
+            }, "Materials"));
         }
     }
 
@@ -241,7 +245,7 @@ namespace MaterialAutomation
                 memory.Loaded = true;
                 memory.On = part.Config.GetBool("on", false);
             }
-            if (!Every(memory, deltaTime, 0.5f)) return;
+            if (!Every(part, memory, deltaTime, 0.5f)) return;
             var group = Network.Group(part.ShipId, part.PartId, 0) ?? Network.Group(part.ShipId, part.PartId, 1);
             uint item = (uint)part.Config.GetInt("item", (int)Materials.Wood);
             int stock = 0;
@@ -263,7 +267,8 @@ namespace MaterialAutomation
         {
             AddStatus(part, rows);
             rows.Add(new ConfigRow { Section = "Watch" });
-            rows.Add(Picker(Materials.Known, id => part.Config.GetInt("item", (int)Materials.Wood) == id, id => part.Config.Set("item", (int)id)));
+            rows.Add(Picker(Materials.Known, id => part.Config.GetInt("item", (int)Materials.Wood) == id, id => part.Config.Set("item", (int)id),
+                Materials.Name((uint)part.Config.GetInt("item", (int)Materials.Wood))));
             rows.Add(Number(part, "Signal on below", "low", 20, 1, 1000));
             rows.Add(Number(part, "Signal off at", "high", 100, 1, 1000));
         }

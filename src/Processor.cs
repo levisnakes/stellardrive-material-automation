@@ -37,7 +37,7 @@ namespace MaterialAutomation
                     if (inventory != null && _recipe.TryMake(ref inventory, id => ItemMove.MaxStack(id))) part.Ship.UpdatePartState(part.PartId, inventory);
                 }
             }
-            if (!Every(memory, deltaTime, 0.5f)) return;
+            if (!Every(part, memory, deltaTime, 0.5f)) return;
             bool wasWorking = memory.Working;
             memory.Status = Plan(part, memory);
             memory.Working = memory.Status.Length == 0;

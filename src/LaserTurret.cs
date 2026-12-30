@@ -58,7 +58,7 @@ namespace MaterialAutomation
 
             string status = Step(part, memory, turret, power, deltaTime);
             TurretLink.Send(part, turret, deltaTime);
-            if (!Every(memory, deltaTime, 0.5f)) return;
+            if (!Every(part, memory, deltaTime, 0.5f)) return;
             memory.Status = status;
             PushOut(part, PartAsset, 20);
         }
