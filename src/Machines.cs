@@ -294,7 +294,7 @@ namespace MaterialAutomation
             int keep = Math.Max(0, part.Config.GetInt("keep", 100));
             foreach (uint item in chosen)
             {
-                int extra = ItemLogic.Extra(chests.Sum(c => ItemLogic.Count(c.State, item)), keep, PerStep);
+                int extra = ItemLogic.Extra(chests.Sum(c => ItemLogic.Count(c.State, item)), keep, PerStep), planned = extra;
                 // The furthest chest first, so the ones close by stay stocked.
                 for (int i = chests.Count - 1; i >= 0 && extra > 0; i--)
                 {
@@ -306,6 +306,7 @@ namespace MaterialAutomation
                     extra -= gone;
                     memory.Working = true;
                 }
+                TrashLink.Send(part, item, planned - extra);
             }
             memory.Status = memory.Working ? "Throwing out" : "Nothing over the limit";
         }

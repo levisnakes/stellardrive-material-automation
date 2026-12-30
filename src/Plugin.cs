@@ -62,6 +62,7 @@ namespace MaterialAutomation
             Machines.Clear();
             TurretLink.Clear();
             Reach.Clear();
+            TrashLink.Clear();
             Burners.Clear();
         }
     }
@@ -122,6 +123,7 @@ namespace MaterialAutomation
                 if ((filter.name.StartsWith("ma_yaw_") || filter.name.StartsWith("ma_aim_")) && filter.GetComponent<TurretPiece>() == null) filter.gameObject.AddComponent<TurretPiece>();
                 if (filter.name.StartsWith("ma_spin_") && filter.GetComponent<Spinner>() == null) filter.gameObject.AddComponent<Spinner>();
                 if (filter.name.StartsWith("ma_fire_") && filter.GetComponent<Fire>() == null) filter.gameObject.AddComponent<Fire>();
+                if (filter.name == "ma_trash_dark" && filter.GetComponent<TrashPiece>() == null) filter.gameObject.AddComponent<TrashPiece>();
                 if (filter.name.StartsWith("ma_ram_") && filter.GetComponent<Ram>() == null) filter.gameObject.AddComponent<Ram>();
             }
         }

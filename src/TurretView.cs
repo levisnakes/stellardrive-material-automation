@@ -68,6 +68,7 @@ namespace MaterialAutomation
             }
             _network = network;
             network.ClientManager.RegisterBroadcast<Move>(OnMove);
+            TrashLink.Listen(network);
         }
 
         private static void OnMove(Move move, Channel channel)

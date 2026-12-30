@@ -34,7 +34,7 @@ Item pipes work like the game's own cables: connect one pipe socket to another. 
 | Auto-Feeder | Item Pipes | Keeps fuel and ice in machines, taken from chests on the same pipes. Pick which fuels thrusters and generators get. The best one available is used first. |
 | Sorter | Item Pipes | IN to MATCH for the materials you pick, REST for everything else. |
 | Laser Turret | Laser Mining | Attaches to any surface. Aims at rocks within 50 m that it can see and burns each one away in about a third of a second. Needs up to 3000 W and slows down with less. A laser core makes it reach further. Pick which materials it shoots. It skips trees and Stellar Shards unless you pick them. |
-| Trash Chute | Item Pipes | Destroys what you have too much of in the chests on its pipes. You pick the materials and how many of each to keep. It does nothing until you pick something. |
+| Trash Chute | Item Pipes | Destroys what you have too much of in the chests on its pipes. You pick the materials and how many of each to keep. It does nothing until you pick something. You see some of the items fall in, just for show. |
 | Stock Monitor | Stock Control | Signal is 1 when a material runs low and 0 once it is full again. |
 | Kiln | Charcoal | 2 wood make 1 charcoal in 4 s. Needs no power. Leaves 20 wood in the chests unless you change it. |
 | Fuel Press | Star Fuel | 4 charcoal and 1 Stellar Shard make 4 Star Fuel in 12 s. Needs 800 W. |
