@@ -9,10 +9,15 @@ using Ships.Interface.Model.Parts.Common;
 using Ships.Interface.Model.Parts.State;
 using Ships.Interface.Model.Parts.StateTypes;
 using UnityEngine;
-using PartKey = System.ValueTuple<uint, ushort>;
 
 namespace MaterialAutomation
 {
+    /// <summary>What the light on a machine shows.</summary>
+    public enum Lamp : byte
+    {
+        Off = 0, Running = 1, Waiting = 2, Blocked = 3, NoPower = 4, Idle = 5
+    }
+
     /// <summary>What a machine remembers while the world is open.</summary>
     internal sealed class Memory
     {
@@ -27,22 +32,64 @@ namespace MaterialAutomation
         public IReadOnlyList<Rock> Rocks = Array.Empty<Rock>();
         public float RockTimer;
         public TurretState Turret;
+
+        public Lamp Lamp = Lamp.Idle;
+        /// <summary>What is wrong, in a word or two, for the terminal to count alike machines by.</summary>
+        public string Trouble = "";
+        /// <summary>How full or how far along the machine is, from 0 to 1, for its moving parts and gauges.</summary>
+        public float Level;
+        /// <summary>Power it asks for while it works, and the socket it asks through.</summary>
+        public float Watts;
+        public byte PowerSocket = Processor.PowerSocket;
+        /// <summary>The part of that power it is getting, from 0 to 1.</summary>
+        public float Share;
+        /// <summary>Fluids waiting inside the machine until the pipes take them.</summary>
+        public float[] Tanks;
+        public GeneratorState Generator;
+        public FlowState Flow;
+        /// <summary>Everything the machine has made and used since the world was opened.</summary>
+        public readonly Ledger Ledger = new Ledger();
+        /// <summary>Set by machines that give a signal of their own.</summary>
+        public bool Signals;
+        public double Signal;
+        public byte SignalSocket;
+        public string Asset;
+
+        public void Say(Lamp lamp, string status, string trouble = "")
+        {
+            Lamp = lamp;
+            Status = status;
+            Trouble = trouble;
+        }
     }
 
     internal static class Machines
     {
-        private static readonly Dictionary<PartKey, Memory> All = new Dictionary<PartKey, Memory>();
+        private static readonly Dictionary<uint, Dictionary<ushort, Memory>> Ships = new Dictionary<uint, Dictionary<ushort, Memory>>();
+        private static readonly Dictionary<ushort, Memory> None = new Dictionary<ushort, Memory>();
 
         public static Memory Of(ContentPart part)
         {
-            var key = (part.ShipId, part.PartId);
-            if (!All.TryGetValue(key, out Memory memory)) All[key] = memory = new Memory();
+            if (!Ships.TryGetValue(part.ShipId, out Dictionary<ushort, Memory> ship)) Ships[part.ShipId] = ship = new Dictionary<ushort, Memory>();
+            if (!ship.TryGetValue(part.PartId, out Memory memory))
+            {
+                // Machines built one after another start at different moments, so they do not all look around in the same tick.
+                ship[part.PartId] = memory = new Memory { Timer = part.PartId % 10 * 0.05f, Asset = part.Def?.Asset };
+            }
             return memory;
         }
 
-        public static bool TryGet(uint ship, ushort part, out Memory memory) => All.TryGetValue((ship, part), out memory);
-        public static void Forget(uint ship, ushort part) => All.Remove((ship, part));
-        public static void Clear() => All.Clear();
+        public static bool TryGet(uint ship, ushort part, out Memory memory)
+        {
+            memory = null;
+            return Ships.TryGetValue(ship, out Dictionary<ushort, Memory> parts) && parts.TryGetValue(part, out memory);
+        }
+
+        /// <summary>Every machine on a ship that has run at least once.</summary>
+        public static Dictionary<ushort, Memory> On(uint ship) => Ships.TryGetValue(ship, out Dictionary<ushort, Memory> parts) ? parts : None;
+        public static IEnumerable<KeyValuePair<uint, Dictionary<ushort, Memory>>> All => Ships;
+        public static void Forget(uint ship, ushort part) { if (Ships.TryGetValue(ship, out Dictionary<ushort, Memory> parts)) parts.Remove(part); }
+        public static void Clear() => Ships.Clear();
     }
 
     public abstract class Machine : PartBehaviour
@@ -66,6 +113,9 @@ namespace MaterialAutomation
         protected static IStoragePart Inventory(ContentPart part)
             => part.Ship.TryGetStatefulPart(part.PartId, out StatefulPart live) ? live.State as IStoragePart : null;
 
+        /// <summary>What to show in a menu. A joined player has no ship on the host's side, so the part's own copy is used.</summary>
+        protected static IStoragePart Contents(ContentPart part) => part.Ship != null ? Inventory(part) : part.Part?.State as IStoragePart;
+
         /// <summary>How much of the power it asks for a machine is getting, from 0 to 1.</summary>
         protected static float PowerShare(ContentPart part, byte socket)
         {
@@ -75,11 +125,16 @@ namespace MaterialAutomation
         }
 
         /// <summary>True when a cable is on the signal socket and its value is 0.</summary>
-        protected static bool SignalOff(ContentPart part, byte socket)
+        protected static bool SignalOff(ContentPart part, byte socket) => Signal(part, socket, 1.0) == 0.0;
+
+        /// <summary>The signal on a socket, or the given value when nothing is plugged in.</summary>
+        protected static double Signal(ContentPart part, byte socket, double without)
         {
             var connections = GameRefs.Service<Ships.Cables.ConnectionsServerTracker>();
             var signal = new EntityPartSocket(part.ShipId, part.PartId, socket);
-            return connections != null && connections.TryGetSignalConnectionGroupWithSocket(signal, out _) && Math.Abs(connections.GetSocketSignalValue(signal)) < 0.001;
+            if (connections == null || !connections.TryGetSignalConnectionGroupWithSocket(signal, out _)) return without;
+            double value = connections.GetSocketSignalValue(signal);
+            return Math.Abs(value) < 0.001 ? 0.0 : value;
         }
 
         protected static void AddStatus(ContentPart part, List<ConfigRow> rows)
@@ -89,16 +144,36 @@ namespace MaterialAutomation
             if (status.Length > 0) rows.Add(new ConfigRow { Label = "Status", Value = status });
         }
 
+        /// <summary>A row with text on the left and right. Beside an inventory there is only room for one, so both go in it.</summary>
+        protected static ConfigRow Line(string label, string value) => new ConfigRow { Label = label, Value = value };
+
         protected static ConfigRow Number(ContentPart part, string label, string key, int fallback, int min, int max)
         {
-            int[] steps = { -10, -1, 1, 10 };
+            int[] steps = max > 200 ? new[] { -100, -10, 10, 100 } : new[] { -10, -1, 1, 10 };
             return new ConfigRow
             {
                 // Menus beside an inventory leave out the value of a row that has buttons, so there it goes in the label.
                 Label = part.Def != null && part.Def.Menu == "config" ? label + ": " + part.Config.GetInt(key, fallback) : label,
                 Value = part.Config.GetInt(key, fallback).ToString(),
-                Choices = new[] { "-10", "-1", "+1", "+10" },
-                OnChoose = i => part.Config.Set(key, Mathf.Clamp(part.Config.GetInt(key, fallback) + steps[i], min, max))
+                Choices = steps.Select(s => s > 0 ? "+" + s : s.ToString()).ToArray(),
+                OnChoose = i =>
+                {
+                    int now = part.Config.GetInt(key, fallback), next = now + steps[i];
+                    // From 1, +100 gives 100 and not 101, so round numbers are easy to reach.
+                    if (steps[i] > 1 && now < steps[i] && now == min) next = steps[i];
+                    part.Config.Set(key, Mathf.Clamp(next, min, max));
+                }
+            };
+        }
+
+        /// <summary>A row of buttons of which one is chosen.</summary>
+        protected static ConfigRow Pick(ContentPart part, string label, string key, int fallback, params string[] names)
+        {
+            int now = Mathf.Clamp(part.Config.GetInt(key, fallback), 0, names.Length - 1);
+            return new ConfigRow
+            {
+                Label = part.Def != null && part.Def.Menu == "config" ? label + ": " + names[now] : label,
+                Value = names[now], Choices = names, OnChoose = i => part.Config.Set(key, i)
             };
         }
 
@@ -120,17 +195,16 @@ namespace MaterialAutomation
         /// <summary>Pushes a machine's finished items into the chests on its pipes.</summary>
         protected static void PushOut(ContentPart part, string asset, int perItem, Func<uint, bool> which = null)
         {
-            var group = Network.Group(part.ShipId, part.PartId, 0);
-            if (group == null) group = Network.Group(part.ShipId, part.PartId, 1);
             IStoragePart inventory = Inventory(part);
-            if (group == null || inventory == null) return;
+            if (inventory == null) return;
             List<uint> kinds = ItemLogic.Kinds(inventory);
             if (which != null) kinds.RemoveAll(k => !which(k));
             if (kinds.Count == 0) return;
+            var group = Network.Group(part.ShipId, part.PartId, 0) ?? Network.Group(part.ShipId, part.PartId, 1);
+            if (group == null) return;
             List<Store> stores = Network.ChainedStores(group, part.ShipId, part.PartId);
-            var ship = GameRefs.Service<Ships.Services.ShipsServerTracker>()?.GetShip(part.ShipId);
-            if (ship == null || stores.Count == 0) return;
-            var self = new Store { Ship = ship, PartId = part.PartId, State = inventory, Asset = asset };
+            Store self = stores.Count == 0 ? null : Store.Self(part, asset);
+            if (self == null) return;
             foreach (uint item in kinds)
                 Network.SendToChests(self, stores, item, perItem);
         }
@@ -144,18 +218,22 @@ namespace MaterialAutomation
             Memory memory = Machines.Of(part);
             if (!Every(part, memory, deltaTime, 1f)) return;
             memory.Working = false;
-            List<Store> stores = Network.ChainedStores(Network.Group(part.ShipId, part.PartId, 0) ?? Network.Group(part.ShipId, part.PartId, 1), part.ShipId, part.PartId);
+            List<Store> stores = Network.Around(part);
             int keep = part.Config.GetInt("keep", 10);
             bool anyMachine = false, short_ = false;
             foreach (Store machine in stores)
             {
+                // The mod's own machines fetch what they need themselves.
+                anyMachine |= machine.Recipe != null || machine.Asset == IndustrialGenerator.PartAsset;
                 if (!machine.IsMachine) continue;
                 anyMachine = true;
                 string key = FuelKey(machine);
                 short_ |= Supply.Stock(machine, stores, keep, id => Allowed(part, key, id), out int moved);
                 memory.Working |= moved > 0;
             }
-            memory.Status = !anyMachine ? "No machines connected" : short_ ? "Needs more fuel or ice" : "All machines stocked";
+            if (!anyMachine) memory.Say(Lamp.Idle, "No machines connected");
+            else if (short_) memory.Say(Lamp.Waiting, "Waiting for fuel or ice", "fuel or ice");
+            else memory.Say(Lamp.Running, "All machines stocked");
         }
 
         public override void DescribeConfig(ContentPart part, List<ConfigRow> rows)
@@ -191,10 +269,10 @@ namespace MaterialAutomation
             var input = Network.Group(part.ShipId, part.PartId, 0);
             var match = Network.Group(part.ShipId, part.PartId, 1);
             var rest = Network.Group(part.ShipId, part.PartId, 2);
-            if (input == null) { memory.Status = "Nothing connected to IN"; return; }
-            if (match == null && rest == null) { memory.Status = "Nothing connected to MATCH or REST"; return; }
+            if (input == null) { memory.Say(Lamp.Idle, "Nothing connected to IN"); return; }
+            if (match == null && rest == null) { memory.Say(Lamp.Idle, "Nothing connected to MATCH or REST"); return; }
             // Joining IN to an output would send the same items round for ever.
-            if (input.Id == match?.Id || input.Id == rest?.Id) { memory.Status = "IN is joined to an output"; return; }
+            if (input.Id == match?.Id || input.Id == rest?.Id) { memory.Say(Lamp.Blocked, "IN is joined to an output", "wrong pipes"); return; }
 
             List<Store> sources = Network.ChainedStores(input, part.ShipId, part.PartId);
             List<Store> matchStores = Network.ChainedStores(match, part.ShipId, part.PartId);
@@ -217,7 +295,9 @@ namespace MaterialAutomation
                 }
             }
             memory.Working = left < PerStep;
-            memory.Status = memory.Working ? "Sorting" : stuck ? "Output is full or not connected" : "Waiting for items";
+            if (memory.Working) memory.Say(Lamp.Running, "Sorting");
+            else if (stuck) memory.Say(Lamp.Blocked, "Output is full or not connected", "output full");
+            else memory.Say(Lamp.Idle, "Waiting for items");
         }
 
         public override void DescribeConfig(ContentPart part, List<ConfigRow> rows)
@@ -261,8 +341,12 @@ namespace MaterialAutomation
             // With no chest to read, stay off rather than ask for materials for ever.
             memory.On = anyChest && ItemLogic.Refill(memory.On, stock, part.Config.GetInt("low", 20), part.Config.GetInt("high", 100));
             memory.Working = memory.On;
+            memory.Signals = true;
+            memory.SignalSocket = SignalSocket;
+            memory.Signal = memory.On ? 1.0 : 0.0;
             if (part.Config.GetBool("on", false) != memory.On) part.Config.Set("on", memory.On);
-            memory.Status = !anyChest ? "No chest connected" : Materials.Name(item) + ": " + stock + (memory.On ? ", signal on" : ", signal off");
+            memory.Say(!anyChest ? Lamp.Idle : memory.On ? Lamp.Waiting : Lamp.Running,
+                !anyChest ? "No connected item storage" : Materials.Name(item) + ": " + stock + (memory.On ? ", signal on" : ", signal off"));
         }
 
         public override void DescribeConfig(ContentPart part, List<ConfigRow> rows)
@@ -271,8 +355,8 @@ namespace MaterialAutomation
             rows.Add(new ConfigRow { Section = "Watch" });
             rows.Add(Picker(Materials.Known, id => part.Config.GetInt("item", (int)Materials.Wood) == id, id => part.Config.Set("item", (int)id),
                 Materials.Name((uint)part.Config.GetInt("item", (int)Materials.Wood))));
-            rows.Add(Number(part, "Signal on below", "low", 20, 1, 1000));
-            rows.Add(Number(part, "Signal off at", "high", 100, 1, 1000));
+            rows.Add(Number(part, "Signal on below", "low", 20, 1, 9000));
+            rows.Add(Number(part, "Signal off at", "high", 100, 1, 9000));
         }
     }
 
@@ -287,10 +371,10 @@ namespace MaterialAutomation
             if (!Every(part, memory, deltaTime, 0.5f)) return;
             memory.Working = false;
             List<uint> chosen = part.Config.GetIds("trash");
-            if (chosen.Count == 0) { memory.Status = "Nothing picked to throw out"; return; }
+            if (chosen.Count == 0) { memory.Say(Lamp.Idle, "Nothing picked to throw out"); return; }
             var group = Network.Group(part.ShipId, part.PartId, 0) ?? Network.Group(part.ShipId, part.PartId, 1);
             List<Store> chests = Network.ChainedStores(group, part.ShipId, part.PartId).Where(s => s.IsChest).ToList();
-            if (chests.Count == 0) { memory.Status = "No chest connected"; return; }
+            if (chests.Count == 0) { memory.Say(Lamp.Idle, "No connected item storage"); return; }
             int keep = Math.Max(0, part.Config.GetInt("keep", 100));
             foreach (uint item in chosen)
             {
@@ -301,14 +385,14 @@ namespace MaterialAutomation
                     IStoragePart state = chests[i].State;
                     int gone = ItemLogic.Remove(ref state, item, extra);
                     if (gone == 0) continue;
-                    chests[i].State = state;
-                    chests[i].Save();
+                    chests[i].Put(state);
                     extra -= gone;
                     memory.Working = true;
                 }
+                if (planned > extra) memory.Ledger.Used(item, planned - extra);
                 TrashLink.Send(part, item, planned - extra);
             }
-            memory.Status = memory.Working ? "Throwing out" : "Nothing over the limit";
+            memory.Say(memory.Working ? Lamp.Running : Lamp.Idle, memory.Working ? "Throwing out" : "Nothing over the limit");
         }
 
         public override void DescribeConfig(ContentPart part, List<ConfigRow> rows)
@@ -321,7 +405,7 @@ namespace MaterialAutomation
                 if (!chosen.Remove(id)) chosen.Add(id);
                 part.Config.SetIds("trash", chosen);
             }, "Materials"));
-            rows.Add(Number(part, "Keep this many of each", "keep", 100, 0, 1000));
+            rows.Add(Number(part, "Keep this many of each", "keep", 100, 0, 9000));
         }
     }
 }

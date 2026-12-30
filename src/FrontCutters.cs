@@ -39,8 +39,9 @@ namespace MaterialAutomation
             memory.Working = memory.Progress > 0f;
 
             if (!Every(part, memory, deltaTime, 0.5f)) return;
-            memory.Status = memory.Full ? "Full, not cutting" : memory.Working ? "Working"
-                : memory.Rocks.Count > 0 ? Target + " nearby" : "No " + Target.ToLowerInvariant() + " nearby";
+            if (memory.Full) memory.Say(Lamp.Blocked, "Storage full, not cutting", "storage full");
+            else if (memory.Working) memory.Say(Lamp.Running, "Working");
+            else memory.Say(Lamp.Idle, memory.Rocks.Count > 0 ? Target + " nearby" : "No " + Target.ToLowerInvariant() + " nearby");
             memory.Full = false;
             FeedMachines(part);
             PushOut(part, Asset, 20);
@@ -66,7 +67,9 @@ namespace MaterialAutomation
                 }
                 ItemDrop drop = target.Object.GetItemDrop();
                 if (!Ground.Take(target)) continue;
-                gained |= ItemLogic.Add(ref inventory, drop.ItemId, drop.Quantity, ItemMove.MaxStack(drop.ItemId)) > 0;
+                int added = ItemLogic.Add(ref inventory, drop.ItemId, drop.Quantity, ItemMove.MaxStack(drop.ItemId));
+                memory.Ledger.Made(drop.ItemId, added);
+                gained |= added > 0;
                 memory.Progress = 3f;
             }
             memory.Rocks = left;
@@ -79,14 +82,12 @@ namespace MaterialAutomation
         /// </summary>
         private void FeedMachines(ContentPart part)
         {
-            IStoragePart inventory = Inventory(part);
             var group = Network.Group(part.ShipId, part.PartId, 0) ?? Network.Group(part.ShipId, part.PartId, 1);
-            var ship = GameRefs.Service<ShipsServerTracker>()?.GetShip(part.ShipId);
-            if (inventory == null || group == null || ship == null) return;
-            if (Network.HasFeeder(group, part.ShipId, part.PartId)) return;
+            Store self = group == null || Network.HasFeeder(group, part.ShipId, part.PartId) ? null : Store.Self(part, Asset);
+            if (self == null) return;
             List<Store> stores = Network.ChainedStores(group, part.ShipId, part.PartId);
-            var sources = new List<Store> { new Store { Ship = ship, PartId = part.PartId, State = inventory, Asset = Asset } };
-            sources.AddRange(stores.Where(s => s.IsChest || Recipe.Of(s.Asset) != null));
+            var sources = new List<Store> { self };
+            sources.AddRange(stores.Where(s => s.IsChest || s.Recipe != null));
             int keep = part.Config.GetInt("keep", 10);
             foreach (Store machine in stores)
                 if (machine.IsMachine && Cuts(Supply.Basic(machine))) Supply.Stock(machine, sources, keep, id => true, out _);

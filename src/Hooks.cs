@@ -13,6 +13,7 @@ using Ships.Cables.Power;
 using Ships.Interface.Model.Parts;
 using Ships.Interface.Model.Parts.Common;
 using Ships.Interface.Model.Parts.State;
+using Ships.Interface.Model.State;
 using Ships.Parts.Common;
 using Ships.Parts.Common.Model;
 using Ships.Services;
@@ -28,30 +29,31 @@ namespace MaterialAutomation
         private static void Postfix(TrackedShipServer __instance, float deltaTime)
         {
             PowerServerTracker power = null;
-            foreach (ContentPart part in ContentRuntime.PartsOn(__instance))
+            uint ship = ((IShipStateRead)__instance).Id;
+            foreach (KeyValuePair<ushort, Memory> machine in Machines.On(ship))
             {
-                if (part.Def == null) continue;
-                bool turret = part.Def.Asset == LaserTurret.PartAsset;
-                if (!Machines.TryGet(part.ShipId, part.PartId, out Memory memory) || !memory.Working) continue;
-                float watts = turret ? memory.Turret?.Core.Watts ?? 0f : Recipe.Of(part.Def.Asset)?.Watts ?? 0f;
-                if (watts <= 0f) continue;
+                Memory memory = machine.Value;
+                if (!memory.Working || memory.Watts <= 0f) continue;
                 if (power == null) power = GameRefs.Service<PowerServerTracker>();
-                if (power != null && power.TryGetGroupFromSocket(new EntityPartSocket(part.ShipId, part.PartId, turret ? LaserTurret.PowerSocket : Processor.PowerSocket), out PowerGroupServerState state))
-                    state.TotalPowerNeeded += watts * deltaTime;
+                if (power != null && power.TryGetGroupFromSocket(new EntityPartSocket(ship, machine.Key, memory.PowerSocket), out PowerGroupServerState state))
+                    state.TotalPowerNeeded += memory.Watts * deltaTime;
             }
         }
     }
 
     internal static class MonitorSignal
     {
+        /// <summary>Parts of the mod that give a signal of their own, and the socket it comes out of.</summary>
+        public static readonly Dictionary<string, byte> Sources = new Dictionary<string, byte> { ["MAStockMonitor"] = StockMonitor.SignalSocket, [FluidMonitor.PartAsset] = FluidMonitor.SignalSocket };
+
         public static bool IsOutput(EntityPartSocket socket)
         {
-            if (socket.Socket.SocketId != StockMonitor.SignalSocket) return false;
+            if (!Sources.ContainsValue(socket.Socket.SocketId)) return false;
             ShipsServerTracker ships = GameRefs.Service<ShipsServerTracker>();
             TrackedShipServer ship = ships == null ? null : ships.GetShip(socket.EntityId);
             if (ship == null || !ship.TryGetStatefulPart(socket.Socket.PartId, out StatefulPart part)) return false;
             ContentPartDef def = ContentRegistry.PartDef(part.Settings.id);
-            return def != null && def.Asset == "MAStockMonitor";
+            return def != null && Sources.TryGetValue(def.Asset, out byte output) && output == socket.Socket.SocketId;
         }
     }
 
@@ -60,8 +62,9 @@ namespace MaterialAutomation
     {
         private static void Postfix(EntityPartSocket entityPartSocket, ref double __result)
         {
-            if (MonitorSignal.IsOutput(entityPartSocket))
-                __result = Machines.TryGet(entityPartSocket.EntityId, entityPartSocket.Socket.PartId, out Memory memory) && memory.On ? 1.0 : 0.0;
+            // The machine's memory says whether it signals, so parts that do not cost nothing here.
+            if (Machines.TryGet(entityPartSocket.EntityId, entityPartSocket.Socket.PartId, out Memory memory) && memory.Signals && memory.SignalSocket == entityPartSocket.Socket.SocketId)
+                __result = memory.Signal;
         }
     }
 
@@ -99,8 +102,8 @@ namespace MaterialAutomation
             {
                 foreach (ContentPart part in ContentRuntime.PartsOn(ship))
                 {
-                    if (part.Def == null || part.Def.Asset != "MAStockMonitor") continue;
-                    var socket = new EntityPartSocket(part.ShipId, part.PartId, StockMonitor.SignalSocket);
+                    if (part.Def == null || !MonitorSignal.Sources.TryGetValue(part.Def.Asset, out byte output)) continue;
+                    var socket = new EntityPartSocket(part.ShipId, part.PartId, output);
                     if (!connections.TryGetSignalConnectionGroupWithSocket(socket, out ConnectionGroup group)) continue;
                     object operation = Activator.CreateInstance(Operation);
                     Kind.SetValue(operation, EvaluateGroup);

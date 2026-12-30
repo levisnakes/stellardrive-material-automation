@@ -46,6 +46,7 @@ namespace MaterialAutomation
         public static readonly Vector3 Hinge = new Vector3(0f, 0.72f, 0f);
         public const float Muzzle = 0.95f;
 
+        private const string Off = "Disabled by signal";
         private static readonly RaycastHit[] Hits = new RaycastHit[64];
         private static int _solid;
 
@@ -56,12 +57,15 @@ namespace MaterialAutomation
         {
             Memory memory = Machines.Of(part);
             TurretState turret = memory.Turret ?? (memory.Turret = new TurretState { Core = Core.In(Inventory(part)) });
-            float power = memory.Working ? PowerShare(part, PowerSocket) : 0f;
+            float power = memory.Share = memory.Working ? PowerShare(part, PowerSocket) : 0f;
+            memory.PowerSocket = PowerSocket;
+            memory.Watts = turret.Core.Watts;
 
             string status = Step(part, memory, turret, power, deltaTime);
             TurretLink.Send(part, turret, deltaTime);
             if (!Every(part, memory, deltaTime, 0.5f)) return;
-            memory.Status = status;
+            memory.Say(turret.Firing || turret.Target.HasValue ? power <= 0.001f ? Lamp.NoPower : Lamp.Running : status == "Full" ? Lamp.Blocked : status == Off ? Lamp.Off : Lamp.Idle,
+                status, status == "Full" ? "storage full" : turret.Target.HasValue && power <= 0.001f ? "power" : "");
             turret.Core = Core.In(Inventory(part));
             Reach.Ask(part.ShipId, turret.Core.Range);
             PushOut(part, PartAsset, 20, item => !Core.Is(item));
@@ -72,7 +76,7 @@ namespace MaterialAutomation
             bool wasWorking = memory.Working;
             memory.Working = false;
             turret.Firing = false;
-            if (SignalOff(part, 2)) { Drop(turret); return "Turned off by signal"; }
+            if (SignalOff(part, 2)) { Drop(turret); return Off; }
 
             // Positions are only true in the space they were read in.
             if (turret.Target.HasValue && turret.Space != part.Ship.PhysicsState.SpaceId) Drop(turret);
@@ -143,7 +147,9 @@ namespace MaterialAutomation
             if (inventory == null || rock.Object == null) return;
             ItemDrop drop = rock.Object.GetItemDrop();
             if (!Ground.Take(rock)) return;
-            if (ItemLogic.Add(ref inventory, drop.ItemId, drop.Quantity, ItemMove.MaxStack(drop.ItemId)) > 0)
+            int added = ItemLogic.Add(ref inventory, drop.ItemId, drop.Quantity, ItemMove.MaxStack(drop.ItemId));
+            Machines.Of(part).Ledger.Made(drop.ItemId, added);
+            if (added > 0)
                 part.Ship.UpdatePartState(part.PartId, inventory);
         }
 

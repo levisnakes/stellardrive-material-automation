@@ -85,4 +85,67 @@ namespace MaterialAutomation
             return 0;
         }
     }
+
+    /// <summary>What one piece gives in the Industrial Generator: about a quarter more energy than in the game's own, and much faster.</summary>
+    public sealed class PowerFuel
+    {
+        public uint Id;
+        public float Watts;
+        public float Seconds;
+        public float Joules => Watts * Seconds;
+
+        /// <summary>Best first.</summary>
+        public static readonly PowerFuel[] All =
+        {
+            new PowerFuel { Id = Fuel.StarFuel, Watts = 35000f, Seconds = 60f / 7f },
+            new PowerFuel { Id = Fuel.Charcoal, Watts = 20000f, Seconds = 7.5f },
+            new PowerFuel { Id = Goods.Coal, Watts = 20000f, Seconds = 5f },
+            new PowerFuel { Id = Fuel.Wood, Watts = 12000f, Seconds = 25f / 6f }
+        };
+
+        public static PowerFuel Of(uint id)
+        {
+            foreach (PowerFuel fuel in All) if (fuel.Id == id) return fuel;
+            return null;
+        }
+    }
+
+    /// <summary>The fire in an Industrial Generator. No game services here, so the tests can run it outside the game.</summary>
+    public sealed class GeneratorState
+    {
+        /// <summary>The fuel that is alight and the energy left in it.</summary>
+        public uint Alight;
+        public float Heat;
+        /// <summary>Power promised to the cables for this moment.</summary>
+        public float Offer;
+        public float Output;
+
+        /// <summary>Burns for the power that was really used. take gives the next piece of fuel, or 0 when there is none.</summary>
+        public void Burn(float joules, Func<uint> take)
+        {
+            for (int i = 0; i < 8 && joules > 0f; i++)
+            {
+                if (Heat <= 0f)
+                {
+                    PowerFuel next = PowerFuel.Of(take());
+                    if (next == null) { Alight = 0; return; }
+                    Alight = next.Id;
+                    Heat = next.Joules;
+                }
+                float now = Math.Min(Heat, joules);
+                Heat -= now;
+                joules -= now;
+                if (Heat <= 1e-3f) Heat = 0f;
+            }
+        }
+
+        /// <summary>What it can give in the next moment. Never more than the fuel in it holds.</summary>
+        public float Promise(uint next, float seconds)
+        {
+            PowerFuel fuel = PowerFuel.Of(Heat > 0f ? Alight : next);
+            if (fuel == null) return 0f;
+            float held = Heat + (PowerFuel.Of(next)?.Joules ?? 0f);
+            return Math.Min(fuel.Watts, held / Math.Max(seconds, 1e-4f));
+        }
+    }
 }

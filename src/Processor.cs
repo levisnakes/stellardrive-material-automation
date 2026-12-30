@@ -5,11 +5,8 @@ using Items.Model;
 using Research;
 using SDModKit.Content;
 using SDModKit.Game;
-using Ships.Cables;
-using Ships.Cables.Power;
-using Ships.Interface.Model.Parts.Common;
-using Ships.Interface.Model.Parts.StateTypes;
 using Ships.Interface.Model.Parts.State;
+using Ships.Interface.Model.Parts.StateTypes;
 using UnityEngine;
 
 namespace MaterialAutomation
@@ -19,8 +16,9 @@ namespace MaterialAutomation
     {
         public const byte PowerSocket = 2;
         private readonly string _asset;
+        private readonly Kind _kind;
 
-        public Processor(string asset) { _asset = asset; }
+        public Processor(string asset) { _asset = asset; _kind = Kind.Of(asset); }
 
         private Recipe Chosen(ContentPart part) => Recipe.Chosen(_asset, (uint)part.Config.GetInt("make", 0));
 
@@ -28,69 +26,117 @@ namespace MaterialAutomation
         {
             Memory memory = Machines.Of(part);
             Recipe recipe = Chosen(part);
-            if (memory.Making != recipe.Output)
+            if (!memory.Loaded)
             {
-                memory.Making = recipe.Output;
+                memory.Loaded = true;
+                Tanks.Load(part, memory);
+            }
+            if (memory.Making != recipe.Choice)
+            {
+                memory.Making = recipe.Choice;
                 memory.Progress = 0f;
                 memory.Working = false;
             }
-            float power = recipe.Watts <= 0f ? 1f : memory.Working ? PowerShare(part, PowerSocket) : 0f;
+            memory.Watts = _kind.WattsFor(recipe);
+            float power = memory.Watts <= 0f ? 1f : memory.Working ? PowerShare(part, PowerSocket) : 0f;
+            memory.Share = power;
             if (memory.Working)
             {
-                memory.Progress += deltaTime * power / recipe.Seconds;
+                memory.Progress += deltaTime * power / _kind.SecondsFor(recipe);
                 if (memory.Progress >= 1f)
                 {
-                    memory.Progress = 0f;
                     IStoragePart inventory = Inventory(part);
-                    if (inventory != null && recipe.TryMake(ref inventory, id => ItemMove.MaxStack(id))) part.Ship.UpdatePartState(part.PartId, inventory);
+                    if (inventory != null && Make(part, memory, recipe, ref inventory)) memory.Progress -= 1f;
+                    else { memory.Progress = 0f; memory.Working = false; }
+                    // Out of ingredients: wait for the next delivery instead of running on empty.
+                    if (inventory == null || recipe.Missing(inventory) != 0) { memory.Progress = 0f; memory.Working = false; }
                 }
             }
+            if (recipe.Fluids.Length > 0) Tanks.Drain(part, memory, recipe, _kind, deltaTime);
+            memory.Level = memory.Working ? Mathf.Clamp01(memory.Progress) : 0f;
             if (!Every(part, memory, deltaTime, 0.5f)) return;
             bool wasWorking = memory.Working;
-            memory.Status = Plan(part, memory, recipe);
-            memory.Working = memory.Status.Length == 0;
+            Tanks.Save(part, memory);
+            memory.Working = Plan(part, memory, recipe);
+            part.Config.Set("got", Mathf.RoundToInt(memory.Watts * power));
+            part.Config.Set("done", memory.Working ? Mathf.RoundToInt(memory.Progress * 100f) : 0);
             if (!memory.Working) return;
-            memory.Status = wasWorking && power <= 0.001f ? "No power"
-                : (wasWorking && power < 0.99f ? "Low power, making " : "Making ") + Materials.Name(recipe.Output) + ", " + Mathf.RoundToInt(memory.Progress * 100f) + "%";
+            string making = "Making " + Product(recipe);
+            if (wasWorking && power < 0.99f)
+                memory.Say(power <= 0.05f ? Lamp.NoPower : Lamp.Running, "Requires another " + Mathf.CeilToInt(memory.Watts * (1f - power)) + " W" + (power > 0.05f ? ", " + making.ToLowerInvariant() + " slowly" : ""), "power");
+            else memory.Say(Lamp.Running, making + ", " + Mathf.RoundToInt(memory.Progress * 100f) + "%");
         }
 
-        /// <summary>Moves items in and out. Returns why the machine cannot work, or nothing when it can.</summary>
-        private string Plan(ContentPart part, Memory memory, Recipe recipe)
+        private static string Product(Recipe recipe)
+            => recipe.Output != 0 ? Materials.Name(recipe.Output) : string.Join(" and ", recipe.Fluids.Select(f => Materials.Name(f.Id)));
+
+        private bool Make(ContentPart part, Memory memory, Recipe recipe, ref IStoragePart inventory)
+        {
+            bool[] discard = Tanks.Discards(part, recipe);
+            if (recipe.Fluids.Length > 0 && recipe.Blocked(memory.Tanks, _kind, discard) >= 0) return false;
+            if (!recipe.TryMake(ref inventory, id => ItemMove.MaxStack(id))) return false;
+            recipe.Pour(memory.Tanks, _kind, discard);
+            part.Ship.UpdatePartState(part.PartId, inventory);
+            foreach (var input in recipe.Inputs) memory.Ledger.Used(input.Id, input.Count);
+            memory.Ledger.Made(recipe.Output, recipe.Made);
+            foreach (FluidOut fluid in recipe.Fluids) memory.Ledger.Made(fluid.Id, fluid.Amount);
+            return true;
+        }
+
+        /// <summary>Moves items in and out. Returns true when the machine can work, or says why it cannot.</summary>
+        private bool Plan(ContentPart part, Memory memory, Recipe recipe)
         {
             // Also clears out what was left over from making something else.
-            PushOut(part, recipe.Asset, 20, item => !recipe.Uses(item));
-            if (!Researched(recipe)) return "Research " + Materials.Name(recipe.Output) + " first";
+            PushOut(part, _asset, 40, item => !recipe.Uses(item));
+            if (!Researched(recipe)) return Stop(memory, Lamp.Idle, "Research " + Product(recipe) + " first");
             // The Kiln has no power socket, so its signal takes that number.
-            if (SignalOff(part, (byte)(recipe.Watts > 0f ? 3 : 2))) return "Turned off by signal";
-            IStoragePart inventory = Inventory(part);
-            if (inventory == null) return "Not ready";
-            List<Store> stores = Network.ChainedStores(Network.Group(part.ShipId, part.PartId, 0) ?? Network.Group(part.ShipId, part.PartId, 1), part.ShipId, part.PartId);
-            int stop = part.Config.GetInt(recipe.Key("stop"), recipe.Stop);
-            int made = ItemLogic.Count(inventory, recipe.Output) + stores.Where(s => s.IsChest).Sum(s => ItemLogic.Count(s.State, recipe.Output));
-            if (made >= stop) return "Enough " + Materials.Name(recipe.Output) + " (" + made + ")";
-
-            var ship = GameRefs.Service<Ships.Services.ShipsServerTracker>()?.GetShip(part.ShipId);
-            if (ship != null)
+            if (SignalOff(part, (byte)(memory.Watts > 0f ? 3 : 2))) return Stop(memory, Lamp.Off, "Disabled by signal");
+            Store self = Store.Self(part, _asset);
+            if (self == null) return Stop(memory, Lamp.Idle, "Starting");
+            List<Store> stores = Network.Around(part);
+            if (recipe.Output != 0)
             {
-                var self = new Store { Ship = ship, PartId = part.PartId, State = inventory, Asset = recipe.Asset };
-                foreach (var input in recipe.Inputs) Fetch(self, stores, input.Id, input.Count * recipe.Ready, Leave(part, recipe, input.Id));
-                inventory = self.State;
+                int stop = part.Config.GetInt(recipe.Key("stop"), recipe.Stop);
+                int made = self.Count(recipe.Output) + stores.Where(s => s.IsChest).Sum(s => s.Count(recipe.Output));
+                if (made >= stop) return Stop(memory, Lamp.Idle, "Production target reached (" + made + ")");
             }
+            for (int i = 0; i < recipe.Fluids.Length; i++)
+            {
+                int stop = part.Config.GetInt("stopf" + i, 0);
+                if (stop > 0 && Tanks.Stored(part, recipe.Fluids[i]) >= stop) return Stop(memory, Lamp.Idle, "Production target reached (" + stop + " " + Materials.Name(recipe.Fluids[i].Id) + ")");
+            }
+
+            foreach (var input in recipe.Inputs) Fetch(self, stores, input.Id, input.Count * _kind.Rounds(recipe), Leave(part, recipe, input.Id));
+            IStoragePart inventory = self.State;
             uint missing = recipe.Missing(inventory);
             if (missing != 0)
             {
                 memory.Progress = 0f;
-                int leave = Leave(part, recipe, missing);
-                return "Needs " + Materials.Name(missing) + (leave > 0 ? " (leaving " + leave + " in the chests)" : "");
+                int leave = Leave(part, recipe, missing), needed = recipe.Needs(missing);
+                string text = "Waiting for " + (recipe.Fluids.Length > 0 ? Materials.Name(missing).ToLowerInvariant() : Materials.Amount(needed - ItemLogic.Count(inventory, missing), missing));
+                if (stores.Count == 0) text += ". No connected item storage";
+                else if (leave > 0 && stores.Any(s => s.IsChest && s.Count(missing) > 0)) text += " (leaving " + leave + " in the chests)";
+                return Stop(memory, Lamp.Waiting, text, Materials.Name(missing).ToLowerInvariant());
             }
-            return recipe.TryMake(ref inventory, id => ItemMove.MaxStack(id)) ? "" : "Full";
+            if (recipe.Fluids.Length > 0)
+            {
+                int blocked = recipe.Blocked(memory.Tanks, _kind, Tanks.Discards(part, recipe));
+                if (blocked >= 0) return Stop(memory, Lamp.Blocked, Tanks.Problem(part, recipe.Fluids[blocked]), Materials.Name(recipe.Fluids[blocked].Id).ToLowerInvariant() + " output full");
+            }
+            return recipe.TryMake(ref inventory, id => ItemMove.MaxStack(id)) || Stop(memory, Lamp.Blocked, "Output storage full", "output full");
         }
 
-        private static void Fetch(Store self, List<Store> stores, uint item, int want, int leave)
+        private static bool Stop(Memory memory, Lamp lamp, string why, string trouble = "")
         {
-            int need = want - ItemLogic.Count(self.State, item);
+            memory.Say(lamp, why, trouble);
+            return false;
+        }
+
+        internal static void Fetch(Store self, List<Store> stores, uint item, int want, int leave)
+        {
+            int need = want - self.Count(item);
             if (need <= 0) return;
-            int spare = stores.Where(s => s.IsChest).Sum(s => ItemLogic.Count(s.State, item)) - leave;
+            int spare = stores.Where(s => s.IsChest).Sum(s => s.Count(item)) - leave;
             foreach (Store source in stores)
             {
                 if (need <= 0) return;
@@ -116,17 +162,81 @@ namespace MaterialAutomation
         {
             AddStatus(part, rows);
             Recipe recipe = Chosen(part);
+            float watts = _kind.WattsFor(recipe), seconds = _kind.SecondsFor(recipe);
+            rows.Add(Line("Progress", part.Config.GetInt("done", 0) + "%"));
+            if (watts > 0f) rows.Add(Line("Power", part.Config.GetInt("got", 0) + " of " + watts.ToString("0") + " W"));
             // Things that still need research are left out, so the menu never offers what cannot be made.
-            Recipe[] choices = Recipe.Choices(_asset).Where(r => r == recipe || Researched(r)).ToArray();
+            Recipe[] choices = Recipe.Choices(_asset).Where(r => r == recipe || Researched(r) && r.Inputs.All(i => i.Id != Goods.Coal || Materials.HasCoal)).ToArray();
             if (choices.Length > 1)
             {
                 rows.Add(new ConfigRow { Section = "Make" });
-                rows.Add(new ConfigRow { Value = Materials.Name(recipe.Output), Choices = choices.Select(r => Materials.Name(r.Output)).ToArray(), OnChoose = i => part.Config.Set("make", (int)choices[i].Output) });
+                rows.Add(recipe.Output != 0
+                    ? Picker(choices.Select(r => r.Output), id => id == recipe.Output, id => part.Config.Set("make", (int)id), Product(recipe))
+                    : Picker(choices.Select(r => r.Choice), id => id == recipe.Choice, id => part.Config.Set("make", (int)id), "From " + Materials.Name(recipe.Choice)));
             }
             rows.Add(new ConfigRow { Section = "Recipe" });
-            rows.Add(new ConfigRow { Value = string.Join(" + ", recipe.Inputs.Select(i => i.Count + " " + Materials.Name(i.Id))) + " = " + recipe.Made + " " + Materials.Name(recipe.Output) });
-            rows.Add(Number(part, "Stop when there are", recipe.Key("stop"), recipe.Stop, 1, 1000));
-            rows.Add(Number(part, "Leave this much " + Materials.Name(recipe.Inputs[0].Id), recipe.Key("leave"), recipe.Leave, 0, 1000));
+            IStoragePart inventory = Contents(part);
+            foreach (var input in recipe.Inputs)
+                rows.Add(Line(Materials.Amount(input.Count, input.Id), (inventory == null ? 0 : ItemLogic.Count(inventory, input.Id)) + " here"));
+            if (recipe.Output != 0) rows.Add(Line("Makes " + Materials.Amount(recipe.Made, recipe.Output), (recipe.Made * 60f / seconds).ToString("0.#") + " per minute"));
+            foreach (FluidOut fluid in recipe.Fluids) rows.Add(Line("Makes " + fluid.Amount.ToString("0.##") + " " + Materials.Name(fluid.Id), (fluid.Amount * 60f / seconds).ToString("0.#") + " per minute"));
+            rows.Add(Line("Takes", seconds.ToString("0.##") + " seconds"));
+            if (recipe.Output != 0) rows.Add(Number(part, "Stop when there are", recipe.Key("stop"), recipe.Stop, 1, 9000));
+            rows.Add(Number(part, "Leave this much " + Materials.Name(recipe.Inputs[0].Id), recipe.Key("leave"), recipe.Leave, 0, 9000));
+            for (int i = 0; i < recipe.Fluids.Length; i++)
+            {
+                string name = Materials.Name(recipe.Fluids[i].Id);
+                rows.Add(new ConfigRow { Section = name + " output" });
+                rows.Add(Line("Waiting inside", part.Config.GetFloat("tank" + i, 0f).ToString("0.0") + " of " + _kind.Tank(recipe.Fluids[i]).ToString("0.#")));
+                rows.Add(Number(part, "Stop when tanks hold (0 = never)", "stopf" + i, 0, 0, 9000));
+                if (recipe.Fluids.Length > 1) rows.Add(Pick(part, "When " + name + " is full", "discard" + i, 0, "Pause", "Throw it away"));
+            }
+        }
+    }
+
+    /// <summary>The small tanks inside a machine that makes fluids. Pipes hold almost nothing, so a round is let out bit by bit.</summary>
+    internal static class Tanks
+    {
+        public static void Load(ContentPart part, Memory memory)
+        {
+            memory.Tanks = new float[2];
+            for (int i = 0; i < 2; i++) memory.Tanks[i] = Mathf.Clamp(part.Config.GetFloat("tank" + i, 0f), 0f, 1000f);
+        }
+
+        /// <summary>Written back every time, because a menu a joined player had open sends old numbers along.</summary>
+        public static void Save(ContentPart part, Memory memory)
+        {
+            if (memory.Tanks == null) return;
+            for (int i = 0; i < 2; i++)
+                if (memory.Tanks[i] > 0f || part.Config.Has("tank" + i)) part.Config.Set("tank" + i, memory.Tanks[i]);
+        }
+
+        public static bool[] Discards(ContentPart part, Recipe recipe)
+        {
+            var discard = new bool[recipe.Fluids.Length];
+            if (discard.Length > 1) for (int i = 0; i < discard.Length; i++) discard[i] = part.Config.GetInt("discard" + i, 0) == 1;
+            return discard;
+        }
+
+        public static void Drain(ContentPart part, Memory memory, Recipe recipe, Kind kind, float deltaTime)
+        {
+            for (int i = 0; i < recipe.Fluids.Length; i++)
+            {
+                FluidOut fluid = recipe.Fluids[i];
+                if (memory.Tanks[i] <= 0f || !Pipes.TryGet(part, fluid.Socket, out var group)) continue;
+                // Twice as fast as it is made, so the tank empties, but evenly enough that a thruster never waits for the next round.
+                float most = 2f * fluid.Amount / kind.SecondsFor(recipe) * deltaTime;
+                memory.Tanks[i] -= Pipes.Add(group, fluid.Id, Math.Min(memory.Tanks[i], most));
+            }
+        }
+
+        public static float Stored(ContentPart part, FluidOut fluid) => Pipes.TryGet(part, fluid.Socket, out var group) && group.FluidItemId == fluid.Id ? group.Available : 0f;
+
+        public static string Problem(ContentPart part, FluidOut fluid)
+        {
+            string name = Materials.Name(fluid.Id);
+            if (!Pipes.TryGet(part, fluid.Socket, out var group)) return "Nothing connected to the " + name.ToLowerInvariant() + " output";
+            return group.FluidItemId != 0 && group.FluidItemId != fluid.Id ? name + " output has " + Materials.Name(group.FluidItemId).ToLowerInvariant() + " in it" : name + " output blocked, storage full";
         }
     }
 
@@ -146,10 +256,10 @@ namespace MaterialAutomation
             {
                 InventorySlot slot = machine.State.GetSlot(0);
                 uint holding = slot.HasItem && slot.Quantity > 0 ? slot.ItemId : 0;
-                item = Fuel.Choose(holding, machine.Asset == Burners.BlastAsset, allowed, id => sources.Any(s => s.CanTake(id) && ItemLogic.Count(s.State, id) > 0));
+                item = Fuel.Choose(holding, machine.Asset == Burners.BlastAsset, allowed, id => sources.Any(s => s.CanTake(id) && s.Count(id) > 0));
                 if (item == 0) return holding == 0 || slot.Quantity < keep / 2;
             }
-            int need = keep - ItemLogic.Count(machine.State, item);
+            int need = keep - machine.Count(item);
             foreach (Store source in sources)
             {
                 if (need <= 0) break;
