@@ -119,7 +119,7 @@ namespace MaterialAutomation
         private ShipPartContext _context;
         private bool _placed;
         private float _speed;
-        private float TopSpeed => name.StartsWith("ma_sawblade") ? 900f : 220f;
+        private float TopSpeed => name.StartsWith("ma_spin_saw") ? 900f : 220f;
         private StorageState _last;
         private float _lastChange = -100f;
 

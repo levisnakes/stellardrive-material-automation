@@ -106,8 +106,8 @@ namespace MaterialAutomation
     {
         public const string PartAsset = "MAShipSaw";
         protected override string Asset => PartAsset;
-        protected override Vector3 Tip => new Vector3(0f, 0.55f, 1.35f);
-        protected override float Reach => 2.5f;
+        protected override Vector3 Tip => new Vector3(0f, 0.42f, 1.1f);
+        protected override float Reach => 2.75f;
         protected override float MaxHeight => 15f;
         protected override string Target => "Trees";
         protected override bool Cuts(uint itemId) => itemId == Materials.Wood;
@@ -118,7 +118,7 @@ namespace MaterialAutomation
         /// <summary>The name from version 0.1, kept so drills already placed in a world still work.</summary>
         public const string PartAsset = "MAWoodDrill";
         protected override string Asset => PartAsset;
-        protected override Vector3 Tip => new Vector3(0f, 0.55f, 1.6f);
+        protected override Vector3 Tip => new Vector3(0f, 0.47f, 1.62f);
         protected override float Reach => 3f;
         protected override float MaxHeight => 5f;
         protected override string Target => "Rocks";

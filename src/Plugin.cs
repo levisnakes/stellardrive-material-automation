@@ -10,7 +10,7 @@ using Ships.Interface.Settings;
 using SDModKit.Configuration;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(MaterialAutomation.Plugin), "Material Automation", "0.3.0", "levisnakes", "https://github.com/levisnakes/stellardrive-material-automation")]
+[assembly: MelonInfo(typeof(MaterialAutomation.Plugin), "Material Automation", "0.4.0", "levisnakes", "https://github.com/levisnakes/stellardrive-material-automation")]
 [assembly: MelonGame("CuriousOwlGames", "StellarDrive")]
 [assembly: MelonAdditionalDependencies("SDModKit")]
 
@@ -44,7 +44,7 @@ namespace MaterialAutomation
             if (Time.unscaledTime < _nextSetupCheck) return;
             _nextSetupCheck = Time.unscaledTime + 3f;
             PartSetup.UnlockStartingParts();
-            PartSetup.AddSpinners();
+            PartSetup.DressModels();
         }
     }
 
@@ -77,15 +77,27 @@ namespace MaterialAutomation
             }
         }
 
-        public static void AddSpinners()
+        private static readonly string[] Parts = { ShipDrill.PartAsset, ShipSaw.PartAsset, "MAAutoMiner", "MAPipeJunction", "MAFeeder", "MASorter", "MAStockMonitor" };
+        private static Texture2D _ink;
+
+        /// <summary>Gives the mod's models the inked texture the game's own parts have, and makes the moving pieces spin.</summary>
+        public static void DressModels()
         {
-            foreach (string asset in new[] { ShipDrill.PartAsset, "MAAutoMiner", ShipSaw.PartAsset })
+            if (_ink == null)
+            {
+                _ink = EmbeddedAssets.Texture(typeof(Plugin).Assembly, "MaterialAutomation.ma_ink.png");
+                if (_ink != null) _ink.wrapMode = TextureWrapMode.Repeat;
+            }
+            foreach (string asset in Parts)
             {
                 PartSettings settings = ContentRegistry.PartByAsset(asset);
                 if (settings == null || settings.part == null) continue;
                 foreach (MeshFilter filter in settings.part.GetComponentsInChildren<MeshFilter>(true))
                 {
-                    if ((filter.name == "ma_auger" || filter.name == "ma_sawblade") && filter.GetComponent<Spinner>() == null) filter.gameObject.AddComponent<Spinner>();
+                    if (!filter.name.StartsWith("ma_")) continue;
+                    Material material = filter.GetComponent<MeshRenderer>()?.sharedMaterial;
+                    if (_ink != null && material != null && material.HasProperty("_Albedo") && material.GetTexture("_Albedo") == null) material.SetTexture("_Albedo", _ink);
+                    if (filter.name.StartsWith("ma_spin_") && filter.GetComponent<Spinner>() == null) filter.gameObject.AddComponent<Spinner>();
                 }
             }
         }
