@@ -18,7 +18,7 @@ drill = M.meshes("drill", M.drill)+M.meshes("spin_bit", M.drill_bit, (0,2.09,0),
 saw = M.meshes("saw", M.saw)+M.meshes("spin_saw", M.saw_blade, (0,1.52,0), [90,0,0])
 miner = M.meshes("miner", M.miner)+M.meshes("spin_core", M.miner_bit, (0,.05,0))
 def label(text, pos, rot, w=.11): return dict(shape="text", text=text, position=pos, rotation=rot, scale=[w,.04,1], textColor=[.1,.1,.1])
-pack = dict(id="stellardrive.materialautomation", name="Material Automation", version="0.5.1",
+pack = dict(id="stellardrive.materialautomation", name="Material Automation", version="0.5.2",
  attach=[dict(id="ma_pipe_sockets", menu="auto", socket=dict(type="item", face="front"),
      exclude=["MAWoodDrill","MAAutoMiner","MAFeeder","MASorter","MAStockMonitor","MAShipSaw"])],
  parts=[
@@ -51,8 +51,8 @@ pack = dict(id="stellardrive.materialautomation", name="Material Automation", ve
      [sock(0,"item",[.48,.30,-.15],None,True), sock(1,"item",[-.48,.30,-.15],None,True)],
      {"110":15,"101":10}, 0, 30, snap="PreciseOnAny")],
  research=[
-  dict(id=27100, name="Item Pipes", position=[3,5], requires=[17], parts=["MAPipeJunction","MAFeeder","MASorter"], cost={"101":20,"112":10}),
-  dict(id=27101, name="Auto Mining", position=[3,6], requires=[2], parts=["MAAutoMiner"], cost={"101":40,"112":20,"102":10}),
-  dict(id=27102, name="Stock Control", position=[4,5], requires=[1,27100], parts=["MAStockMonitor"], cost={"101":15,"112":15})])
+  dict(id=27100, name="Item Pipes", position=[2,0], requires=[17], parts=["MAPipeJunction","MAFeeder","MASorter"], cost={"101":20,"112":10}),
+  dict(id=27101, name="Auto Mining", position=[2,2], requires=[2], parts=["MAAutoMiner"], cost={"101":40,"112":20,"102":10}),
+  dict(id=27102, name="Stock Control", position=[3,0], requires=[27100], parts=["MAStockMonitor"], cost={"101":15,"112":15})])
 out = pathlib.Path(__file__).resolve().parent.parent/"content/pack.json"
 out.write_text(json.dumps(pack, indent=1)); print("parts", len(pack["parts"]))

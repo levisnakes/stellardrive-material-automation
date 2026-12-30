@@ -1,7 +1,7 @@
 {
  "id": "stellardrive.materialautomation",
  "name": "Material Automation",
- "version": "0.5.1",
+ "version": "0.5.2",
  "attach": [
   {
    "id": "ma_pipe_sockets",
@@ -1216,8 +1216,8 @@
    "id": 27100,
    "name": "Item Pipes",
    "position": [
-    3,
-    5
+    2,
+    0
    ],
    "requires": [
     17
@@ -1236,8 +1236,8 @@
    "id": 27101,
    "name": "Auto Mining",
    "position": [
-    3,
-    6
+    2,
+    2
    ],
    "requires": [
     2
@@ -1255,11 +1255,10 @@
    "id": 27102,
    "name": "Stock Control",
    "position": [
-    4,
-    5
+    3,
+    0
    ],
    "requires": [
-    1,
     27100
    ],
    "parts": [
