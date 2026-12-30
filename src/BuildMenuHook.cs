@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
+using SDModKit.Content;
 using Ships.Interface.Settings;
 using UI.BuildMenu;
 
@@ -32,7 +33,18 @@ namespace MaterialAutomation
                 else if (rows.Length > 0)
                     tabs.Add(new BuildMenuTabConfig { name = tab.name, icon = tab.icon, rows = rows.Select(r => new BuildMenuTabConfig.BuildMenuRow { parts = r }).ToArray() });
             }
+            AddDockingDoor(tabs);
             ___tabsConfig = tabs.ToArray();
+        }
+
+        /// <summary>The game has a docking door but may show it in no tab. The Fluid Dock needs it, so then it goes next to the dock.</summary>
+        private static void AddDockingDoor(List<BuildMenuTabConfig> tabs)
+        {
+            PartSettings door = SDModKit.Game.PartLookup.ById(PartSetup.DockingDoor);
+            if (door == null || tabs.Any(t => t?.rows != null && t.rows.Any(r => r?.parts != null && r.parts.Any(p => p != null && p.id == door.id)))) return;
+            BuildMenuTabConfig.BuildMenuRow row = tabs.Where(t => t != null && t.name == "Fluids" && t.rows != null).SelectMany(t => t.rows)
+                .FirstOrDefault(r => r?.parts != null && r.parts.Any(p => p != null && p.id == ContentRegistry.PartByAsset(FluidDock.PartAsset)?.id));
+            if (row != null) row.parts = row.parts.Concat(new[] { door }).ToArray();
         }
     }
 }

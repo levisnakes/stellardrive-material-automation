@@ -150,7 +150,18 @@ def trash_chute():
     fall = [tris(i,(x,y,z),t) for i, x, y, z, t in (("Steel",.03,.70,.05,20),("Star Fuel",-.09,.92,.05,10),("Steel",.10,1.08,.0,60))]
     im, _ = render([tris("MATrashChute")]+[shrink(f, .5) for f in fall], (1280,720), 208, 24, (0,.02,1,.86)); d = ImageDraw.Draw(im)
     d.text((640,640), PARTS["MATrashChute"]["label"], font=font(40), fill=(245,245,245), anchor="mm"); d.text((640,684), "keeps what you need, destroys the extra", font=font(24,False), fill=(190,198,214), anchor="mm"); save(im, "trash-chute.png")
-PICTURES = dict(icon=icon, thumbnail=thumbnail, drill_and_saw=drill_and_saw, laser_turret=laser_turret, machines=machines, factory=factory, blast_thruster=blast_thruster, laser_cores=laser_cores, trash_chute=trash_chute)
+def grid(name, title, names, across=3):
+    # Parts side by side, each drawn to fill its own place, so their sizes are not to scale.
+    down = -(-len(names)//across); im = Image.fromarray((np.ones((720,1280,1))*np.array(BG)).astype(np.uint8)); d = ImageDraw.Draw(im); w, h = 1280//across, 620//down
+    d.text((640,46), title, font=font(38), fill=(245,245,245), anchor="mm")
+    for i, a in enumerate(names):
+        cell = render([tris(a)], (w,h), 205, 22, (0,0,1,.86))[0]; x, y = i%across*w+(w//2*(across*down-len(names)) if i//across == down-1 else 0), 92+i//across*h; im.paste(cell, (x,y)); d.text((x+w//2,y+h-24), PARTS[a]["label"], font=font(21), fill=(245,245,245), anchor="mm")
+    save(im, name)
+def assembly(): grid("assembly.png", "From steel to motors and circuit boards", ["MAMechanicalPress","MAWireMill","MAAssembler","MAAlloyFoundry","MAIndustrialAssembler","MAIndustrialSmelter"])
+def fluids(): grid("fluids.png", "Fluids on an industrial scale", ["MAIndustrialDistiller","MAIndustrialIntake","MAIndustrialTank","MAElectrolyzer","MAIndustrialElectrolyzer","MAAdvancedTank"])
+def engines(): grid("engines.png", "New engines", ["MAIndustrialThruster","MAHydrogenThruster"], 2)
+def control(): grid("control.png", "Power, storage and control", ["MAControlTerminal","MAIndustrialGenerator","MAStorageSilo","MAPrioritySplitter","MAFluidMonitor","MAFluidDock"])
+PICTURES = dict(assembly=assembly, fluids=fluids, engines=engines, control=control, icon=icon, thumbnail=thumbnail, drill_and_saw=drill_and_saw, laser_turret=laser_turret, machines=machines, factory=factory, blast_thruster=blast_thruster, laser_cores=laser_cores, trash_chute=trash_chute)
 def draw(name): PICTURES[name]()
 if __name__ == "__main__":
     # Give names, such as thumbnail trash_chute, to draw only those. Four at a time.

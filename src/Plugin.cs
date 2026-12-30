@@ -111,7 +111,7 @@ namespace MaterialAutomation
             Unlock(SDModKit.Game.PartLookup.ById(DockingDoor), FluidDockResearch);
         }
 
-        private const ushort DockingDoor = 42, FluidDockResearch = 27125;
+        internal const ushort DockingDoor = 42, FluidDockResearch = 27125;
 
         private static void Unlock(PartSettings added, ushort by)
         {
