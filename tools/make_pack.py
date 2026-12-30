@@ -6,26 +6,26 @@ def sock(i, t, pos, facing=None, relayed=False):
     if facing: d["facing"] = facing
     if relayed: d["relayed"] = True
     return d
-def part(id, asset, label, desc, beh, menu, bounds, meshes, sockets, cost, after, mass=20, state="StorageState", donor="StorageChest"):
+def part(id, asset, label, desc, beh, menu, bounds, meshes, sockets, cost, after, mass=20, state="StorageState", donor="StorageChest", snap="PreciseOnFloor"):
     p = dict(id=id, asset=asset, label=label, description=desc, donor=donor, state=state, menu=menu, buildTab="Automation",
-             buildRow=after, mass=mass, snapping="PreciseOnFloor", bounds=dict(center=[0, bounds[1]/2, 0], size=bounds),
+             buildRow=after, mass=mass, snapping=snap, bounds=dict(center=[0, bounds[1]/2, 0], size=bounds),
              visual=dict(clearDonor=True, fitInteraction=True, meshes=meshes), sockets=sockets, cost=cost)
     if beh: p["behaviour"] = beh
     return p
 for old in M.OUT.glob("ma_*.obj"): old.unlink()
 M.ink()
-drill = M.meshes("drill", M.drill)+M.meshes("spin_bit", M.drill_bit, (0,.47,1.62), [-90,0,0])
-saw = M.meshes("saw", M.saw)+M.meshes("spin_saw", M.saw_blade, (0,.42,1.10))
+drill = M.meshes("drill", M.drill)+M.meshes("spin_bit", M.drill_bit, (0,2.09,0), [180,0,0])
+saw = M.meshes("saw", M.saw)+M.meshes("spin_saw", M.saw_blade, (0,1.52,0), [90,0,0])
 miner = M.meshes("miner", M.miner)+M.meshes("spin_core", M.miner_bit, (0,.05,0))
 def label(text, pos, rot, w=.11): return dict(shape="text", text=text, position=pos, rotation=rot, scale=[w,.04,1], textColor=[.1,.1,.1])
-pack = dict(id="stellardrive.materialautomation", name="Material Automation", version="0.4.0",
+pack = dict(id="stellardrive.materialautomation", name="Material Automation", version="0.5.0",
  attach=[dict(id="ma_pipe_sockets", menu="auto", socket=dict(type="item", face="front"),
      exclude=["MAWoodDrill","MAAutoMiner","MAFeeder","MASorter","MAStockMonitor","MAShipSaw"])],
  parts=[
-  part(27100, "MAWoodDrill", "Ship Drill", "Place on the floor at the front of your ship with the drill facing out. Breaks rocks in its path and sends the materials through its pipes.", "ma_drill", "config",
-     [.94,.92,.92], drill,
-     [sock(0,"item",[.48,.12,-.07],None,True), sock(1,"item",[-.48,.12,-.07],None,True)],
-     {"110":20,"101":5}, 0, 40),
+  part(27100, "MAWoodDrill", "Ship Drill", "Attach to a wall at the front of your ship. The drill points straight out from the wall. Breaks rocks in its path and sends the materials through its pipes.", "ma_drill", "config",
+     [.94,.82,.92], drill,
+     [sock(0,"item",[.48,.14,0],None,True), sock(1,"item",[-.48,.14,0],None,True)],
+     {"110":20,"101":5}, 0, 40, snap="PreciseOnAny"),
   part(27101, "MAAutoMiner", "Auto Miner", "Uses power to break the rocks around your ship. Pick which materials it mines.", "ma_miner", "config",
      [.94,1.5,.94], miner,
      [sock(0,"item",[0,.13,-.48]), sock(1,"power",[.48,.13,0]), sock(2,"signal",[-.48,.13,0])],
@@ -46,10 +46,10 @@ pack = dict(id="stellardrive.materialautomation", name="Material Automation", ve
      [.58,.66,.5], M.meshes("monitor", M.monitor),
      [sock(0,"item",[0,.14,-.28],None,True), sock(1,"item",[0,.14,.28],None,True), sock(2,"signal",[.32,.14,0])],
      {"101":6,"112":6,"102":2}, 1),
-  part(27106, "MAShipSaw", "Ship Saw", "Place on the floor at the front of your ship with the blade facing out. Cuts trees in its path and sends the wood through its pipes.", "ma_saw", "config",
-     [.94,.75,.72], saw,
-     [sock(0,"item",[.48,.14,-.12],None,True), sock(1,"item",[-.48,.14,-.12],None,True)],
-     {"110":15,"101":10}, 0, 30)],
+  part(27106, "MAShipSaw", "Ship Saw", "Attach to a wall at the front of your ship. The blade points straight out from the wall. Cuts trees in its path and sends the wood through its pipes.", "ma_saw", "config",
+     [.94,.62,.66], saw,
+     [sock(0,"item",[.48,.30,-.15],None,True), sock(1,"item",[-.48,.30,-.15],None,True)],
+     {"110":15,"101":10}, 0, 30, snap="PreciseOnAny")],
  research=[
   dict(id=27100, name="Item Pipes", position=[3,5], requires=[17], parts=["MAPipeJunction","MAFeeder","MASorter"], cost={"101":20,"112":10}),
   dict(id=27101, name="Auto Mining", position=[3,6], requires=[2], parts=["MAAutoMiner"], cost={"101":40,"112":20,"102":10}),

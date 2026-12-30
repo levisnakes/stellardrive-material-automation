@@ -1,7 +1,7 @@
 {
  "id": "stellardrive.materialautomation",
  "name": "Material Automation",
- "version": "0.4.0",
+ "version": "0.5.0",
  "attach": [
   {
    "id": "ma_pipe_sockets",
@@ -25,23 +25,23 @@
    "id": 27100,
    "asset": "MAWoodDrill",
    "label": "Ship Drill",
-   "description": "Place on the floor at the front of your ship with the drill facing out. Breaks rocks in its path and sends the materials through its pipes.",
+   "description": "Attach to a wall at the front of your ship. The drill points straight out from the wall. Breaks rocks in its path and sends the materials through its pipes.",
    "donor": "StorageChest",
    "state": "StorageState",
    "menu": "config",
    "buildTab": "Automation",
    "buildRow": 0,
    "mass": 40,
-   "snapping": "PreciseOnFloor",
+   "snapping": "PreciseOnAny",
    "bounds": {
     "center": [
      0,
-     0.46,
+     0.41,
      0
     ],
     "size": [
      0.94,
-     0.92,
+     0.82,
      0.92
     ]
    },
@@ -143,8 +143,8 @@
       "resource": "ma_spin_bit_mid.obj",
       "position": [
        0,
-       0.47,
-       1.62
+       2.09,
+       0
       ],
       "scale": [
        1,
@@ -157,7 +157,7 @@
        0.7
       ],
       "rotation": [
-       -90,
+       180,
        0,
        0
       ]
@@ -166,8 +166,8 @@
       "resource": "ma_spin_bit_dark.obj",
       "position": [
        0,
-       0.47,
-       1.62
+       2.09,
+       0
       ],
       "scale": [
        1,
@@ -180,7 +180,7 @@
        0.3
       ],
       "rotation": [
-       -90,
+       180,
        0,
        0
       ]
@@ -193,8 +193,8 @@
      "type": "item",
      "position": [
       0.48,
-      0.12,
-      -0.07
+      0.14,
+      0
      ],
      "relayed": true
     },
@@ -203,8 +203,8 @@
      "type": "item",
      "position": [
       -0.48,
-      0.12,
-      -0.07
+      0.14,
+      0
      ],
      "relayed": true
     }
@@ -1020,24 +1020,24 @@
    "id": 27106,
    "asset": "MAShipSaw",
    "label": "Ship Saw",
-   "description": "Place on the floor at the front of your ship with the blade facing out. Cuts trees in its path and sends the wood through its pipes.",
+   "description": "Attach to a wall at the front of your ship. The blade points straight out from the wall. Cuts trees in its path and sends the wood through its pipes.",
    "donor": "StorageChest",
    "state": "StorageState",
    "menu": "config",
    "buildTab": "Automation",
    "buildRow": 0,
    "mass": 30,
-   "snapping": "PreciseOnFloor",
+   "snapping": "PreciseOnAny",
    "bounds": {
     "center": [
      0,
-     0.375,
+     0.31,
      0
     ],
     "size": [
      0.94,
-     0.75,
-     0.72
+     0.62,
+     0.66
     ]
    },
    "visual": {
@@ -1138,8 +1138,8 @@
       "resource": "ma_spin_saw_light.obj",
       "position": [
        0,
-       0.42,
-       1.1
+       1.52,
+       0
       ],
       "scale": [
        1,
@@ -1150,14 +1150,19 @@
        0.9,
        0.9,
        0.9
+      ],
+      "rotation": [
+       90,
+       0,
+       0
       ]
      },
      {
       "resource": "ma_spin_saw_dark.obj",
       "position": [
        0,
-       0.42,
-       1.1
+       1.52,
+       0
       ],
       "scale": [
        1,
@@ -1168,6 +1173,11 @@
        0.3,
        0.3,
        0.3
+      ],
+      "rotation": [
+       90,
+       0,
+       0
       ]
      }
     ]
@@ -1178,8 +1188,8 @@
      "type": "item",
      "position": [
       0.48,
-      0.14,
-      -0.12
+      0.3,
+      -0.15
      ],
      "relayed": true
     },
@@ -1188,8 +1198,8 @@
      "type": "item",
      "position": [
       -0.48,
-      0.14,
-      -0.12
+      0.3,
+      -0.15
      ],
      "relayed": true
     }

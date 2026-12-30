@@ -10,13 +10,13 @@ using UnityEngine;
 namespace MaterialAutomation
 {
     /// <summary>
-    /// Sits at the front of a ship, breaks what lies in its path before the hull gets there,
+    /// Attaches to a wall at the front of a ship, breaks what lies in its path before the hull gets there,
     /// and sends the materials to machines and chests.
     /// </summary>
     public abstract class FrontCutter : Machine
     {
         protected abstract string Asset { get; }
-        /// <summary>Where the cutting end is, measured from the part. Forward is +Z.</summary>
+        /// <summary>Where the cutting end is, measured from the part. +Y points straight out from the wall.</summary>
         protected abstract Vector3 Tip { get; }
         protected abstract float Reach { get; }
         /// <summary>How far above the foot of a target the tip can still cut it.</summary>
@@ -106,7 +106,7 @@ namespace MaterialAutomation
     {
         public const string PartAsset = "MAShipSaw";
         protected override string Asset => PartAsset;
-        protected override Vector3 Tip => new Vector3(0f, 0.42f, 1.1f);
+        protected override Vector3 Tip => new Vector3(0f, 1.52f, 0f);
         protected override float Reach => 2.75f;
         protected override float MaxHeight => 15f;
         protected override string Target => "Trees";
@@ -118,7 +118,7 @@ namespace MaterialAutomation
         /// <summary>The name from version 0.1, kept so drills already placed in a world still work.</summary>
         public const string PartAsset = "MAWoodDrill";
         protected override string Asset => PartAsset;
-        protected override Vector3 Tip => new Vector3(0f, 0.47f, 1.62f);
+        protected override Vector3 Tip => new Vector3(0f, 2.09f, 0f);
         protected override float Reach => 3f;
         protected override float MaxHeight => 5f;
         protected override string Target => "Rocks";

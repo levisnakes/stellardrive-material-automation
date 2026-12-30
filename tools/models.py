@@ -89,26 +89,35 @@ def port(x, y, z, ang, size=.17):
     return at(rot(box((0,0,0), (size,size,d), .02, .025, 1), y=ang), *c)
 
 # ---- parts: colour name -> list of shapes ----
+# The drill and saw are drawn standing up with the tool along +Z, then on_wall() turns them for the game,
+# which puts a part's underside (Y = 0) against the wall and its +Y straight out. +Z then points up the wall.
+def on_wall(model, back, middle):
+    """back: the Z of the mounting face. middle: the height that becomes the centre."""
+    return {k: [np.stack([-t[...,0], t[...,2]-back, t[...,1]-middle], -1) for t in v] for k, v in model.items()}
+DRILL_BACK, DRILL_MID, SAW_BACK, SAW_MID = -.47, .465, -.42, .42
 def drill():
-    side = lambda x: tube(chamfer([(x,.05,-.44),(x,.88,-.44),(x,.88,.30),(x,.05,.30)], .17), loop=True)
-    light = [along_z(lathe([(0,-.33),(.20,-.33),(.25,-.28),(.25,.02),(.29,.05),(.29,.13),(.25,.16),(.22,.26),(0,.26)]), 0,.47,0), box((0,.10,-.07),(.62,.10,.58),.05), port(.47,.12,-.07,90), port(-.47,.12,-.07,-90)]
-    dark = [along_z(lathe([(0,-.40),(.15,-.40),(.18,-.37),(.18,-.32),(0,-.32)]), 0,.47,0), along_z(lathe([(0,.25),(.24,.25),(.26,.28),(.26,.35),(.20,.41),(0,.41)]), 0,.47,0),
-        along_z(lathe([(.24,-.20),(.275,-.20),(.275,-.14),(.24,-.14)], ring=True), 0,.47,0), box((.20,.22,-.18),(.09,.20,.16),.02), box((-.20,.22,-.18),(.09,.20,.16),.02), box((.20,.22,.10),(.09,.20,.12),.02), box((-.20,.22,.10),(.09,.20,.12),.02)]
+    side = lambda x: tube(chamfer([(x,.05,-.42),(x,.88,-.42),(x,.88,.30),(x,.05,.30)], .17), loop=True)
+    plate = along_z(box((0,0,0),(.90,.09,.90),.10,.025), 0,DRILL_MID,-.425)
+    light = [along_z(lathe([(0,-.33),(.20,-.33),(.25,-.28),(.25,.02),(.29,.05),(.29,.13),(.25,.16),(.22,.26),(0,.26)]), 0,DRILL_MID,0), port(.47,DRILL_MID,-.33,90), port(-.47,DRILL_MID,-.33,-90)]
+    dark = [plate, along_z(lathe([(0,-.42),(.30,-.42),(.30,-.36),(.22,-.32),(0,-.32)]), 0,DRILL_MID,0), along_z(lathe([(0,.25),(.24,.25),(.26,.28),(.26,.35),(.20,.41),(0,.41)]), 0,DRILL_MID,0),
+        along_z(lathe([(.24,-.20),(.275,-.20),(.275,-.14),(.24,-.14)], ring=True), 0,DRILL_MID,0)]
     blue = [box((0,.77,-.08),(.30,.16,.34),.05,.03)]
-    yellow = [side(.41), side(-.41)]+[tube([(-.41,y,z),(.41,y,z)]) for y, z in ((.05,-.27),(.05,.13),(.88,-.27),(.88,.13))]
-    return dict(light=light, dark=dark, blue=blue, yellow=yellow, mid=[box((0,.86,-.08),(.18,.05,.22),.03,.015)]+bolts([(.11,.85,.05),(-.11,.85,.05),(.11,.85,-.21),(-.11,.85,-.21)]))
+    yellow = [side(.41), side(-.41)]+[tube([(-.41,y,z),(.41,y,z)]) for y, z in ((.05,.13),(.88,-.25),(.88,.13))]
+    nuts = [along_z(b, x, DRILL_MID+y, -.38) for x in (-.30,.30) for y in (-.36,.36) for b in bolts([(0,0,0)], .03, .025)]
+    return on_wall(dict(light=light, dark=dark, blue=blue, yellow=yellow, mid=[box((0,.86,-.08),(.18,.05,.22),.03,.015)]+nuts+bolts([(.11,.85,.05),(-.11,.85,.05),(.11,.85,-.21),(-.11,.85,-.21)])), DRILL_BACK, DRILL_MID)
 def drill_bit():
     """Tip at 0, back at 1.25."""
     r = lambda t: .05+.31*min(1, t*1.25)**.8
     return dict(mid=[flight(1.10, 4.0, r, .06, .06), ], dark=[lathe([(0,-.05),(.03,0),(.085,.20),(.10,1.27),(0,1.27)], 12)])
 def saw():
-    light = [box((0,.27,-.12),(.80,.30,.60),.08,.03), port(.47,.14,-.12,90), port(-.47,.14,-.12,-90)]
-    dark = [box((0,.45,-.12),(.84,.10,.64),.09,.03), at(lathe([(0,0),(.045,0),(.045,.10),(.085,.24),(.085,.27),(.06,.27),(.05,.16),(0,.16)], 14), -.24,.48,-.26),
-        at(lathe([(0,-.05),(.10,-.05),(.10,.05),(.07,.08),(0,.08)], 14), 0,.47,1.10)]+[box((x,.07,z),(.14,.14,.12),.03) for x in (-.30,.30) for z in (-.33,.09)]
+    light = [box((0,.27,-.10),(.80,.30,.56),.08,.03), port(.47,.27,-.12,90), port(-.47,.27,-.12,-90)]
+    dark = [along_z(box((0,0,0),(.90,.08,.62),.08,.025), 0,SAW_MID,-.38), box((0,.45,-.10),(.84,.10,.60),.09,.03), at(lathe([(0,0),(.045,0),(.045,.10),(.085,.24),(.085,.27),(.06,.27),(.05,.16),(0,.16)], 14), -.24,.48,-.26),
+        at(lathe([(0,-.05),(.10,-.05),(.10,.05),(.07,.08),(0,.08)], 14), 0,.47,1.10)]
     blue = [box((.12,.57,-.12),(.34,.18,.36),.05,.03)]+[box((x,.30,.185),(.07,.26,.03),.01,.01) for x in (-.18,0,.18)]
     yellow = [tube([(s*.32,.44,.12),(s*.32,.52,.40),(s*.24,.52,.62),(s*.06,.52,1.06)], .03) for s in (1,-1)]+[tube([(-.31,.52,.45),(.31,.52,.45)], .026), at(arc(.56,.42,200,340), 0,0,1.10)]
     yellow += [tube([(s*.53,.42,.93),(s*.40,.50,.72),(s*.20,.52,.72)], .02) for s in (1,-1)]
-    return dict(light=light, dark=dark, blue=blue, yellow=yellow, mid=[box((.12,.67,-.12),(.20,.04,.22),.03,.012)]+bolts([(x,.50,z) for x in (.36,-.36) for z in (.12,-.36)]))
+    nuts = [along_z(b, x, y, -.34) for x in (-.37,.37) for y in (.18,.66) for b in bolts([(0,0,0)], .03, .025)]
+    return on_wall(dict(light=light, dark=dark, blue=blue, yellow=yellow, mid=[box((.12,.67,-.12),(.20,.04,.22),.03,.012)]+nuts+bolts([(x,.50,.12) for x in (.36,-.36)])), SAW_BACK, SAW_MID)
 def saw_blade(): return dict(light=[blade()], dark=[lathe([(0,-.03),(.13,-.03),(.13,.03),(0,.03)], 14)]+[at(lathe([(0,-.02),(.022,-.02),(.022,.02),(0,.02)], 8), .22*math.cos(a), 0, .22*math.sin(a)) for a in np.arange(5)*2*math.pi/5])
 def miner():
     loopz = lambda z: tube(chamfer([(-.42,.05,z),(-.42,1.12,z),(.42,1.12,z),(.42,.05,z)], .15), loop=True)

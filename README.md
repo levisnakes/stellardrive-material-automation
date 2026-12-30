@@ -13,8 +13,8 @@ Put `MaterialAutomation.dll` and `SDModKit.dll` in the game's `Mods` folder.
 
 | Part | Unlock | What it does |
 |---|---|---|
-| Ship Drill | From the start | Goes on the floor at the front of a ship, drill facing out. Breaks rocks within 3 m and in its path, fills machines on its pipes, then chests. Skips Stellar Shards. Stops when full. |
-| Ship Saw | From the start | Goes on the floor at the front of a ship, blade facing out. Cuts trees within 2.5 m and in its path, fills wood-burning machines on its pipes, then chests. Stops when full. |
+| Ship Drill | From the start | Attaches to a wall at the front of a ship and points straight out. Breaks rocks within 3 m and in its path, fills machines on its pipes, then chests. Skips Stellar Shards. Stops when full. |
+| Ship Saw | From the start | Attaches to a wall at the front of a ship and points straight out. Cuts trees within 2.75 m and in its path, fills wood-burning machines on its pipes, then chests. Stops when full. |
 | Pipe Junction | Item Pipes | Joins up to four pipes. |
 | Auto-Feeder | Item Pipes | Keeps wood and ice in machines, taken from chests on the same pipes. |
 | Sorter | Item Pipes | IN to MATCH for the materials you pick, REST for everything else. |
@@ -26,8 +26,6 @@ Pipes do not pass through a chest. Use a Pipe Junction to branch.
 If the Auto Miner's signal socket is connected, it only runs while the signal is not 0.
 
 ## Build
-    python tools/make_auger.py
-    python tools/make_sawblade.py
     python tools/make_pack.py
     dotnet build MaterialAutomation.csproj -c Release
     dotnet run --project tests -- <full path to MaterialAutomation.dll>

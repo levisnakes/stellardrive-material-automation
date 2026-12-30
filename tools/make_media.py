@@ -37,8 +37,9 @@ def euler(e):
     return Y@X@Z
 def flat(t):
     n = np.cross(t[:,1]-t[:,0], t[:,2]-t[:,0]); n /= np.linalg.norm(n, axis=1, keepdims=True)+1e-12; return np.repeat(n[:,None], 3, 1)
-def tris(asset, at=(0,0,0), turn=0):
-    T, C, N, U = [], [], [], []; R = euler([0,turn,0])
+OFF_WALL = np.array([[-1,0,0],[0,0,1],[0,1,0]])   # a wall part's axes as seen on a wall that faces +Z
+def tris(asset, at=(0,0,0), turn=0, wall=False):
+    T, C, N, U = [], [], [], []; R = euler([0,turn,0])@(OFF_WALL if wall else np.eye(3))
     def add(t, n, u, c): T.append(t@R.T+np.array(at)); N.append(n@R.T); U.append(u); C.append(np.tile(c, (len(t),1)))
     for m in PARTS[asset]["visual"]["meshes"]:
         if m.get("shape") == "text": continue
@@ -50,10 +51,10 @@ def tris(asset, at=(0,0,0), turn=0):
         for t, c in ((M.lathe([(.032,0),(.06,0),(.06,.022),(.05,.032),(.032,.032)], 16, True), M.DARK), (M.lathe([(0,0),(.034,0),(.034,.012),(0,.012)], 16), hw[k["type"]])):
             t = M.at(M.rot(M.rot(t, x=90), y=a), x, y, z); add(t, flat(t), t[...,:2]*0+.5, c)
     return tuple(map(np.concatenate, (T, C, N, U)))
-def floor(w, d, at=(0,0,0)):
+def wall(w, h):
     out = []
-    for i in range(int(w/.25)):
-        t = M.box((-w/2+.125+i*.25+at[0], -.05+at[1], at[2]), (.24,.1,d), .01, .01, 1); out.append((t, np.tile([.62,.42,.27] if i%2 else [.58,.39,.25], (len(t),1)), flat(t), np.stack([t[...,2]*.5+i*.3, t[...,0]*3], -1)))
+    for i in range(round(w/.25)):
+        t = M.box((-w/2+.125+i*.25, 0, -.05), (.24,h,.1), .01, .01, 1); out.append((t, np.tile([.62,.42,.27] if i%2 else [.58,.39,.25], (len(t),1)), flat(t), np.stack([t[...,1]*.5+i*.3, t[...,0]*3], -1)))
     return tuple(map(np.concatenate, zip(*out)))
 def render(scene, size, yaw, pitch, box=None, ss=2, margin=.08):
     W, H = size[0]*ss, size[1]*ss
@@ -88,13 +89,13 @@ def font(s, bold=True): return ImageFont.truetype("C:/Windows/Fonts/"+("segoeuib
 def save(im, name): im.save(ROOT/"media"/name, optimize=True); print(name, im.size)
 if __name__ == "__main__":
     D, S = "MAWoodDrill", "MAShipSaw"
-    save(render([tris(D)], (512,512), 215, 24)[0], "icon.png")
-    pair = [tris(D,(-.8,0,0)), tris(S,(.8,0,0)), floor(3,1.25,(0,0,-.25))]
-    im, _ = render(pair, (1280,720), 212, 24, (.42,0,1,1)); d = ImageDraw.Draw(im)
+    save(render([tris(D, wall=True)], (512,512), 215, 20)[0], "icon.png")
+    pair = [tris(D,(-.8,0,0), wall=True), tris(S,(.8,0,0), wall=True), wall(3,1.25)]
+    im, _ = render(pair, (1280,720), 212, 20, (.42,0,1,1)); d = ImageDraw.Draw(im)
     d.text((70,235), "Material\nAutomation", font=font(84), fill=(245,245,245), spacing=0)
     d.text((74,460), "Mine, move and sort\nmaterials on your ship", font=font(32,False), fill=(190,198,214)); save(im, "thumbnail.png")
     for a, name in ((D,"ship-drill"),(S,"ship-saw")):
-        im, _ = render([tris(a), floor(1.5,1.1,(0,0,-.1))], (1280,720), 215, 24, (0,.0,1,.88)); d = ImageDraw.Draw(im)
+        im, _ = render([tris(a, wall=True), wall(1.5,1.5)], (1280,720), 215, 20, (0,.0,1,.88)); d = ImageDraw.Draw(im)
         d.text((640,664), PARTS[a]["label"], font=font(40), fill=(245,245,245), anchor="mm"); save(im, name+".png")
     row = ["MAAutoMiner","MAPipeJunction","MAFeeder","MASorter","MAStockMonitor"]; xs = [2.15,1.1,.25,-.75,-1.75]
     im, at = render([tris(a,(x,0,0),35) for a, x in zip(row, xs)], (1280,720), 180, 20, (0,.0,1,.9)); d = ImageDraw.Draw(im)
