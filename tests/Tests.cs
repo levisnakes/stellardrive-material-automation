@@ -186,6 +186,7 @@ var box2 = ships.GetTypes().Single(t => t.Name == "PartFluidContainer"); Check("
 var behaviours = parts.Where(p => p.TryGetProperty("behaviour", out _)).Select(p => p.GetProperty("behaviour").GetString()).ToArray(); var strings = mod.GetTypes().Where(t => t.FullName.StartsWith("MaterialAutomation.Plugin")).SelectMany(t => t.Methods).Where(m => m.HasBody).SelectMany(m => m.Body.Instructions).Select(i => i.Operand as string).ToHashSet(); foreach (string b in behaviours.Where(b => !strings.Contains(b))) Console.WriteLine("      no code for " + b); Check("every machine has its code registered", behaviours.Length >= 30 && behaviours.All(strings.Contains));
 var movers = mod.GetTypes().Single(t => t.Name == "PartSetup").Methods.Single(m => m.Name == ".cctor").Body.Instructions.Select(i => i.Operand as string).Where(x => x != null && x.StartsWith("ma_")).ToArray(); foreach (string x in movers) Check("there is a model for the moving piece " + x, used.Any(u => u.StartsWith(x)) || x == "ma_level_");
 var named = used.Where(u => u.StartsWith("ma_spin_")).Distinct().ToArray(); Console.WriteLine("      spinning: " + string.Join(" ", named));
+Saving.Run(Check, dll, game, managed);
 Industry.Run(Check, pack.RootElement);
 Console.WriteLine(bad == 0 ? "ALL PASS" : bad + " FAILED"); return bad;
 

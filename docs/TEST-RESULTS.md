@@ -1,8 +1,8 @@
 # Test results for 0.9.0
 
-Run on 30 December 2026 against the built mod and the installed game's files. **None of these ran inside the game.** Factories and speed are simulated on the mod's own rules.
+Run on 30 December 2026 against the built mod and the installed game's files. **None of these ran inside the game.** Factories and speed are simulated on the mod's own rules. Not covered: movement, flames, sounds, windows, multiplayer and docking.
 
-297 passed, 0 failed.
+300 passed, 0 failed.
 
 ```
 pass  adds across stacks
@@ -199,6 +199,9 @@ pass  there is a model for the moving piece ma_lamp_
 pass  there is a model for the moving piece ma_level_
 pass  there is a model for the moving piece ma_turn_
       spinning: ma_spin_bit_mid.obj ma_spin_bit_dark.obj ma_spin_saw_light.obj ma_spin_saw_dark.obj ma_spin_roller_mid.obj ma_spin_roller_dark.obj ma_spin_spool_dark.obj ma_spin_spool_copper.obj ma_spin_rotor_mid.obj ma_spin_rotor_dark.obj ma_spin_rotor_yellow.obj ma_spin_fan_mid.obj ma_spin_fan_dark.obj ma_spin_fan_yellow.obj ma_spin_meter_yellow.obj ma_spin_meter_dark.obj
+pass  fluid inside machines is saved and loaded exactly, also when it has run out
+pass  fuel that is alight is saved and loaded exactly
+pass  a machine without fluids writes nothing
 pass  stack sizes in the tests are the ones in the game files
 pass  Mechanical Press costs only things that can be made, in amounts that fit in pockets
 pass  Wire Mill costs only things that can be made, in amounts that fit in pockets
@@ -314,6 +317,6 @@ pass  Factory E: a whole chain on one network makes 82 advanced frames and 200 p
 pass  10 machines: rules take 0.002 ms of a 20 ms game step (simulated, not measured in the game)
 pass  50 machines: rules take 0.009 ms of a 20 ms game step (simulated, not measured in the game)
 pass  100 machines: rules take 0.022 ms of a 20 ms game step (simulated, not measured in the game)
-pass  250 machines: rules take 0.089 ms of a 20 ms game step (simulated, not measured in the game)
+pass  250 machines: rules take 0.087 ms of a 20 ms game step (simulated, not measured in the game)
 ALL PASS
 ```
