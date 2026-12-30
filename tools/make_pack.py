@@ -30,7 +30,7 @@ blast = part(27110, "MABlastThruster", "Blast Thruster", "Attach to any surface.
      [sock(0,"signal",[.48,.12,.12]), sock(1,"signal",[-.48,.12,.12]), sock(2,"item",[.48,.12,-.12],None,True), sock(3,"item",[-.48,.12,-.12],None,True)],
      {"27112":20,"112":10}, 0, 120, "WoodThrusterState", "WoodThruster", "PreciseOnAny")
 blast["visual"]["clearDonor"] = False
-pack = dict(id="stellardrive.materialautomation", name="Material Automation", version="0.7.1",
+pack = dict(id="stellardrive.materialautomation", name="Material Automation", version="0.7.2",
  attach=[dict(id="ma_pipe_sockets", menu="auto", socket=dict(type="item", face="front"),
      exclude=["MAWoodDrill","MAAutoMiner","MAFeeder","MASorter","MAStockMonitor","MAShipSaw","MAKiln","MAFuelPress","MASmelter","MABlastThruster"])],
  items=[item(27110, "Charcoal", M.charcoal), item(27111, "Star Fuel", M.star_fuel), item(27112, "Steel", M.steel)],
@@ -43,10 +43,10 @@ pack = dict(id="stellardrive.materialautomation", name="Material Automation", ve
      [.94,.95,.94], turret,
      [sock(0,"item",[0,.13,-.48]), sock(1,"power",[.48,.13,0]), sock(2,"signal",[-.48,.13,0])],
      {"101":40,"112":30,"102":20}, 0, 80, snap="PreciseOnAny"),
-  part(27102, "MAPipeJunction", "Pipe Junction", "Joins up to four item pipes into one.", None, "auto",
+  part(27102, "MAPipeJunction", "Pipe Junction", "Attach to any surface. Joins up to four item pipes into one.", None, "auto",
      [.27,.18,.27], M.meshes("junction", M.junction),
      [sock(0,"item",[0,.08,.13],None,True), sock(1,"item",[.13,.08,0],None,True), sock(2,"item",[0,.08,-.13],None,True), sock(3,"item",[-.13,.08,0],None,True)],
-     {"101":2}, 1, 5, "SignalSplitterState", "SignalSplitter"),
+     {"101":2}, 1, 5, "SignalSplitterState", "SignalSplitter", "PreciseOnAny"),
   part(27103, "MAFeeder", "Auto-Feeder", "Keeps fuel and ice in the machines on its pipes, taken from the chests on its pipes. Pick which fuels to use.", "ma_feeder", "panel",
      [.56,.64,.5], M.meshes("feeder", M.feeder),
      [sock(0,"item",[0,.14,-.28],None,True), sock(1,"item",[0,.14,.28],None,True)],

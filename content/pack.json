@@ -1,7 +1,7 @@
 {
  "id": "stellardrive.materialautomation",
  "name": "Material Automation",
- "version": "0.7.1",
+ "version": "0.7.2",
  "attach": [
   {
    "id": "ma_pipe_sockets",
@@ -645,14 +645,14 @@
    "id": 27102,
    "asset": "MAPipeJunction",
    "label": "Pipe Junction",
-   "description": "Joins up to four item pipes into one.",
+   "description": "Attach to any surface. Joins up to four item pipes into one.",
    "donor": "SignalSplitter",
    "state": "SignalSplitterState",
    "menu": "auto",
    "buildTab": "Automation",
    "buildRow": 1,
    "mass": 5,
-   "snapping": "PreciseOnFloor",
+   "snapping": "PreciseOnAny",
    "bounds": {
     "center": [
      0,
