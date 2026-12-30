@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.9.0, The Industrial Revolution (not released yet)
+## 0.9.0, The Industrial Revolution
 
 **You and everyone you play with must update together.** Players on 0.8.1 and 0.9.0 cannot use each other's machines. Worlds from 0.8.1 keep their machines and items.
 

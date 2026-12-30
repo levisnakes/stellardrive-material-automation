@@ -17,7 +17,7 @@ The full request is in [SPEC-0.9.0.md](SPEC-0.9.0.md). "Checked" means by the te
 
 ## Next
 1. Play through [PLAYTEST.md](PLAYTEST.md) and fix what it finds.
-2. Release only when the owner says so. Nothing has been published or uploaded.
+2. Released as a pre-release on GitHub on 2026-12-30, on the owner's word, before any playtest.
 
 ## Decisions and facts worth keeping
 - Items 27115 to 27124, parts 27112 to 27134 and research 27109 to 27125 are new. They are saved in worlds, so never change or reuse them.
