@@ -48,14 +48,14 @@ namespace MaterialAutomation
 
         private void Cut(ContentPart part, Memory memory)
         {
-            if (!Ground.TryUp(part, out Vector3 up)) return;
+            Vector3 up = Ground.Up(part);
             Vector3 tip = Ground.PartPosition(part) + part.Ship.PhysicsState.Rotation * (part.Part.LocalRotation * Tip);
             IStoragePart inventory = null;
             bool gained = false;
             var left = new List<Rock>();
             foreach (Rock target in memory.Rocks)
             {
-                if (target.Object == null) continue;
+                if (target.Object == null || !target.Object.enabled) continue;
                 if (!CutLogic.Touches(tip, part.Ship.PhysicsState.Velocity, up, target.Position, Reach, MaxHeight)) { left.Add(target); continue; }
                 if (inventory == null) inventory = Inventory(part);
                 if (inventory == null || !ItemLogic.HasRoom(inventory, target.ItemId, target.Object.dropRate.amountMax, ItemMove.MaxStack(target.ItemId)))
@@ -65,7 +65,7 @@ namespace MaterialAutomation
                     continue;
                 }
                 ItemDrop drop = target.Object.GetItemDrop();
-                if (!Ground.Destroy(target.Id)) continue;
+                if (!Ground.Take(target)) continue;
                 gained |= ItemLogic.Add(ref inventory, drop.ItemId, drop.Quantity, ItemMove.MaxStack(drop.ItemId)) > 0;
                 memory.Progress = 3f;
             }

@@ -141,4 +141,35 @@ var panelTypes = mod.GetTypes().Where(t => t.Name is "Feeder" or "Sorter" or "St
 Check("every picture row in a panel menu has a label to find it by", panelTypes.Length == 3 && parts.Count(p => p.TryGetProperty("menu", out var m) && m.GetString() == "panel") == 3
   && panelTypes.All(t => { var calls = t.Methods.Single(m => m.Name == "DescribeConfig").Body.Instructions.Where(i => i.Operand is MethodReference r && r.Name == "Picker").ToArray(); return calls.Length > 0 && calls.All(c => c.Previous.OpCode.Name != "ldnull"); }));
 Check("the status is sent along with the settings", mod.GetTypes().Single(t => t.Name == "Machine").Methods.Where(m => m.Name is "Every" or "AddStatus").All(m => m.Body.Instructions.Any(i => (i.Operand as string) == "status")));
+Check("with no up, as among asteroids, only the distance counts", CutLogic.Touches(new(0, 2, 0), default, default, default, 3, 5) && CutLogic.Touches(new(0, -2.5f, 0), default, default, default, 3, 5) && !CutLogic.Touches(new(0, 0, 3.5f), default, default, default, 3, 5) && CutLogic.Touches(new(0, 0, 5), new(0, 0, -10), default, default, 3, 5));
+MethodDefinition Mine(string type, string method) => mod.GetTypes().Single(t => t.Name == type).Methods.Single(m => m.Name == method);
+bool Calls(MethodDefinition m, string name) => m.Body.Instructions.Any(i => (i.Operand as MethodReference)?.Name == name);
+Check("a rock is handed out once: taking it switches it off, and every machine takes it the same way", Calls(Mine("Ground", "Take"), "set_enabled") && Calls(Mine("Ground", "Take"), "get_enabled") && Calls(Mine("Ground", "Rocks"), "get_enabled") && Calls(Mine("FrontCutter", "Cut"), "Take") && Calls(Mine("LaserTurret", "Collect"), "Take"));
+var planets = ModuleDefinition.ReadModule(managed + "Planets.dll"); var tools = ModuleDefinition.ReadModule(managed + "Tools.dll");
+Check("asteroid ore is found under its asteroid, where the game puts it", Calls(Mine("Ground", "Rocks"), "GetComponentsInChildren") && planets.GetTypes().Single(t => t.Name == "RingAsteroidPhysics").Methods.Single(m => m.Name == "GenerateResourceColliders").Body.Instructions.Any(i => i.Operand is MethodReference r && r.Name == "Instantiate" && r.Parameters.Count == 2));
+var marker = tools.GetTypes().Single(t => t.Name == "SocketHighlightPreview").Methods.Where(m => m.Name == "UpdateVisuals").ToArray();
+Check("pipe marker fix matches the game", marker.Length == 1 && marker[0].Parameters[0].Name == "cableType" && Mine("PipeMarker", "Prefix").Parameters[0].ParameterType.FullName == marker[0].Parameters[0].ParameterType.FullName + "&");
+var drawer = ships.GetTypes().Single(t => t.Name == "CablesVisuals"); var held = Mine("HeldCable", "Prefix");
+Check("held cable fix matches the game", drawer.Methods.Count(m => m.Name == "UpdateHeldCableVisuals") == 1 && drawer.Methods.Single(m => m.Name == "UpdateHeldCableVisuals").Parameters[0].Name == held.Parameters[0].Name && drawer.Fields.Single(f => f.Name == "_ships").FieldType.FullName == held.Parameters[1].ParameterType.FullName);
+var heard = mod.GetTypes().SelectMany(t => t.Methods).Where(m => m.HasBody).SelectMany(m => m.Body.Instructions).Select(i => i.Operand as string).Where(x => x != null && x.StartsWith("event:/")).Distinct().ToArray();
+Fmod.Load(game + @"StellarDrive_Data\"); foreach (string x in heard) { var (found, is3d) = Fmod.Event(x); Check("the game has the sound " + x + ", heard from its place", found && is3d); }
+Check("all five sounds were checked", heard.Length == 5);
 Console.WriteLine(bad == 0 ? "ALL PASS" : bad + " FAILED"); return bad;
+
+static class Fmod {
+  const string D = "fmodstudio"; static IntPtr system;
+  [System.Runtime.InteropServices.DllImport(D)] static extern int FMOD_Studio_System_Create(out IntPtr s, uint v);
+  [System.Runtime.InteropServices.DllImport(D)] static extern int FMOD_Studio_System_GetCoreSystem(IntPtr s, out IntPtr c);
+  [System.Runtime.InteropServices.DllImport(D)] static extern int FMOD_System_SetOutput(IntPtr c, int o);
+  [System.Runtime.InteropServices.DllImport(D)] static extern int FMOD_Studio_System_Initialize(IntPtr s, int n, uint a, uint b, IntPtr x);
+  [System.Runtime.InteropServices.DllImport(D)] static extern int FMOD_Studio_System_LoadBankFile(IntPtr s, byte[] f, uint fl, out IntPtr b);
+  [System.Runtime.InteropServices.DllImport(D)] static extern int FMOD_Studio_System_GetEvent(IntPtr s, byte[] p, out IntPtr e);
+  [System.Runtime.InteropServices.DllImport(D)] static extern int FMOD_Studio_EventDescription_Is3D(IntPtr e, out int d);
+  static byte[] Z(string t) => System.Text.Encoding.UTF8.GetBytes(t + "\0");
+  public static void Load(string data) {
+    System.Runtime.InteropServices.NativeLibrary.SetDllImportResolver(typeof(Fmod).Assembly, (n, a, p) => n == D ? System.Runtime.InteropServices.NativeLibrary.Load(data + @"Plugins\x86_64\fmodstudio.dll") : IntPtr.Zero);
+    FMOD_Studio_System_Create(out system, 0x20300); FMOD_Studio_System_GetCoreSystem(system, out var core); FMOD_System_SetOutput(core, 2); FMOD_Studio_System_Initialize(system, 8, 0, 0, IntPtr.Zero);
+    foreach (string b in new[] { "Master.strings", "Master", "SFX" }) FMOD_Studio_System_LoadBankFile(system, Z(data + @"StreamingAssets\" + b + ".bank"), 0, out _);
+  }
+  public static (bool, bool) Event(string path) { bool ok = FMOD_Studio_System_GetEvent(system, Z(path), out var e) == 0; int d = 0; if (ok) FMOD_Studio_EventDescription_Is3D(e, out d); return (ok, d != 0); }
+}

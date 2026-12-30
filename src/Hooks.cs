@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Audio.Interface;
 using HarmonyLib;
 using SDModKit.Content;
 using SDModKit.Game;
@@ -125,13 +126,41 @@ namespace MaterialAutomation
         private float _lastChange = -100f;
         /// <summary>How long after its last change a joined player's machine still counts as working.</summary>
         protected virtual float Linger => 20f;
+        /// <summary>One of the game's own looping sounds, heard while the machine works.</summary>
+        protected virtual string Loop => null;
+        private bool _leads, _humming;
+        private float _nextHum;
 
         public void SetContext(ShipPartContext context)
         {
             _context = context;
-            if (!_placed) OnPlaced();
+            if (!_placed)
+            {
+                // A model can have several moving pieces. Only the first makes the sound.
+                _leads = transform.parent == null || transform.parent.GetComponentsInChildren<WorkingPiece>(true)[0] == this;
+                OnPlaced();
+            }
             _placed = true;
         }
+
+        /// <summary>Starts or stops the looping sound. Asks again now and then, because the game may have dropped it.</summary>
+        protected void Hum(bool on)
+        {
+            if (!_leads || Loop == null || (on ? _humming && Time.time < _nextHum : !_humming)) return;
+            IAudioPlayer audio = GameRefs.Service<IAudioPlayer>();
+            _humming = on;
+            _nextHum = Time.time + 1f;
+            if (audio == null) return;
+            if (on) audio.PlayAudioEvent3D(Loop, gameObject);
+            else audio.StopAudioEvent3D(Loop, gameObject);
+        }
+
+        protected void PlayOnce(string sound)
+        {
+            if (_leads) GameRefs.Service<IAudioPlayer>()?.PlayAudioEvent3D(sound, gameObject);
+        }
+
+        private void OnDisable() => Hum(false);
 
         /// <summary>Runs once on a part standing on a ship, never on the pattern that parts are copied from.</summary>
         protected virtual void OnPlaced() { }
@@ -155,11 +184,17 @@ namespace MaterialAutomation
     public sealed class Spinner : WorkingPiece
     {
         private float _speed;
-        private float TopSpeed => name.StartsWith("ma_spin_saw") ? 900f : 220f;
+        private bool Saw => name.StartsWith("ma_spin_saw");
+        private float TopSpeed => Saw ? 900f : 220f;
+        protected override float Linger => 4f;
+        /// <summary>A high whine for the saw, a low motor for the drill.</summary>
+        protected override string Loop => Saw ? "event:/Tools/MiningLaserSpark" : "event:/Ships/DockingMagnet";
 
         private void Update()
         {
-            _speed = Mathf.MoveTowards(_speed, Working() ? TopSpeed : 0f, 2f * TopSpeed * Time.deltaTime);
+            bool working = Working();
+            Hum(working);
+            _speed = Mathf.MoveTowards(_speed, working ? TopSpeed : 0f, 2f * TopSpeed * Time.deltaTime);
             if (_speed > 0f) transform.Rotate(0f, -_speed * Time.deltaTime, 0f, Space.Self);
         }
     }
@@ -177,7 +212,9 @@ namespace MaterialAutomation
         {
             if (!Working() && _time <= 0f) return;
             // Always finishes its stroke, so it stops at the top.
+            float before = _time;
             _time += Time.deltaTime / 1.5f;
+            if (before < 0.5f && _time >= 0.5f) PlayOnce("event:/Ships/FuelAdded");
             if (_time >= 1f) _time = 0f;
             transform.localPosition = _rest + Vector3.down * (Stroke * Mathf.Sin(_time * Mathf.PI));
         }
@@ -188,6 +225,7 @@ namespace MaterialAutomation
     {
         private Light _light;
         private float _heat;
+        protected override string Loop => "event:/Players/JetpackThruster";
 
         protected override void OnPlaced()
         {
@@ -204,7 +242,9 @@ namespace MaterialAutomation
         private void Update()
         {
             if (_light == null) return;
-            _heat = Mathf.MoveTowards(_heat, Working() ? 1f : 0f, Time.deltaTime);
+            bool working = Working();
+            Hum(working);
+            _heat = Mathf.MoveTowards(_heat, working ? 1f : 0f, Time.deltaTime);
             _light.enabled = _heat > 0f;
             _light.intensity = _heat * (2f + 0.5f * Mathf.PerlinNoise(Time.time * 5f, 0f));
         }

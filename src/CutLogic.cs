@@ -10,6 +10,7 @@ namespace MaterialAutomation
         /// <summary>
         /// True when a target stands within reach of the tip, or will within the next moment at this speed.
         /// Height above the foot of the target is measured apart from the distance to it, because trees are tall.
+        /// Where there is no up (zero), only the distance counts.
         /// </summary>
         public static bool Touches(Vector3 tip, Vector3 velocity, Vector3 up, Vector3 foot, float reach, float maxHeight)
         {

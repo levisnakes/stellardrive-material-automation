@@ -138,7 +138,7 @@ namespace MaterialAutomation
             IStoragePart inventory = Inventory(part);
             if (inventory == null || rock.Object == null) return;
             ItemDrop drop = rock.Object.GetItemDrop();
-            if (!Ground.Destroy(rock.Id)) return;
+            if (!Ground.Take(rock)) return;
             if (ItemLogic.Add(ref inventory, drop.ItemId, drop.Quantity, ItemMove.MaxStack(drop.ItemId)) > 0)
                 part.Ship.UpdatePartState(part.PartId, inventory);
         }
@@ -148,7 +148,7 @@ namespace MaterialAutomation
         {
             aim = default;
             distance = 0f;
-            if (rock.Object == null) return false;
+            if (rock.Object == null || !rock.Object.enabled) return false;
             Quaternion rotation = part.Ship.PhysicsState.Rotation * part.Part.LocalRotation;
             Vector3 hinge = Ground.PartPosition(part) + rotation * Hinge;
             Vector3 centre = Ground.Middle(rock);

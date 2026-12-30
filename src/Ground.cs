@@ -32,19 +32,18 @@ namespace MaterialAutomation
     /// <summary>Host-side view of the ground and rocks around a part.</summary>
     internal static class Ground
     {
+        private static readonly List<MinablePlanetObject> Found = new List<MinablePlanetObject>();
+
         public static Vector3 PartPosition(ContentPart part)
             => part.Ship.PhysicsState.Position + part.Ship.PhysicsState.Rotation * part.LocalPosition;
 
-        /// <summary>Which way is up here. False when the ship is not at a planet's surface.</summary>
-        public static bool TryUp(ContentPart part, out Vector3 up)
+        /// <summary>Which way is up here. Zero away from a planet's surface, such as among asteroids, where there is no up.</summary>
+        public static Vector3 Up(ContentPart part)
         {
-            up = Vector3.up;
             ISpacesServerProvider spaces = GameRefs.Service<ISpacesServerProvider>();
-            if (spaces == null || !spaces.TryGetSpace(part.Ship.PhysicsState.SpaceId, out ISpace space) || !(space is PlanetSurfaceSpace surface)) return false;
+            if (spaces == null || !spaces.TryGetSpace(part.Ship.PhysicsState.SpaceId, out ISpace space) || !(space is PlanetSurfaceSpace surface)) return Vector3.zero;
             Vector3 fromCentre = new Vector3((float)surface.Center.x, (float)surface.Center.y, (float)surface.Center.z) + PartPosition(part);
-            if (fromCentre.sqrMagnitude < 1f) return false;
-            up = fromCentre.normalized;
-            return true;
+            return fromCentre.normalized;
         }
 
         /// <summary>Unmined rocks within range, nearest first.</summary>
@@ -60,15 +59,19 @@ namespace MaterialAutomation
             {
                 var physics = spawned.SpawnedObject;
                 if (physics == null) continue;
-                MinablePlanetObject minable = physics.GetComponent<MinablePlanetObject>();
-                PlanetObjectReference reference = physics.GetComponent<PlanetObjectReference>();
-                if (minable == null || reference == null || reference.Id == null || minable.dropRate.item == null) continue;
-                Vector3 position = physics.SpaceId == shipSpace || physics.Space == null
-                    ? physics.Position
-                    : transpose.Position(physics.Space, shipSpace, physics.Position);
-                float distance = Vector3.Distance(centre, position);
-                if (distance > range) continue;
-                rocks.Add(new Rock { Id = reference.Id, Object = minable, ItemId = minable.dropRate.item.id, Distance = distance, Position = position });
+                // A rock on the ground stands by itself. Ore on an asteroid is attached to the asteroid.
+                physics.GetComponentsInChildren(false, Found);
+                foreach (MinablePlanetObject minable in Found)
+                {
+                    PlanetObjectReference reference = minable.GetComponent<PlanetObjectReference>();
+                    // Switched off means taken: the game only removes the object at the end of the frame.
+                    if (!minable.enabled || reference == null || reference.Id == null || minable.dropRate.item == null) continue;
+                    Vector3 position = minable.transform.position;
+                    if (physics.SpaceId != shipSpace && physics.Space != null) position = transpose.Position(physics.Space, shipSpace, position);
+                    float distance = Vector3.Distance(centre, position);
+                    if (distance > range) continue;
+                    rocks.Add(new Rock { Id = reference.Id, Object = minable, ItemId = minable.dropRate.item.id, Distance = distance, Position = position });
+                }
             }
             rocks.Sort((a, b) => a.Distance.CompareTo(b.Distance));
             return rocks;
@@ -81,8 +84,18 @@ namespace MaterialAutomation
             return collider == null ? rock.Position : rock.Position + (collider.bounds.center - rock.Object.transform.position);
         }
 
-        /// <summary>Removes a rock for everyone, the way the game does when a player finishes mining it.</summary>
-        public static bool Destroy(IPlanetObjectId id)
+        /// <summary>
+        /// Removes a rock for everyone, the way the game does when a player finishes mining it.
+        /// False when another machine took it first, so its materials are never handed out twice.
+        /// </summary>
+        public static bool Take(Rock rock)
+        {
+            if (rock.Object == null || !rock.Object.enabled || !Remove(rock.Id)) return false;
+            rock.Object.enabled = false;
+            return true;
+        }
+
+        private static bool Remove(IPlanetObjectId id)
         {
             PlanetsServerTracker planets = GameRefs.Service<PlanetsServerTracker>();
             TrackedPlanetServer planet = planets == null ? null : planets.GetPlanetServer(id.PlanetId);

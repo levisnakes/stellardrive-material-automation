@@ -3,17 +3,32 @@
 Mines, moves, sorts and processes materials using the game's own power and signal cables.
 Needs [SDModKit](https://github.com/Krunk-theduck/SDModKit) 1.3.3 or newer and MelonLoader. **Everyone in a multiplayer game needs the mod.** If the host does not have it, its parts stay locked.
 
-> **Early version.** The item logic is tested outside the game, but the parts have not been tested in the game yet. Use a new world or a copy of your world.
-> Removing the mod later may break a world that uses its parts.
+> **Early version.** The Laser Turret has been seen working on a multiplayer server. Most other parts have only been checked outside the game, so use a new world or a copy of your world.
+> Before you remove the mod, take apart everything you built with it and use up its items. A world that still has them may break.
 
 ## Install
 Put `MaterialAutomation.dll` and `SDModKit.dll` in the game's `Mods` folder.
+
+## Getting started
+Item pipes work like the game's own cables: connect one pipe socket to another. Everything here is in the **Automation** tab of the build menu.
+
+1. **Get materials.** Put a Ship Drill or Ship Saw on the wall at the front of your ship. Run a pipe from it to a chest, then fly the ship up to rocks or trees. More chests can follow in a line, from one to the next.
+2. **Keep your thrusters running.** Continue the pipe from the chest to your Wood-Powered Thrusters and generators. The saw refills them with wood from the chests. After you research Item Pipes, an Auto-Feeder does this without a saw and lets you choose the fuel.
+3. **Make better fuel.** Research Charcoal and put a Kiln on the same line. It always leaves 20 wood in the chests, so it only starts when you have more than that. The charcoal goes back to the chests, and thrusters use it once their wood runs out.
+4. **Mine with a laser.** Research Laser Mining and put a Laser Turret where it has a clear view. It needs a power cable and a pipe to a chest.
+5. **Go for the strongest engine.** The Smelter turns iron and charcoal into steel, which the Blast Thruster is built from (20 steel and 10 copper). The Fuel Press makes Star Fuel, which gives it the most push. Both machines need power and share your charcoal, so one Kiln may not keep up.
+
+**Something not working?** Open the machine. The status line at the top says what it is waiting for.
+
+**Run a machine only when you are low:** connect a Stock Monitor's signal to the machine's signal socket and pick the material the machine makes. Raise the machine's own "Stop when there are" to at least the Monitor's "Signal off at".
+
+**Sort your materials:** connect the full chests to the Sorter's IN, the chests for the materials you pick to MATCH, and the rest to REST.
 
 ## Parts
 
 | Part | Unlock | What it does |
 |---|---|---|
-| Ship Drill | From the start | Attaches to a wall at the front of a ship and points straight out. Breaks rocks within 3 m and in its path, fills machines on its pipes, then chests. Skips Stellar Shards. Works on planets, not on asteroids. Stops when full. |
+| Ship Drill | From the start | Attaches to a wall at the front of a ship and points straight out. Breaks rocks within 3 m and in its path, fills machines on its pipes, then chests. Skips Stellar Shards. Works on planets and asteroids. Stops when full. |
 | Ship Saw | From the start | Attaches to a wall at the front of a ship and points straight out. Cuts trees within 2.75 m and in its path, fills wood-burning machines on its pipes, then chests. Stops when full. |
 | Pipe Junction | Item Pipes | Joins up to four pipes. |
 | Auto-Feeder | Item Pipes | Keeps fuel and ice in machines, taken from chests on the same pipes. Pick which fuels thrusters and generators get. The best one available is used first. |
