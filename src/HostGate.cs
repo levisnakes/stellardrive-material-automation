@@ -48,6 +48,7 @@ namespace MaterialAutomation
             {
                 _network = network;
                 network.ClientManager.RegisterBroadcast<Hello>(OnHello);
+                AnswerMenus();
             }
             if (network.IsServerStarted)
             {
@@ -62,6 +63,18 @@ namespace MaterialAutomation
                 _warned = true;
                 Plugin.Log.Warning("The host does not have this version of Material Automation, so its parts are locked in this game.");
             }
+        }
+
+        /// <summary>
+        /// A joined player's machine menu asks the host for its settings. SDModKit 1.3.3 only starts to listen when the host
+        /// opens a menu, and until then joined players see "Waiting for the host's settings". This starts it right away.
+        /// </summary>
+        private static void AnswerMenus()
+        {
+            // The kit starts listening as the first thing in here. The rest needs an open menu, and there is none.
+            try { ContentMenus.AfterShowMenu(null); }
+            catch (System.Reflection.TargetException) { }
+            catch (System.Exception error) { Plugin.Log.Warning("Joined players may have to wait for machine settings: " + error.Message); }
         }
 
         private static void OnHello(Hello hello, Channel channel)
