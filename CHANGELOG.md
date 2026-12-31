@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1
+- Kilns, smelters and the foundry have a new sound: a quiet, crackling fire instead of a jetpack. You only hear it close by.
+- Works together with 0.9.0.
+
 ## 0.9.0, The Industrial Revolution
 
 **You and everyone you play with must update together.** Players on 0.8.1 and 0.9.0 cannot use each other's machines. Worlds from 0.8.1 keep their machines and items.

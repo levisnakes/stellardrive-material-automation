@@ -56,6 +56,8 @@ namespace MaterialAutomation
         /// <summary>One of the game's own looping sounds, heard while the machine works.</summary>
         protected virtual string Loop => null;
         private bool _leads, _humming;
+        /// <summary>Only one piece of a model makes the sound.</summary>
+        protected bool Leads => _leads;
         private float _nextHum;
 
         protected override void OnPlaced()
@@ -84,7 +86,7 @@ namespace MaterialAutomation
             if (_leads) GameRefs.Service<IAudioPlayer>()?.PlayAudioEvent3D(sound, gameObject);
         }
 
-        private void OnDisable() => Hum(false);
+        protected virtual void OnDisable() => Hum(false);
 
         protected bool Working()
         {
@@ -160,7 +162,7 @@ namespace MaterialAutomation
     {
         private Light _light;
         private float _heat;
-        protected override string Loop => "event:/Players/JetpackThruster";
+        private readonly FireSound _sound = new FireSound();
 
         protected override void Prepare()
         {
@@ -177,12 +179,13 @@ namespace MaterialAutomation
         private void Update()
         {
             if (_light == null) return;
-            bool working = Working();
-            Hum(working);
-            _heat = Mathf.MoveTowards(_heat, working ? 1f : 0f, Time.deltaTime);
+            _heat = Mathf.MoveTowards(_heat, Working() ? 1f : 0f, Time.deltaTime);
+            if (Leads) _sound.Play(gameObject, _heat);
             _light.enabled = _heat > 0f;
             _light.intensity = _heat * (2f + 0.5f * Mathf.PerlinNoise(Time.time * 5f, 0f));
         }
+
+        protected override void OnDisable() => _sound.Stop();
     }
 
     /// <summary>An assembler's arm. Turns to a place on the table, goes down, comes up and turns to the next.</summary>
